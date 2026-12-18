@@ -252,7 +252,7 @@ export async function runSeed(strapi: any): Promise<void> {
   const uploadedLogos = new Map<string, any>();
   /** Uploads a logo once and reuses it. `which` picks the variant: "logo" for light backgrounds, "logoOnDark" for dark ones. */
   async function logoFor(def: any, which: "logo" | "logoOnDark") {
-    const rel = which === "logo" ? (def.logo || path.join("shared", "marcone-logo.svg")) : def.logoOnDark;
+    const rel = which === "logo" ? (def.logo || path.join("shared", "marcone-logo-light.svg")) : def.logoOnDark;
     if (!rel) return null; // no dark-background logo: the header shows the brand name instead
     const file = path.join(dir, rel);
     if (!fs.existsSync(file)) { strapi.log.warn(`seed: ${def.slug}: ${which} file ${rel} not found`); return null; }

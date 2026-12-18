@@ -66,8 +66,9 @@ At the bottom, one at each end, two round icons: **copy** copies the share link,
 
 Some senders refuse to be shown inside another site's frame. The dialog then says so, and Open in new tab still works.
 
-The flipbook is sized to the window so the pages, the arrows, the page number box, zoom and the thumbnail strip are all
-on screen together; resizing the window resizes the book.
+The flipbook is as tall as the window allows: the page thumbnails sit in a scrolling column on the left (a strip under
+the controls on a phone), and only one row of controls (arrows, page number box, zoom) sits under the book. Resizing the
+window resizes the book. On a file's own page the description and email links come after the book, not before it.
 
 The open file is in the URL (`?asset=<slug>&p=3`), so Back closes it and the view can be shared. A file still has its
 own page at `/brand/:brand/assets/:slug` for links shared before.

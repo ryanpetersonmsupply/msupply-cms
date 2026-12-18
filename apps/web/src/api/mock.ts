@@ -3,8 +3,8 @@
 import { CONTENT_TYPES, contentTypeOf, liveStatus, normalizeText, type ApiAssetCard, type ApiAssetDetail, type ApiBrand, type ApiCategory, type ApiFacet, type ApiList, type ApiPageManifest, type ApiScope, type ApiUnavailable, type ApiVendor } from "@msupply/shared";
 import type { ListParams, Scope } from "./client";
 
-const logo = { url: "/marcone-logo-light.png" };          // for light backgrounds (the page hero)
-const logoOnDark = { url: "/marcone-logo-on-dark.png" };  // for dark backgrounds (the header bar)
+const logo = { url: "/marcone-logo-light.svg" };          // for light backgrounds (the page hero)
+const logoOnDark = { url: "/marcone-logo-on-dark.svg" };  // for dark backgrounds (the header bar)
 const US = { code: "US", name: "United States" };
 const CA = { code: "CA", name: "Canada" };
 
@@ -15,7 +15,7 @@ const brands: ApiBrand[] = [
   {
     slug: "marcone-appliance-parts", name: "Marcone Appliance Parts", displayName: "Marcone Appliance Parts", category: { slug: "appliance", name: "Appliance", sortOrder: 1 },
     tagline: "Literature, flyers and campaigns for appliance parts", description: "Flyers, price lists and customer emails for Marcone Appliance Parts.",
-    siteTitle: "Marcone Appliance Parts Library", logo, logoOnDark, favicon: { url: "/favicon.ico" }, themePreset: "marcone", themeTokens: {}, countries: [US, CA],
+    siteTitle: "Marcone Appliance Parts Library", logo, logoOnDark, favicon: { url: "/favicon.ico" }, themePreset: "marcone", themeTokens: { headerBg: "#1C1917" }, countries: [US, CA],
     tags: ["Southwest", "Northwest", "Quebec", "Ontario", "Digital", "Sales", "Operations"].map((n) => ({ name: n, slug: n.toLowerCase() })),
     attributes: [],
     noindex: true, showArchived: true, contact,
@@ -23,7 +23,7 @@ const brands: ApiBrand[] = [
   {
     slug: "marcone-plumbing", name: "Marcone Plumbing", displayName: "Marcone Plumbing", category: { slug: "plumbing", name: "Plumbing", sortOrder: 2 },
     tagline: "Plumbing catalogs and flyers", description: "Catalogs and flyers for Marcone Plumbing.",
-    siteTitle: "Marcone Plumbing Library", logo, logoOnDark, favicon: { url: "/favicon.ico" }, themePreset: "marcone", themeTokens: {}, countries: [US],
+    siteTitle: "Marcone Plumbing Library", logo, logoOnDark, favicon: { url: "/favicon.ico" }, themePreset: "marcone", themeTokens: { headerBg: "#1C1917" }, countries: [US],
     tags: [], attributes: [],
     noindex: true, showArchived: false, contact,
   },
@@ -31,14 +31,14 @@ const brands: ApiBrand[] = [
     slug: "plumbmaster", name: "Plumbmaster", displayName: "Plumbmaster", category: { slug: "plumbing", name: "Plumbing", sortOrder: 2 },
     tagline: "Plumbmaster brochures and flyers", description: "National brochures and flyers for Plumbmaster.",
     siteTitle: "Plumbmaster Library", logo: { url: "/plumbmaster-logo.png" }, logoOnDark: { url: "/plumbmaster-logo-on-dark.png" }, favicon: { url: "/favicon.ico" }, themePreset: "marcone", countries: [US],
-    themeTokens: { primary: "#1C7CC1", primaryHover: "#15639B", accent: "#3FA9E0", headerBg: "#10344F", headerText: "#FFFFFF", text: "#28313A" },
+    themeTokens: { primary: "#15639B", primaryHover: "#0F4E7B", accent: "#3FA9E0", headerBg: "#0B2538", headerText: "#FFFFFF", text: "#28313A" },
     tags: ["National"].map((n) => ({ name: n, slug: n.toLowerCase() })), attributes: [], noindex: true, showArchived: false, contact,
   },
   {
     slug: "wolverine-brass", name: "Wolverine Brass", displayName: "Wolverine Brass", category: { slug: "plumbing", name: "Plumbing", sortOrder: 2 },
     tagline: "Wolverine Brass brochures and flyers", description: "National brochures and flyers for Wolverine Brass.",
-    siteTitle: "Wolverine Brass Library", logo: { url: "/wolverine-brass-logo.png" }, logoOnDark: { url: "/wolverine-brass-logo-on-dark.png" }, favicon: { url: "/favicon.ico" }, themePreset: "marcone", countries: [US],
-    themeTokens: { primary: "#F26522", primaryHover: "#D4531A", accent: "#F26522", headerBg: "#3F3F3F", headerText: "#FFFFFF", text: "#3F3F3F" },
+    siteTitle: "Wolverine Brass Library", logo: { url: "/wolverine-brass-logo.png" }, logoOnDark: { url: "/wolverine-brass-logo-white.png" }, favicon: { url: "/favicon.ico" }, themePreset: "marcone", countries: [US],
+    themeTokens: { primary: "#F26522", primaryHover: "#E0571A", primaryText: "#1C1917", link: "#C2410C", accent: "#F26522", headerBg: "#3F3F3F", headerText: "#FFFFFF", text: "#3F3F3F" },
     tags: ["National"].map((n) => ({ name: n, slug: n.toLowerCase() })), attributes: [], noindex: true, showArchived: false, contact,
   },
 ];

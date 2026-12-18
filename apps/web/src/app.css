@@ -53,18 +53,28 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 /* ---- Asset page and the flip-through viewer ---- */
 .asset-page { display: flex; flex-direction: column; gap: 1rem; }
 .asset-actions { margin-block: .25rem; }
-.viewer-wrap { display: flex; flex-direction: column; gap: 1rem; align-items: center; }
+/* page thumbnails in a column on the left, the book as tall as the window allows on the right, one row of controls under it */
+.viewer-wrap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: start; width: 100%; }
+.viewer-main { display: flex; flex-direction: column; align-items: center; gap: .6rem; min-width: 0; }
 .viewer-stage { width: 100%; display: flex; justify-content: center; padding-block: .5rem; background: var(--bg-surface-dim); border-radius: var(--radius-lg); overflow: hidden; }
 .flip-page { background: #fff; position: relative; overflow: hidden; box-shadow: inset 0 0 0 1px var(--border-dim); }
 .flip-page img { width: 100%; height: 100%; object-fit: contain; display: block; user-select: none; -webkit-user-drag: none; }
 .flip-page__blank { width: 100%; height: 100%; background: #fff; }
 .flip-page__num { position: absolute; bottom: .35rem; left: 0; right: 0; text-align: center; font-size: .7rem; color: hsl(215 10% 50%); pointer-events: none; }
-/* controls and thumbnails stay under the book; the book is sized so all of it fits the window */
-.viewer-below { width: 100%; display: flex; flex-direction: column; align-items: center; gap: .75rem; }
 .viewer-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem .75rem; }
 .viewer-jump { display: flex; align-items: center; gap: .5rem; }
 .viewer-jump .mu-input { width: 4.5rem; min-height: 2rem; text-align: center; }
-.viewer-thumbs { display: flex; gap: .5rem; overflow-x: auto; width: 100%; padding-block: .25rem .75rem; scroll-snap-type: x proximity; }
+.viewer-thumbs {
+  position: relative; display: flex; flex-direction: column; gap: .5rem; overflow-y: auto; overscroll-behavior: contain;
+  padding: .25rem .5rem .25rem .25rem; scroll-snap-type: y proximity; scrollbar-gutter: stable;
+}
+.viewer-thumbs::-webkit-scrollbar { width: 6px; }
+.viewer-thumbs::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: 3px; }
+/* a phone has no room for a column: the thumbnails become a strip under the controls */
+@media (max-width: 760px) {
+  .viewer-wrap { grid-template-columns: minmax(0, 1fr); }
+  .viewer-thumbs { order: 2; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: .25rem .25rem .75rem; scroll-snap-type: x proximity; }
+}
 .viewer-thumb { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .25rem; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface-default); font-size: .7rem; color: var(--text-dim); scroll-snap-align: start; }
 .viewer-thumb.is-current { border-color: hsl(var(--color-brand-600)); border-width: 2px; color: var(--text-default); }
 .viewer-thumb img { display: block; height: auto; }
@@ -211,11 +221,13 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 
 /* the flip-through viewer over the whole window */
 .flipbook-full {
-  position: fixed; inset: 0; z-index: 120; display: flex; flex-direction: column; gap: .75rem;
-  padding: 1rem; background: var(--bg-surface-default, #fff); overflow: auto;
+  position: fixed; inset: 0; z-index: 120; display: flex; flex-direction: column; gap: .5rem;
+  padding: .5rem .75rem; background: var(--bg-surface-default, #fff); overflow: auto;
 }
-.flipbook-full__bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.flipbook-full__bar p { margin: 0; }
+/* one slim bar, so the book keeps nearly the whole window */
+.flipbook-full__bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.5rem; }
+.flipbook-full__bar p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.viewer-jump .mu-input { border-radius: var(--radius-full, 999px); }
 
 /* a card opens its file: the cover and the title are the handles */
 .mu-card__media.is-clickable { cursor: pointer; }

@@ -58,29 +58,51 @@ export function Viewer({ manifest, startPage, onPage }: Props) {
     <FlipPage key={p.page} src={p.src} page={p.page} render={Math.abs(i - index) <= NEAR} />
   )), [manifest, index]);
 
-  // The book is sized so it, the page controls and the thumbnail strip all fit in the window together: nothing of the
-  // flipbook is ever pushed below the fold. react-pageflip only reads its size once, so a resize remounts it (keyed).
+  // The page thumbnails sit in a column beside the book (under it on a phone), so the book gets every pixel of height the
+  // window has left below its top edge, minus the one row of page controls. react-pageflip only reads its size once, so
+  // a resize remounts it (keyed by the height).
   const stage = useRef<HTMLDivElement>(null);
-  const below = useRef<HTMLDivElement>(null);
-  const [fitH, setFitH] = useState<number | null>(null);
+  const controls = useRef<HTMLDivElement>(null);
+  const thumbs = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState<{ h: number; top: number } | null>(null);
   useLayoutEffect(() => {
     const measure = () => {
       const top = Math.max(stage.current?.getBoundingClientRect().top ?? 0, 0);
-      const under = (below.current?.offsetHeight ?? 160) + 40; // controls + thumbs + gaps + stage padding
-      setFitH(Math.max(260, Math.floor(window.innerHeight - top - under)));
+      const under = (controls.current?.offsetHeight ?? 48) + (mobile ? (thumbs.current?.offsetHeight ?? 0) : 0) + 28; // gaps and stage padding
+      setFit({ h: Math.max(260, Math.floor(window.innerHeight - top - under)), top });
     };
     measure();
     let t = 0;
     const onResize = () => { window.clearTimeout(t); t = window.setTimeout(measure, 200); };
     window.addEventListener("resize", onResize);
     return () => { window.removeEventListener("resize", onResize); window.clearTimeout(t); };
-  }, []);
+  }, [mobile]);
 
+  // keep the current page's thumbnail in view (only the thumbnail list scrolls, never the page)
+  useEffect(() => {
+    const list = thumbs.current;
+    const el = list?.children[index] as HTMLElement | undefined;
+    if (!list || !el) return;
+    if (mobile) list.scrollTo({ left: el.offsetLeft - list.clientWidth / 2 + el.clientWidth / 2, behavior: "smooth" });
+    else list.scrollTo({ top: el.offsetTop - list.clientHeight / 2 + el.clientHeight / 2, behavior: "smooth" });
+  }, [index, mobile]);
+
+  const fitH = fit?.h ?? null;
   const height = fitH ?? 600;
   const width = Math.round(height / ratio);
 
   return (
     <div className="viewer-wrap">
+      <div className="viewer-thumbs" ref={thumbs} role="list" aria-label="Pages" style={!mobile && fit ? { maxHeight: `calc(100vh - ${fit.top}px - 1rem)` } : undefined}>
+        {manifest.pages.map((p, i) => (
+          <button key={p.page} role="listitem" type="button" className={"viewer-thumb" + (i === index || (!mobile && i === index + 1 && index > 0) ? " is-current" : "")} onClick={() => flipTo(p.page)} aria-label={`Page ${p.page}`}>
+            <img src={p.thumb} alt="" loading="lazy" width={64} height={Math.round(64 * ratio)} />
+            <span>{p.page}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="viewer-main">
       <div className="viewer-stage" ref={stage}>
         {fitH !== null && <Flip
           key={fitH}
@@ -98,8 +120,7 @@ export function Viewer({ manifest, startPage, onPage }: Props) {
         </Flip>}
       </div>
 
-      <div className="viewer-below" ref={below}>
-      <div className="viewer-controls" role="group" aria-label="Page controls">
+      <div className="viewer-controls" ref={controls} role="group" aria-label="Page controls">
         <button type="button" className="round-btn" onClick={() => book.current?.pageFlip().flipPrev()} aria-label="Previous page">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
         </button>
@@ -114,15 +135,6 @@ export function Viewer({ manifest, startPage, onPage }: Props) {
         <button type="button" className="round-btn" onClick={() => setZoom(true)} aria-label="Zoom" title="Zoom">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3M11 8v6M8 11h6" /></svg>
         </button>
-      </div>
-
-      <div className="viewer-thumbs" role="list" aria-label="Pages">
-        {manifest.pages.map((p, i) => (
-          <button key={p.page} role="listitem" type="button" className={"viewer-thumb" + (Math.abs(i - index) < 1 ? " is-current" : "")} onClick={() => flipTo(p.page)} aria-label={`Page ${p.page}`}>
-            <img src={p.thumb} alt="" loading="lazy" width={64} height={Math.round(64 * ratio)} />
-            <span>{p.page}</span>
-          </button>
-        ))}
       </div>
       </div>
 

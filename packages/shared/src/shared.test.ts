@@ -84,6 +84,8 @@ describe("theme tokens", () => {
     expect(Object.keys(r.tokens)).toEqual([]);
   });
   it("treats empty as no overrides", () => {
+    expect(validateThemeTokens({ primaryText: "#1C1917", link: "#C2410C" }).tokens).toEqual({ primaryText: "#1C1917", link: "#C2410C" });
+    expect(themeCssVars({ primaryText: "#1C1917", link: "#C2410C" })).toEqual({ "--text-on-element": "#1C1917", "--text-primary": "#C2410C" });
     expect(validateThemeTokens(null).errors).toEqual([]);
     expect(validateThemeTokens("").tokens).toEqual({});
   });

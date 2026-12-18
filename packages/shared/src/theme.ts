@@ -11,6 +11,10 @@ export const DEFAULT_THEME_PRESET: ThemePreset = "marcone";
 export const THEME_TOKEN_VARS = {
   primary: "--bg-element-primary",
   primaryHover: "--bg-element-primary-darker",
+  /** text on primary buttons and pressed pills: white by default; dark when the brand colour is too light for white text */
+  primaryText: "--text-on-element",
+  /** brand-coloured text on white (links, .text-primary); set it when the brand colour itself is too light as text */
+  link: "--text-primary",
   accent: "--accent-1",
   surface: "--bg-surface-default",
   surfaceDim: "--bg-surface-dim",
@@ -31,7 +35,7 @@ const LENGTH = /^\d+(\.\d+)?(px|rem|em|%)$/;
 const FONT = /^[A-Za-z0-9 ,'"_-]{1,200}$/;
 
 const VALIDATORS: Record<ThemeTokenKey, RegExp> = {
-  primary: COLOR, primaryHover: COLOR, accent: COLOR, surface: COLOR, surfaceDim: COLOR, text: COLOR,
+  primary: COLOR, primaryHover: COLOR, primaryText: COLOR, link: COLOR, accent: COLOR, surface: COLOR, surfaceDim: COLOR, text: COLOR,
   headerBg: COLOR, headerText: COLOR, radius: LENGTH, radiusLarge: LENGTH, fontFamily: FONT,
 };
 

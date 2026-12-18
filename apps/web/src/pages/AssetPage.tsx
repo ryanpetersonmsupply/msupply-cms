@@ -69,7 +69,6 @@ export function AssetPage() {
         {detail.tags.map((t) => <span className="mu-badge" key={t}>{t}</span>)}
         {detail.liveStatus !== "live" && <span className="mu-badge mu-badge--warning">Archived</span>}
       </div>
-      {detail.description && <p className="paragraph text-dim">{detail.description}</p>}
 
       <div className="asset-actions cluster">
         {detail.kind === "pdf" && <a className="mu-btn" href={api.downloadUrl(brandSlug, slug)}>Download PDF</a>}
@@ -79,6 +78,15 @@ export function AssetPage() {
       {askOpen && (
         <ContactModal contact={contact} about={brand?.displayName ?? detail.displayName} assetName={detail.displayName} onClose={() => setAskOpen(false)} />
       )}
+
+      {/* the flipbook comes straight after the title and actions so it gets as much of the window as possible */}
+      {detail.kind === "pdf" && (
+        pages.loading ? <div className="mu-skeleton" style={{ height: "30rem" }} />
+        : pages.data && pages.data.pages.length > 0 ? <Viewer manifest={pages.data} startPage={startPage} onPage={onPage} />
+        : <div className="mu-alert mu-alert--warning">The pages for this file are still being prepared. Check back in a moment, or use the download button.</div>
+      )}
+
+      {detail.description && <p className="paragraph text-dim">{detail.description}</p>}
 
       {detail.links.length > 0 && (
         <section className="asset-links">
@@ -93,12 +101,6 @@ export function AssetPage() {
             ))}
           </ul>
         </section>
-      )}
-
-      {detail.kind === "pdf" && (
-        pages.loading ? <div className="mu-skeleton" style={{ height: "30rem" }} />
-        : pages.data && pages.data.pages.length > 0 ? <Viewer manifest={pages.data} startPage={startPage} onPage={onPage} />
-        : <div className="mu-alert mu-alert--warning">The pages for this file are still being prepared. Check back in a moment, or use the download button.</div>
       )}
     </article>
   );
