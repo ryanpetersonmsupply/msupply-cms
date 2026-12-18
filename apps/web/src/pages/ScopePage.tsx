@@ -23,6 +23,25 @@ export function ScopePage({ kind }: { kind: "category" | "vendor" }) {
   const scopeData = s.data;
   const base = `/${kind}/${slug}`;
 
+  // the heading block sits in the results column, above the search box
+  const header = (
+    <section className="brand-hero">
+      <h1 className="display">{scopeData.name}</h1>
+      <p className="paragraph text-dim">
+        {kind === "category" ? "Everything in this vertical, across its brands and vendors." : "Every file that carries this vendor."}
+      </p>
+      {scopeData.description && <p className="paragraph-sm text-dim">{scopeData.description}</p>}
+      {kind === "vendor" && scopeData.category && (
+        <p className="label-sm text-dim">Vertical: <Link to={`/category/${scopeData.category.slug}`}>{scopeData.category.name}</Link></p>
+      )}
+      {scopeData.brands.length > 0 && (
+        <div className="cluster brand-tags">
+          {scopeData.brands.map((b) => <Link key={b.slug} className="mu-pill" to={`/brand/${b.slug}`}>{b.displayName}</Link>)}
+        </div>
+      )}
+    </section>
+  );
+
   return (
     <ThemeProvider theme={{ preset: "msupply", siteTitle: `${scopeData.name} | msupply.cms`, noindex: true }}>
       <header className="mu-header">
@@ -38,23 +57,15 @@ export function ScopePage({ kind }: { kind: "category" | "vendor" }) {
         </div>
       </header>
       <main className="container page">
-        <AssetList scope={scope} basePath={base} countries={scopeData.countries} contact={scopeData.contact} about={scopeData.name} emptyText={`${scopeData.name} has no published files right now.`} header={
-        <section className="brand-hero">
-          <h1 className="display">{scopeData.name}</h1>
-          <p className="paragraph text-dim">
-            {kind === "category" ? "Everything in this vertical, across its brands and vendors." : "Every file that carries this vendor."}
-          </p>
-          {scopeData.description && <p className="paragraph-sm text-dim">{scopeData.description}</p>}
-          {kind === "vendor" && scopeData.category && (
-            <p className="label-sm text-dim">Vertical: <Link to={`/category/${scopeData.category.slug}`}>{scopeData.category.name}</Link></p>
-          )}
-          {scopeData.brands.length > 0 && (
-            <div className="cluster brand-tags">
-              {scopeData.brands.map((b) => <Link key={b.slug} className="mu-pill" to={`/brand/${b.slug}`}>{b.displayName}</Link>)}
-            </div>
-          )}
-        </section>
-        } />
+        <AssetList
+          scope={scope}
+          basePath={base}
+          countries={scopeData.countries}
+          contact={scopeData.contact}
+          about={scopeData.name}
+          emptyText={`${scopeData.name} has no published files right now.`}
+          header={header}
+        />
       </main>
       <Footer />
     </ThemeProvider>

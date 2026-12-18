@@ -66,7 +66,7 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 .viewer-thumb { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .25rem; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface-default); font-size: .7rem; color: var(--text-dim); scroll-snap-align: start; }
 .viewer-thumb.is-current { border-color: hsl(var(--color-brand-600)); border-width: 2px; color: var(--text-default); }
 .viewer-thumb img { display: block; height: auto; }
-.viewer-zoom { position: fixed; inset: 0; z-index: 100; background: rgba(15, 15, 15, .88); overflow: auto; display: flex; justify-content: center; align-items: flex-start; padding: 3.5rem 1rem 1rem; }
+.viewer-zoom { position: fixed; inset: 0; z-index: 130; background: rgba(15, 15, 15, .88); overflow: auto; display: flex; justify-content: center; align-items: flex-start; padding: 3.5rem 1rem 1rem; }
 .viewer-zoom img { width: min(2000px, 100%); height: auto; background: #fff; }
 .viewer-zoom__close { position: fixed; top: 1rem; right: 1rem; }
 
@@ -148,6 +148,39 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
   .modal__panel { width: 100%; height: 100%; max-height: 100%; border-radius: 0; padding: 1.5rem 1.25rem 2.5rem; }
   .modal__row { grid-template-columns: 1fr; }
 }
+
+/* ---- the file dialog: pages on the left, every option on the right --------------------------------------------- */
+.asset-modal { width: min(64rem, 100%); }
+.asset-modal__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem); gap: 1.75rem; align-items: start; }
+.asset-modal__preview { display: grid; gap: .75rem; justify-items: center; }
+/* the page is deliberately small here; the flip-through viewer is a button away */
+.asset-modal__page { border: 0; padding: 0; background: none; cursor: zoom-in; line-height: 0; }
+.asset-modal__page img,
+.asset-modal__cover { width: 100%; max-width: 24rem; max-height: 60vh; object-fit: contain; border: 1px solid var(--border-default); border-radius: var(--radius-md, .5rem); background: #fff; }
+.asset-modal__pager { display: flex; align-items: center; gap: .75rem; }
+.asset-modal__side { display: grid; gap: .6rem; }
+.asset-modal__side h2 { margin: 0; }
+.asset-modal__actions { display: grid; gap: .5rem; margin-top: .5rem; }
+.asset-modal__fullpage { justify-self: start; }
+@media (max-width: 860px) {
+  .asset-modal__grid { grid-template-columns: 1fr; gap: 1.25rem; }
+}
+
+/* the flip-through viewer over the whole window */
+.flipbook-full {
+  position: fixed; inset: 0; z-index: 120; display: flex; flex-direction: column; gap: .75rem;
+  padding: 1rem; background: var(--bg-surface-default, #fff); overflow: auto;
+}
+.flipbook-full__bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.flipbook-full__bar p { margin: 0; }
+
+/* a card opens its file: the cover and the title are the handles */
+.mu-card__media.is-clickable { cursor: pointer; }
+.card-title-btn {
+  border: 0; padding: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
+}
+.card-title-btn:hover { text-decoration: underline; }
+.hit--btn { border: 0; padding: 0; background: none; font: inherit; cursor: pointer; }
 
 .contact-card { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; padding: .75rem; background: var(--bg-surface-dim); border-radius: var(--radius-md, .5rem); }
 .contact-card__photo { width: 3.5rem; height: 3.5rem; border-radius: 50%; object-fit: cover; }

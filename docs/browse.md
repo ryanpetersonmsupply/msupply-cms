@@ -45,6 +45,16 @@ A file with no country applies to every country its brands operate in, which is 
 
 The selection travels in the URL (`?country=CA&tag=Quebec`), so a filtered view can be shared.
 
+## Opening a file
+Clicking a card (its cover, its title or View) opens the file in a dialog over the list: the pages are shown small, one
+at a time, on the left, and every option sits on the right. **Full screen flipbook** hands the same pages to the
+flip-through viewer over the whole window; Escape leaves full screen, then closes the dialog.
+
+The open file is in the URL (`?asset=<slug>&p=3`), so Back closes it and the view can be shared. A file still has its
+own page at `/brand/:brand/assets/:slug` for links shared before, and the dialog links to it.
+
+**On a phone there is no dialog**: a PDF opens on its own, and a file that is a single link opens that link.
+
 ## Filters
 A vertical or vendor page has one extra filter, **Brand**, since it lists files from several brands. The Archived view
 stays on the brand pages, because a brand decides whether it keeps old files visible.

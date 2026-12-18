@@ -1,11 +1,13 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { countryOfRegion, type ApiBrand, type ApiContact, type ApiCountryRef } from "@msupply/shared";
+import { useSearchParams } from "react-router-dom";
+import { countryOfRegion, type ApiAssetCard, type ApiBrand, type ApiContact, type ApiCountryRef } from "@msupply/shared";
 import { api, type Scope } from "../api/client";
-import { useAsync, useDebounced, useFilters } from "../hooks";
+import { useAsync, useDebounced, useFilters, useMediaQuery } from "../hooks";
 import { AssetCard } from "./AssetCard";
 import { FilterPanel } from "./FilterPanel";
 import { CountryBar } from "./CountryBar";
 import { ContactModal } from "./ContactModal";
+import { AssetModal } from "./AssetModal";
 
 /**
  * The search box, filters, cards and pager for one scope: a brand page, a vertical page (Appliance, Plumbing) or a
@@ -31,6 +33,33 @@ export function AssetList({ scope, basePath, brand, countries, contact, about, e
 }) {
   const { filters, update, clear } = useFilters();
   const [askOpen, setAskOpen] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const mobile = useMediaQuery("(max-width: 760px)");
+
+  // The open file lives in the URL (?asset=slug&p=3), so Back closes it and the view can be shared.
+  const brandSlug = scope.kind === "brand" ? scope.slug : null;
+  const openSlug = params.get("asset");
+  const openPage = Math.max(1, Number(params.get("p")) || 1);
+
+  /** On a phone a PDF just opens on its own; there is no room for a modal with options beside it. */
+  const openAsset = (a: ApiAssetCard, page?: number) => {
+    if (a.kind === "link" && a.links.length === 1) { window.open(a.links[0].url, "_blank", "noopener,noreferrer"); return; }
+    if (mobile && a.kind === "pdf") { window.open(api.downloadUrl(brandSlug, a.slug), "_blank", "noopener,noreferrer"); return; }
+    const next = new URLSearchParams(params);
+    next.set("asset", a.slug);
+    if (page && page > 1) next.set("p", String(page)); else next.delete("p");
+    setParams(next);
+  };
+  const closeAsset = () => {
+    const next = new URLSearchParams(params);
+    next.delete("asset"); next.delete("p");
+    setParams(next, { replace: true });
+  };
+  const setAssetPage = (page: number) => {
+    const next = new URLSearchParams(window.location.search);
+    if (page > 1) next.set("p", String(page)); else next.delete("p");
+    if (next.toString() !== window.location.search.replace(/^\?/, "")) setParams(next, { replace: true });
+  };
 
   const [text, setText] = useState(filters.q);
   const debounced = useDebounced(text, 250);
@@ -58,6 +87,17 @@ export function AssetList({ scope, basePath, brand, countries, contact, about, e
     <div className="layout">
       <FilterPanel brand={brand} filters={filters} facets={list.data?.meta.facets} statusCounts={list.data?.meta.statusCounts} onChange={update} onClear={clear} onContact={() => setAskOpen(true)} />
       {askOpen && <ContactModal contact={contact} about={about} onClose={() => setAskOpen(false)} />}
+      {openSlug && !askOpen && (
+        <AssetModal
+          brandSlug={brandSlug}
+          slug={openSlug}
+          basePath={basePath}
+          startPage={openPage}
+          onPage={setAssetPage}
+          onAsk={() => { closeAsset(); setAskOpen(true); }}
+          onClose={closeAsset}
+        />
+      )}
 
       <section aria-live="polite">
         {header}
@@ -74,7 +114,7 @@ export function AssetList({ scope, basePath, brand, countries, contact, about, e
         {list.error && <div className="mu-alert mu-alert--error">Could not load files. Please try again.</div>}
 
         <div className="grid">
-          {rows.map((a) => <AssetCard key={a.slug} asset={a} basePath={basePath} showBrands={scope.kind !== "brand"} />)}
+          {rows.map((a) => <AssetCard key={a.slug} asset={a} basePath={basePath} showBrands={scope.kind !== "brand"} onOpen={openAsset} />)}
           {list.loading && !rows.length && [0, 1, 2].map((i) => <div key={i} className="mu-skeleton" style={{ height: "18rem" }} />)}
         </div>
 
