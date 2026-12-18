@@ -96,12 +96,12 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 .header-brand__logo { height: 2rem; width: auto; max-width: 13rem; object-fit: contain; display: block; }
 .header-brand__name { line-height: 1.2; font-weight: 700; font-size: 1.05rem; color: var(--text-on-header, #fff); }
 
-/* the hero sits on the page background, which is light, so it uses the light-background logo */
-.brand-hero__logo { height: 2.75rem; width: auto; max-width: 16rem; object-fit: contain; display: block; margin-bottom: .75rem; }
+/* the nav stays put while the page scrolls; the sidebar below starts under it */
+.mu-header { position: sticky; top: 0; z-index: 50; --header-h: var(--header-min-height, 5.625rem); }
+.layout { --header-h: var(--header-min-height, 5.625rem); }
 
 /* ---- country selector: above the results, not a filter chip ----------------------------------------------------- */
 .country-bar { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
-.country-bar--single { margin-bottom: .75rem; }
 .country-bar__btn {
   padding: .35rem .9rem; border: 1px solid var(--border-dim); border-radius: 999px; background: transparent;
   color: inherit; font: inherit; font-size: .875rem; cursor: pointer;
@@ -112,12 +112,16 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 /* ---- filters: the sidebar stays put, only the results scroll ---------------------------------------------------- */
 @media (min-width: 900px) {
   .layout > aside {
-    position: sticky; top: 1rem; align-self: start;
-    max-height: calc(100vh - 2rem); overflow-y: auto; overscroll-behavior: contain;
-    padding-right: .25rem;
+    position: sticky; top: calc(var(--header-h, 4rem) + 1rem); align-self: start;
+    max-height: calc(100vh - var(--header-h, 4rem) - 2rem); overflow-y: auto; overscroll-behavior: contain;
+    /* room for the scrollbar plus its own edge, so the groups never sit against it */
+    padding-right: 1.25rem; margin-right: .25rem; scrollbar-gutter: stable;
+    border-right: 1px solid var(--border-default);
   }
   .layout > aside::-webkit-scrollbar { width: 8px; }
   .layout > aside::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: 4px; }
+  /* the heading block shares the results column with the search box */
+  .layout > section > .brand-hero { margin: 0 0 1.25rem; }
 }
 .filters-contact { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-dim); display: grid; gap: .5rem; }
 

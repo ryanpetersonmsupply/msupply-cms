@@ -38,6 +38,7 @@ export function ScopePage({ kind }: { kind: "category" | "vendor" }) {
         </div>
       </header>
       <main className="container page">
+        <AssetList scope={scope} basePath={base} countries={scopeData.countries} contact={scopeData.contact} about={scopeData.name} emptyText={`${scopeData.name} has no published files right now.`} header={
         <section className="brand-hero">
           <h1 className="display">{scopeData.name}</h1>
           <p className="paragraph text-dim">
@@ -53,8 +54,7 @@ export function ScopePage({ kind }: { kind: "category" | "vendor" }) {
             </div>
           )}
         </section>
-
-        <AssetList scope={scope} basePath={base} countries={scopeData.countries} contact={scopeData.contact} about={scopeData.name} emptyText={`${scopeData.name} has no published files right now.`} />
+        } />
       </main>
       <Footer />
     </ThemeProvider>

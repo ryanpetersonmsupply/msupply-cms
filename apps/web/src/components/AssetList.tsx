@@ -12,9 +12,11 @@ import { ContactModal } from "./ContactModal";
  * vendor page (GE Plumbing). `basePath` is where a card links to, so a file opened from a vertical or vendor page keeps
  * that page in its URL.
  */
-export function AssetList({ scope, basePath, brand, countries, contact, about, emptyText, children }: {
+export function AssetList({ scope, basePath, brand, countries, contact, about, emptyText, header, children }: {
   scope: Scope;
   basePath: string;
+  /** the page's heading block; it sits in the results column, above the country bar and the search box */
+  header?: ReactNode;
   /** only on a brand page: used for the Archived filter and the brand's own tag chips */
   brand?: ApiBrand;
   /** countries this page covers; the brand's own when it is a brand page */
@@ -40,7 +42,9 @@ export function AssetList({ scope, basePath, brand, countries, contact, about, e
     [scope.kind, scope.slug, filters.q, filters.country, filters.vendor.join(), filters.type.join(), filters.tag.join(), filters.brand.join(), filters.status.join(), filters.page],
   );
 
-  const options = countries ?? brand?.countries ?? [];
+  // the bar offers only countries that have files here, and never one the brand does not operate in
+  const declared = countries ?? brand?.countries ?? [];
+  const options = (list.data?.meta.facets?.countries ?? []).filter((f) => !declared.length || declared.some((c) => c.code === f.value));
   // switching country drops any region picked in the country you just left
   const pickCountry = (code: string) =>
     update({ country: code, tag: filters.tag.filter((t) => { const c = countryOfRegion(t); return !c || !code || c === code; }) });
@@ -56,7 +60,8 @@ export function AssetList({ scope, basePath, brand, countries, contact, about, e
       {askOpen && <ContactModal contact={contact} about={about} onClose={() => setAskOpen(false)} />}
 
       <section aria-live="polite">
-        <CountryBar countries={options} value={filters.country} onChange={pickCountry} />
+        {header}
+        <CountryBar options={options} value={filters.country} onChange={pickCountry} />
         <div className="results-bar">
           <div className="mu-search searchbar">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>

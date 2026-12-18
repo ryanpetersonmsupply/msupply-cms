@@ -25,19 +25,21 @@ offered in the pickers.
 Every brand states the countries it operates in: Marcone Appliance Parts is in the United States and Canada, Marcone
 Plumbing only in the United States. At least one is required, and the admin refuses to save a brand without one.
 
-The country sits **above** the results as its own selector, not among the filters. A brand in one country shows that
-country as a label with nothing to pick. A brand in two shows All countries, United States and Canada.
+The country sits **above** the results as its own selector, not among the filters, and it is drawn **only when this page
+actually holds files for more than one country**. Marcone Plumbing sells in the United States alone, so its page has no
+country bar at all.
 
-Regions live under the country, in the filters sidebar:
+Regions are two filter groups in the sidebar, **United States Regions** and **Canadian Regions**:
 
-| Country | Regions |
+| Group | Regions |
 |---|---|
-| United States | Northeast, Southeast, Midwest, Southwest, Northwest |
-| Canada | West, Prairies, Ontario, Quebec, East |
+| United States Regions | Northeast, Southeast, Midwest, Southwest, Northwest |
+| Canadian Regions | West, Prairies, Ontario, Quebec, East |
 
-Picking a country narrows the region list to that country's regions, and drops a region you had picked in the country
-you just left. A region is stored as a tag on the file, so the Regions group and the Tags group are the same mechanism
-shown apart: Tags holds everything that is not a region or a country.
+Like every other group, a region group is drawn only when at least one file carries one of its regions, so a brand with
+no Canadian content never shows Canadian Regions. Switching country drops a region you had picked in the country you
+left. A region is stored as a tag on the file, so the region groups and the Tags group are the same mechanism shown
+apart: Tags holds everything that is not a region or a country.
 
 A file with no country applies to every country its brands operate in, which is how the old campaign library behaved.
 

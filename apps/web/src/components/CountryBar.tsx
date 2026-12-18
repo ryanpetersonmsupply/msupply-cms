@@ -1,28 +1,25 @@
-import type { ApiCountryRef } from "@msupply/shared";
+import type { ApiFacet } from "@msupply/shared";
 
 /**
- * The high-level country selector, above the results. It is not a filter chip: a brand states the countries it operates
- * in, and this picks one of them. Regions live under it in the filters sidebar. One country means nothing to choose, so
- * the bar shows that country as a plain label instead of buttons.
+ * The high-level country selector, above the results. It only appears when this page actually holds files for more than
+ * one country: a brand that sells only in the United States has nothing to choose, so no bar is drawn. Regions live
+ * under it in the filters sidebar, one group per country.
  */
-export function CountryBar({ countries, value, onChange }: {
-  countries: ApiCountryRef[];
+export function CountryBar({ options, value, onChange }: {
+  /** countries that have files here, with their counts (from the list facets) */
+  options: ApiFacet[];
   /** "" means every country */
   value: string;
   onChange: (code: string) => void;
 }) {
-  if (!countries.length) return null;
+  if (options.length < 2) return null;
 
-  if (countries.length === 1) {
-    return <p className="country-bar country-bar--single label-sm text-dim">{countries[0].name}</p>;
-  }
-
-  const options = [{ code: "", name: "All countries" }, ...countries];
+  const all = [{ value: "", label: "All countries", count: 0 }, ...options];
   return (
     <div className="country-bar" role="group" aria-label="Country">
-      {options.map((c) => (
-        <button key={c.code || "all"} type="button" className="country-bar__btn" aria-pressed={value === c.code} onClick={() => onChange(c.code)}>
-          {c.name}
+      {all.map((c) => (
+        <button key={c.value || "all"} type="button" className="country-bar__btn" aria-pressed={value === c.value} onClick={() => onChange(c.value)}>
+          {c.label}
         </button>
       ))}
     </div>
