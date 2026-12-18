@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useOutletContext, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useOutletContext, useParams, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import { useAsync } from "../hooks";
 import { Viewer } from "../components/Viewer";
@@ -22,8 +22,10 @@ export function AssetPage() {
   const [askOpen, setAskOpen] = useState(false);
 
   const brandSlug = brand?.slug ?? null;
-  const backTo = brand ? `/brand/${brand.slug}` : category ? `/category/${category}` : vendor ? `/vendor/${vendor}` : "/";
-  const backLabel = brand ? brand.displayName : category ? "Back to the vertical" : vendor ? "Back to the vendor" : "All brands";
+  // opened from a card, the list hands over where it was (filters, page, the open file), so Back returns to that view
+  const from = (useLocation().state as { from?: string } | null)?.from;
+  const backTo = from ?? (brand ? `/brand/${brand.slug}` : category ? `/category/${category}` : vendor ? `/vendor/${vendor}` : "/");
+  const backLabel = from ? "Back to the list" : brand ? brand.displayName : category ? "Back to the vertical" : vendor ? "Back to the vendor" : "All brands";
 
   // who to write to: the brand carries its vertical's contact; off a brand page we ask the vertical or vendor itself
   const scopeAside = useAsync(
@@ -42,8 +44,8 @@ export function AssetPage() {
   const onPage = useCallback((p: number) => {
     const next = new URLSearchParams(window.location.search);
     if (p > 1) next.set("page", String(p)); else next.delete("page");
-    if (next.toString() !== window.location.search.replace(/^\?/, "")) setParams(next, { replace: true });
-  }, [setParams]);
+    if (next.toString() !== window.location.search.replace(/^\?/, "")) setParams(next, { replace: true, state: from ? { from } : undefined });
+  }, [setParams, from]);
 
   const copyLink = async () => {
     const p = Number(new URLSearchParams(window.location.search).get("page")) || 1;

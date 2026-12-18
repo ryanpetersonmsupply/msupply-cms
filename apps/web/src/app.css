@@ -111,15 +111,20 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 
 /* ---- filters: the sidebar stays put, only the results scroll ---------------------------------------------------- */
 @media (min-width: 900px) {
+  /* the column itself runs the whole height of the row: that is where the dividing line lives */
   .layout > aside {
-    position: sticky; top: calc(var(--header-h, 4rem) + 1rem); align-self: start;
-    max-height: calc(100vh - var(--header-h, 4rem) - 2rem); overflow-y: auto; overscroll-behavior: contain;
-    /* room for the scrollbar plus its own edge, so the groups never sit against it */
-    padding-right: 1.25rem; margin-right: .25rem; scrollbar-gutter: stable;
+    align-self: stretch;
     border-right: 1px solid var(--border-default);
+    padding-right: 1.25rem; margin-right: .25rem;
   }
-  .layout > aside::-webkit-scrollbar { width: 8px; }
-  .layout > aside::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: 4px; }
+  /* only this block follows the page, and it scrolls only when the filters are taller than the space */
+  .filters-sticky {
+    position: sticky; top: calc(var(--header-h, 4rem) + 1rem);
+    max-height: calc(100vh - var(--header-h, 4rem) - 2rem);
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable;
+  }
+  .filters-sticky::-webkit-scrollbar { width: 8px; }
+  .filters-sticky::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: 4px; }
   /* the heading block shares the results column with the search box */
   .layout > section > .brand-hero { margin: 0 0 1.25rem; }
 }
@@ -158,10 +163,22 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 .asset-modal__page img,
 .asset-modal__cover { width: 100%; max-width: 24rem; max-height: 60vh; object-fit: contain; border: 1px solid var(--border-default); border-radius: var(--radius-md, .5rem); background: #fff; }
 .asset-modal__pager { display: flex; align-items: center; gap: .75rem; }
+/* an email or web page shown as it really is */
+.asset-modal__frame {
+  width: 100%; height: min(60vh, 34rem); border: 1px solid var(--border-default);
+  border-radius: var(--radius-md, .5rem); background: #fff;
+}
 .asset-modal__side { display: grid; gap: .6rem; }
 .asset-modal__side h2 { margin: 0; }
 .asset-modal__actions { display: grid; gap: .5rem; margin-top: .5rem; }
-.asset-modal__fullpage { justify-self: start; }
+.asset-modal__icons { display: flex; align-items: center; gap: .5rem; margin-top: .25rem; }
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem;
+  border: 1px solid var(--border-default); border-radius: var(--radius-md, .5rem); background: none;
+  color: var(--text-dim); cursor: pointer;
+}
+.icon-btn:hover { color: var(--text-default); border-color: var(--text-dim); }
+.icon-btn svg { width: 1.1rem; height: 1.1rem; }
 @media (max-width: 860px) {
   .asset-modal__grid { grid-template-columns: 1fr; gap: 1.25rem; }
 }

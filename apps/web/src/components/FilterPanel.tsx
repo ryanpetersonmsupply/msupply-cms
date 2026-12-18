@@ -15,12 +15,14 @@ interface Props {
 }
 
 function Group({ title, name, items, selected, onToggle }: { title: string; name: string; items: ApiFacet[]; selected: string[]; onToggle: (v: string, on: boolean) => void }) {
-  if (!items.length) return null;
+  // a choice that matches nothing is not offered, and a group with no choices left is not drawn
+  const shown = items.filter((it) => it.count > 0 || selected.includes(it.value));
+  if (!shown.length) return null;
   return (
     <details className="mu-group" open>
       <summary>{title}</summary>
       <div className="mu-group__items">
-        {items.map((it) => (
+        {shown.map((it) => (
           <label className="mu-check" key={it.value}>
             <input type="checkbox" name={name} checked={selected.includes(it.value)} onChange={(e) => onToggle(it.value, e.target.checked)} />
             {it.label}
@@ -49,8 +51,10 @@ export function FilterPanel({ brand, filters, facets, statusCounts, onChange, on
   const caRegions = regionsOf("CA");
   // everything that is not a region or a country name stays under Tags
   const plainTags = tagFacets.filter((t) => !isRegion(t.value) && !countryCode(t.value));
+  // the aside runs the full height of the row (that is where the dividing line lives); the inner block is what sticks
   return (
     <aside aria-label="Filters" className={open ? "filters-open" : ""}>
+      <div className="filters-sticky">
       <h2 className="filters-heading heading-sm">
         Filters {activeCount > 0 && <span className="mu-badge mu-badge--primary">{activeCount}</span>}
         {activeCount > 0 && <button type="button" className="filters-clear" onClick={onClear}>Clear all</button>}
@@ -77,6 +81,7 @@ export function FilterPanel({ brand, filters, facets, statusCounts, onChange, on
             <button type="button" className="mu-btn mu-btn--sm" onClick={onContact}>Ask us for it</button>
           </div>
         )}
+      </div>
       </div>
     </aside>
   );

@@ -194,7 +194,8 @@ export default ({ strapi }: { strapi: any }) => {
         types: facetsOf(byStatus(applyFilters(rows, q, "type"))).types,
         tags: facetsOf(byStatus(applyFilters(rows, q, "tag"))).tags,
         brands: showBrandFacet ? facetsOf(byStatus(applyFilters(rows, q, "brand"))).brands : [],
-        countries: facetsOf(byStatus(applyFilters(rows, q, "country"))).countries,
+        // the country bar is the top-level toggle: it reflects the page as it first loads, so ticking a region never hides it
+        countries: facetsOf(byStatus(rows)).countries,
       };
       const statusCounts = { active: filtered.filter(isLive).length, archived: filtered.filter((a) => !isLive(a)).length };
       let scoped = byStatus(filtered);

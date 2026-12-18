@@ -37,8 +37,10 @@ Regions are two filter groups in the sidebar, **United States Regions** and **Ca
 | Canadian Regions | West, Prairies, Ontario, Quebec, East |
 
 Like every other group, a region group is drawn only when at least one file carries one of its regions, so a brand with
-no Canadian content never shows Canadian Regions. Switching country drops a region you had picked in the country you
-left. A region is stored as a tag on the file, so the region groups and the Tags group are the same mechanism shown
+no Canadian content never shows Canadian Regions. Picking a country narrows the region groups to that country's regions.
+The country bar itself is worked out from the page as it first loads, so ticking a region never makes it disappear.
+Switching country drops a region you had picked in the country you left. Any choice with no files behind it is not
+listed, and a group with no choices left is not drawn. A region is stored as a tag on the file, so the region groups and the Tags group are the same mechanism shown
 apart: Tags holds everything that is not a region or a country.
 
 A file with no country applies to every country its brands operate in, which is how the old campaign library behaved.
@@ -46,12 +48,21 @@ A file with no country applies to every country its brands operate in, which is 
 The selection travels in the URL (`?country=CA&tag=Quebec`), so a filtered view can be shared.
 
 ## Opening a file
-Clicking a card (its cover, its title or View) opens the file in a dialog over the list: the pages are shown small, one
-at a time, on the left, and every option sits on the right. **Full screen flipbook** hands the same pages to the
-flip-through viewer over the whole window; Escape leaves full screen, then closes the dialog.
+Clicking a card (its cover, its title or View) opens the file in a dialog over the list. The left side shows the file
+itself: a PDF's pages, small and one at a time, or an email or web page loaded live in a frame. Every option sits on the
+right:
+
+- **Open**: a link file (a Mailchimp email, a web page) opens its address in a new tab; a PDF opens the full page viewer,
+  whose Back link returns to the list exactly as you left it (filters, page, open file).
+- **Full screen flipbook** (PDFs): the flip-through viewer over the whole window; Escape leaves full screen, then closes
+  the dialog.
+- **Download PDF**, and any further links the file has.
+- Two small icons: **copy** copies the share link, **?** opens "Ask about this file".
+
+Some senders refuse to be shown inside another site's frame. The dialog then says so, and Open still works.
 
 The open file is in the URL (`?asset=<slug>&p=3`), so Back closes it and the view can be shared. A file still has its
-own page at `/brand/:brand/assets/:slug` for links shared before, and the dialog links to it.
+own page at `/brand/:brand/assets/:slug` for links shared before.
 
 **On a phone there is no dialog**: a PDF opens on its own, and a file that is a single link opens that link.
 

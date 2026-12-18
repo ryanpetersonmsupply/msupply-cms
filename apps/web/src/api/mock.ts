@@ -144,9 +144,13 @@ export const mockApi = {
       meta: {
         total: rows.length, page, pageSize: size,
         facets: {
-          vendors: facet(base, (a) => a.vendors.map((v) => v.name)), types: facet(base, (a) => [a.type]), tags: facet(base, (a) => a.tags),
-          brands: scope.kind === "brand" ? [] : facet(base, (a) => a.brands.map((x) => x.name)),
-          countries: [US, CA].map((c) => ({ value: c.code, label: c.name, count: base.filter((a) => !a.countries.length || a.countries.includes(c.code)).length })).filter((f) => f.count > 0),
+          // like the server: each group ignores its own choice, so ticking one region keeps the others listed
+          vendors: facet(mine.filter((a) => pass(a, "vendor")), (a) => a.vendors.map((v) => v.name)),
+          types: facet(mine.filter((a) => pass(a, "type")), (a) => [a.type]),
+          tags: facet(mine.filter((a) => pass(a, "tag")), (a) => a.tags),
+          brands: scope.kind === "brand" ? [] : facet(mine.filter((a) => pass(a, "brand")), (a) => a.brands.map((x) => x.name)),
+          // the country bar reflects the page as it first loads
+          countries: [US, CA].map((c) => ({ value: c.code, label: c.name, count: mine.filter((a) => (wantActive && live(a)) || (wantArchived && !live(a))).filter((a) => !a.countries.length || a.countries.includes(c.code)).length })).filter((f) => f.count > 0),
         },
         statusCounts: { active: base.filter(live).length, archived: base.filter((a) => !live(a)).length },
       },
