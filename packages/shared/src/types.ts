@@ -52,7 +52,15 @@ export interface ApiContact {
 export interface ApiCountryRef { code: string; name: string }
 
 export interface ApiFacet { value: string; label: string; count: number }
-export interface ApiFacets { vendors: ApiFacet[]; types: ApiFacet[]; tags: ApiFacet[]; brands: ApiFacet[]; countries: ApiFacet[] }
+export interface ApiFacets { vendors: ApiFacet[]; types: ApiFacet[]; tags: ApiFacet[]; brands: ApiFacet[]; countries: ApiFacet[]; contentTypes: ApiFacet[] }
+
+/**
+ * Content type as people see it: "pdf" or "email". An email is stored as kind "link" (no data migration), so this is the
+ * one place that maps between the two. The filter travels in the URL as ?content=pdf,email.
+ */
+export type ContentType = "pdf" | "email";
+export const CONTENT_TYPES: { value: ContentType; label: string }[] = [{ value: "pdf", label: "PDF" }, { value: "email", label: "Email" }];
+export const contentTypeOf = (kind: string | null | undefined): ContentType => (kind === "link" ? "email" : "pdf");
 
 export interface ApiVendorRef { name: string; slug: string }
 export interface ApiBrandRef { name: string; slug: string }

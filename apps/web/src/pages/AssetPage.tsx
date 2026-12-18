@@ -62,6 +62,7 @@ export function AssetPage() {
       <p><Link to={backTo}>&larr; {backLabel}</Link></p>
       <h1 className="heading-lg">{detail.displayName}</h1>
       <div className="cluster">
+        <span className="mu-badge mu-badge--primary">{detail.kind === "pdf" ? "PDF" : "Email"}</span>
         {detail.type && <span className="mu-badge">{detail.type}</span>}
         {detail.vendors.map((v) => <Link className="mu-badge mu-badge--outline" key={v.slug} to={`/vendor/${v.slug}`}>{v.name}</Link>)}
         {detail.brands.map((b) => <Link className="mu-badge" key={b.slug} to={`/brand/${b.slug}`}>{b.name}</Link>)}
@@ -81,12 +82,12 @@ export function AssetPage() {
 
       {detail.links.length > 0 && (
         <section className="asset-links">
-          <h2 className="heading-sm">{detail.kind === "pdf" ? "Related links" : "Links"}</h2>
+          <h2 className="heading-sm">{detail.kind === "pdf" ? "Related emails" : detail.links.length > 1 ? "Emails" : "Email"}</h2>
           <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {detail.links.map((l) => (
               <li key={l.url}>
                 <a className="mu-btn mu-btn--outline" href={l.url} target="_blank" rel="noopener noreferrer">
-                  {l.label || "Open link"}
+                  {l.label ? `Open ${l.label} in new tab` : "Open email in new tab"}
                 </a>
               </li>
             ))}

@@ -1,6 +1,6 @@
 import {
   liveStatus, looksLikeSku, normalizeSku, normalizeText, validateThemeTokens,
-  COUNTRIES,
+  COUNTRIES, CONTENT_TYPES, contentTypeOf,
   type ApiAssetCard, type ApiAssetDetail, type ApiBrand, type ApiCountryRef, type ApiFacet, type ApiFacets, type ApiMedia, type ApiPageManifest, type ApiContact, type ApiScope, type ApiSearchHit, type ApiVendor, type LiveStatus,
 } from "@msupply/shared";
 
@@ -143,18 +143,23 @@ export default ({ strapi }: { strapi: any }) => {
       countries: COUNTRIES
         .map((c) => ({ value: c.code, label: c.name, count: rows.filter((a) => countriesOf(a).length === 0 || countriesOf(a).includes(c.code)).length }))
         .filter((f) => f.count > 0),
+      contentTypes: CONTENT_TYPES
+        .map((c) => ({ value: c.value, label: c.label, count: rows.filter((a) => contentTypeOf(a.kind) === c.value).length }))
+        .filter((f) => f.count > 0),
     };
   }
 
   const countriesOf = (a: any): string[] => (a.countries ?? []).map((c: any) => String(c.code || "").toUpperCase()).filter(Boolean);
 
-  function applyFilters(rows: any[], q: Record<string, any>, skip?: "vendor" | "type" | "tag" | "brand" | "country") {
+  function applyFilters(rows: any[], q: Record<string, any>, skip?: "vendor" | "type" | "tag" | "brand" | "country" | "content") {
     const vendor = csv(q.vendor), type = csv(q.type), tag = csv(q.tag), brand = csv(q.brand);
+    const content = csv(q.content).map((c) => c.toLowerCase());
     const country = csv(q.country).map((c) => c.toUpperCase());
     return rows.filter((a) =>
       (skip === "vendor" || !vendor.length || (a.vendors ?? []).some((v: any) => vendor.includes(v.name))) &&
       (skip === "brand" || !brand.length || (a.brands ?? []).some((b: any) => brand.includes(b.displayName || b.slug))) &&
       (skip === "type" || !type.length || (a.assetType && type.includes(a.assetType.name))) &&
+      (skip === "content" || !content.length || content.includes(contentTypeOf(a.kind))) &&
       // no country on a file means it applies to every country
       (skip === "country" || !country.length || countriesOf(a).length === 0 || countriesOf(a).some((c) => country.includes(c))) &&
       (skip === "tag" || !tag.length || (a.tags ?? []).some((t: any) => tag.includes(t.name))));
@@ -196,6 +201,7 @@ export default ({ strapi }: { strapi: any }) => {
         brands: showBrandFacet ? facetsOf(byStatus(applyFilters(rows, q, "brand"))).brands : [],
         // the country bar is the top-level toggle: it reflects the page as it first loads, so ticking a region never hides it
         countries: facetsOf(byStatus(rows)).countries,
+        contentTypes: facetsOf(byStatus(applyFilters(rows, q, "content"))).contentTypes,
       };
       const statusCounts = { active: filtered.filter(isLive).length, archived: filtered.filter((a) => !isLive(a)).length };
       let scoped = byStatus(filtered);

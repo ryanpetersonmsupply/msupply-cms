@@ -1,6 +1,6 @@
 // Built-in sample data for running the frontend with no backend (VITE_USE_MOCK=true). It mirrors the shapes of the real
 // API and a few of the seeded items, including a vendor-owned flyer (GE Plumbing) that belongs to no brand.
-import { liveStatus, normalizeText, type ApiAssetCard, type ApiAssetDetail, type ApiBrand, type ApiCategory, type ApiFacet, type ApiList, type ApiPageManifest, type ApiScope, type ApiUnavailable, type ApiVendor } from "@msupply/shared";
+import { CONTENT_TYPES, contentTypeOf, liveStatus, normalizeText, type ApiAssetCard, type ApiAssetDetail, type ApiBrand, type ApiCategory, type ApiFacet, type ApiList, type ApiPageManifest, type ApiScope, type ApiUnavailable, type ApiVendor } from "@msupply/shared";
 import type { ListParams, Scope } from "./client";
 
 const logo = { url: "/marcone-logo-light.png" };          // for light backgrounds (the page hero)
@@ -127,7 +127,8 @@ export const mockApi = {
     const wantArchived = !!b?.showArchived && !!p.status?.includes("archived");
     const q = p.q?.trim() ? normalizeText(p.q) : "";
     const country = (p.country ?? "").toUpperCase();
-    const pass = (a: MockAsset, skip?: "vendor" | "type" | "tag" | "brand" | "country") =>
+    const pass = (a: MockAsset, skip?: "vendor" | "type" | "tag" | "brand" | "country" | "content") =>
+      (skip === "content" || !p.content?.length || p.content.includes(contentTypeOf(a.kind))) &&
       (!q || normalizeText([a.displayName, a.description, a.type, ...a.tags, ...a.keywords, ...a.vendors.map((v) => v.name), ...a.brands.map((x) => x.name)].join(" ")).includes(q)) &&
       (skip === "vendor" || !p.vendor?.length || a.vendors.some((v) => p.vendor!.includes(v.name))) &&
       (skip === "brand" || !p.brand?.length || a.brands.some((x) => p.brand!.includes(x.name))) &&
@@ -149,6 +150,7 @@ export const mockApi = {
           types: facet(mine.filter((a) => pass(a, "type")), (a) => [a.type]),
           tags: facet(mine.filter((a) => pass(a, "tag")), (a) => a.tags),
           brands: scope.kind === "brand" ? [] : facet(mine.filter((a) => pass(a, "brand")), (a) => a.brands.map((x) => x.name)),
+          contentTypes: CONTENT_TYPES.map((c) => ({ value: c.value, label: c.label, count: mine.filter((a) => pass(a, "content") && contentTypeOf(a.kind) === c.value).length })).filter((f) => f.count > 0),
           // the country bar reflects the page as it first loads
           countries: [US, CA].map((c) => ({ value: c.code, label: c.name, count: mine.filter((a) => (wantActive && live(a)) || (wantArchived && !live(a))).filter((a) => !a.countries.length || a.countries.includes(c.code)).length })).filter((f) => f.count > 0),
         },

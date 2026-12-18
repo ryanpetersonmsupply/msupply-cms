@@ -44,8 +44,9 @@ export function AssetCard({ asset, basePath, showBrands = false, onOpen }: {
       </div>
       <div className="mu-card__body">
         <div className="cluster">
-          <span className="mu-badge mu-badge--primary">{asset.kind === "pdf" ? "PDF" : "Link"}</span>
-          {asset.links.length > 0 && asset.kind === "pdf" && <span className="mu-badge mu-badge--primary">{asset.links.length > 1 ? `${asset.links.length} links` : "Link"}</span>}
+          {/* content type: a PDF, or an email (stored as kind "link") */}
+          <span className="mu-badge mu-badge--primary">{asset.kind === "pdf" ? "PDF" : asset.links.length > 1 ? `${asset.links.length} emails` : "Email"}</span>
+          {asset.links.length > 0 && asset.kind === "pdf" && <span className="mu-badge mu-badge--primary">{asset.links.length > 1 ? `${asset.links.length} emails` : "Email"}</span>}
           {asset.type && <span className="mu-badge">{asset.type}</span>}
           {asset.vendors.map((v) => <span className="mu-badge mu-badge--outline" key={v.slug}>{v.name}</span>)}
           {showBrands && asset.brands.map((b) => <span className="mu-badge" key={b.slug}>{b.name}</span>)}
@@ -71,11 +72,11 @@ export function AssetCard({ asset, basePath, showBrands = false, onOpen }: {
         {asset.tags.length > 0 && <p className="label-sm text-dim">{asset.tags.join(" · ")}</p>}
       </div>
       <div className="mu-card__footer">
-        {href
-          ? <a className="mu-btn card-view" href={href} target="_blank" rel="noopener noreferrer">Open link</a>
-          : onOpen
-            ? <button type="button" className="mu-btn card-view" onClick={() => open()}>{asset.kind === "pdf" ? "View" : "View links"}</button>
-            : <Link className="mu-btn card-view" to={to}>{asset.kind === "pdf" ? "View" : "View links"}</Link>}
+        {onOpen
+          ? <button type="button" className="mu-btn card-view" onClick={() => open()}>View</button>
+          : href
+            ? <a className="mu-btn card-view" href={href} target="_blank" rel="noopener noreferrer">Open email</a>
+            : <Link className="mu-btn card-view" to={to}>View</Link>}
       </div>
     </article>
   );

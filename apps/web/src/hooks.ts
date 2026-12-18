@@ -24,6 +24,8 @@ export interface Filters {
   q: string;
   /** the high-level country selector: "US", "CA", or "" for every country. Regions sit under it. */
   country: string;
+  /** content type: "pdf" and/or "email" (?content=pdf,email); empty means both */
+  content: string[];
   vendor: string[];
   type: string[];
   tag: string[];
@@ -39,6 +41,7 @@ export function useFilters() {
   const filters = useMemo<Filters>(() => ({
     q: params.get("q") ?? "",
     country: (params.get("country") ?? "").toUpperCase(),
+    content: csv(params.get("content")).map((c) => c.toLowerCase()),
     vendor: csv(params.get("vendor")),
     type: csv(params.get("type")),
     tag: csv(params.get("tag")),
@@ -53,6 +56,7 @@ export function useFilters() {
     const p = new URLSearchParams();
     if (next.q) p.set("q", next.q);
     if (next.country) p.set("country", next.country);
+    if (next.content.length) p.set("content", next.content.join(","));
     if (next.vendor.length) p.set("vendor", next.vendor.join(","));
     if (next.type.length) p.set("type", next.type.join(","));
     if (next.tag.length) p.set("tag", next.tag.join(","));

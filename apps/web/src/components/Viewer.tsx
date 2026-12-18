@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { forwardRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import HTMLFlipBook from "react-pageflip";
 import type { ApiPageManifest } from "@msupply/shared";
 import { useMediaQuery } from "../hooks";
@@ -58,15 +58,35 @@ export function Viewer({ manifest, startPage, onPage }: Props) {
     <FlipPage key={p.page} src={p.src} page={p.page} render={Math.abs(i - index) <= NEAR} />
   )), [manifest, index]);
 
-  const width = 520, height = Math.round(width * ratio);
+  // The book is sized so it, the page controls and the thumbnail strip all fit in the window together: nothing of the
+  // flipbook is ever pushed below the fold. react-pageflip only reads its size once, so a resize remounts it (keyed).
+  const stage = useRef<HTMLDivElement>(null);
+  const below = useRef<HTMLDivElement>(null);
+  const [fitH, setFitH] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const measure = () => {
+      const top = Math.max(stage.current?.getBoundingClientRect().top ?? 0, 0);
+      const under = (below.current?.offsetHeight ?? 160) + 40; // controls + thumbs + gaps + stage padding
+      setFitH(Math.max(260, Math.floor(window.innerHeight - top - under)));
+    };
+    measure();
+    let t = 0;
+    const onResize = () => { window.clearTimeout(t); t = window.setTimeout(measure, 200); };
+    window.addEventListener("resize", onResize);
+    return () => { window.removeEventListener("resize", onResize); window.clearTimeout(t); };
+  }, []);
+
+  const height = fitH ?? 600;
+  const width = Math.round(height / ratio);
 
   return (
     <div className="viewer-wrap">
-      <div className="viewer-stage">
-        <Flip
+      <div className="viewer-stage" ref={stage}>
+        {fitH !== null && <Flip
+          key={fitH}
           ref={book}
           width={width} height={height} size="stretch"
-          minWidth={240} maxWidth={760} minHeight={320} maxHeight={1100}
+          minWidth={Math.min(200, width)} maxWidth={width} minHeight={Math.min(260, height)} maxHeight={height}
           showCover={true} usePortrait={mobile} mobileScrollSupport={true}
           drawShadow={true} maxShadowOpacity={0.4} flippingTime={600}
           startPage={index} startZIndex={0} autoSize={true}
@@ -75,18 +95,25 @@ export function Viewer({ manifest, startPage, onPage }: Props) {
           onFlip={(e: { data: number }) => setIndex(e.data)}
         >
           {pages}
-        </Flip>
+        </Flip>}
       </div>
 
+      <div className="viewer-below" ref={below}>
       <div className="viewer-controls" role="group" aria-label="Page controls">
-        <button type="button" className="mu-btn mu-btn--outline mu-btn--sm" onClick={() => book.current?.pageFlip().flipPrev()} aria-label="Previous page">&larr;</button>
+        <button type="button" className="round-btn" onClick={() => book.current?.pageFlip().flipPrev()} aria-label="Previous page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+        </button>
         <form className="viewer-jump" onSubmit={(e) => { e.preventDefault(); const n = parseInt(jump, 10); if (n) flipTo(n); }}>
           <label className="sr-only" htmlFor="jump">Go to page</label>
           <input id="jump" className="mu-input" inputMode="numeric" value={jump} onChange={(e) => setJump(e.target.value.replace(/[^0-9]/g, ""))} />
           <span className="text-dim">of {total}</span>
         </form>
-        <button type="button" className="mu-btn mu-btn--outline mu-btn--sm" onClick={() => book.current?.pageFlip().flipNext()} aria-label="Next page">&rarr;</button>
-        <button type="button" className="mu-btn mu-btn--outline mu-btn--sm" onClick={() => setZoom(true)}>Zoom</button>
+        <button type="button" className="round-btn" onClick={() => book.current?.pageFlip().flipNext()} aria-label="Next page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+        </button>
+        <button type="button" className="round-btn" onClick={() => setZoom(true)} aria-label="Zoom" title="Zoom">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3M11 8v6M8 11h6" /></svg>
+        </button>
       </div>
 
       <div className="viewer-thumbs" role="list" aria-label="Pages">
@@ -97,10 +124,11 @@ export function Viewer({ manifest, startPage, onPage }: Props) {
           </button>
         ))}
       </div>
+      </div>
 
       {zoom && manifest.pages[index] && (
         <div className="viewer-zoom" role="dialog" aria-modal="true" aria-label={`Page ${index + 1} zoomed`} onClick={() => setZoom(false)}>
-          <button type="button" className="mu-btn mu-btn--dark viewer-zoom__close" onClick={() => setZoom(false)}>Close</button>
+          <button type="button" className="round-btn viewer-zoom__close" onClick={() => setZoom(false)} aria-label="Close zoom">&times;</button>
           <img src={manifest.pages[index].large} alt={`Page ${index + 1}`} onClick={(e) => e.stopPropagation()} />
         </div>
       )}

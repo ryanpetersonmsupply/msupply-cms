@@ -1,7 +1,7 @@
 {
   "kind": "collectionType",
   "collectionName": "assets",
-  "info": { "singularName": "asset", "pluralName": "assets", "displayName": "Asset", "description": "A PDF (catalog, flyer) or a set of links. Belongs to one or many brands and/or is owned by one or more vendors (a vendor flyer needs no brand)." },
+  "info": { "singularName": "asset", "pluralName": "assets", "displayName": "Asset", "description": "Content type: a PDF (catalog, flyer) or an Email (kind 'link': the web address of one or more sent emails, such as a Mailchimp page, e.g. English and French). Belongs to one or many brands and/or is owned by one or more vendors (a vendor flyer needs no brand)." },
   "options": { "draftAndPublish": false },
   "pluginOptions": {},
   "attributes": {

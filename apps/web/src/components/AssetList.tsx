@@ -41,9 +41,12 @@ export function AssetList({ scope, basePath, brand, countries, contact, about, e
   const openSlug = params.get("asset");
   const openPage = Math.max(1, Number(params.get("p")) || 1);
 
-  /** On a phone a PDF just opens on its own; there is no room for a modal with options beside it. */
+  /**
+   * Every file opens in the dialog on a desktop, emails included, so it can be previewed first. On a phone there is no
+   * room for a dialog: a PDF opens on its own and a single email opens its address.
+   */
   const openAsset = (a: ApiAssetCard, page?: number) => {
-    if (a.kind === "link" && a.links.length === 1) { window.open(a.links[0].url, "_blank", "noopener,noreferrer"); return; }
+    if (mobile && a.kind === "link" && a.links.length === 1) { window.open(a.links[0].url, "_blank", "noopener,noreferrer"); return; }
     if (mobile && a.kind === "pdf") { window.open(api.downloadUrl(brandSlug, a.slug), "_blank", "noopener,noreferrer"); return; }
     const next = new URLSearchParams(params);
     next.set("asset", a.slug);
@@ -68,7 +71,7 @@ export function AssetList({ scope, basePath, brand, countries, contact, about, e
 
   const list = useAsync(
     () => api.listScope(scope, { ...filters, pageSize: 24 }),
-    [scope.kind, scope.slug, filters.q, filters.country, filters.vendor.join(), filters.type.join(), filters.tag.join(), filters.brand.join(), filters.status.join(), filters.page],
+    [scope.kind, scope.slug, filters.q, filters.country, filters.content.join(), filters.vendor.join(), filters.type.join(), filters.tag.join(), filters.brand.join(), filters.status.join(), filters.page],
   );
 
   // the bar offers only countries that have files here, and never one the brand does not operate in
@@ -81,7 +84,7 @@ export function AssetList({ scope, basePath, brand, countries, contact, about, e
   const rows = list.data?.data ?? [];
   const total = list.data?.meta.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / 24));
-  const anyFilter = !!(filters.q || filters.country || filters.vendor.length || filters.type.length || filters.tag.length || filters.brand.length);
+  const anyFilter = !!(filters.q || filters.country || filters.content.length || filters.vendor.length || filters.type.length || filters.tag.length || filters.brand.length);
 
   return (
     <div className="layout">

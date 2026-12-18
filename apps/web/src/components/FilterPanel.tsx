@@ -38,7 +38,7 @@ const toggle = (list: string[], v: string, on: boolean) => (on ? [...new Set([..
 
 export function FilterPanel({ brand, filters, facets, statusCounts, onChange, onClear, onContact }: Props) {
   const [open, setOpen] = useState(false); // phones: collapsed under one "Filters" header
-  const activeCount = filters.vendor.length + filters.type.length + filters.tag.length + filters.brand.length + (filters.status.length === 1 && filters.status[0] === "active" ? 0 : 1);
+  const activeCount = filters.content.length + filters.vendor.length + filters.type.length + filters.tag.length + filters.brand.length + (filters.status.length === 1 && filters.status[0] === "active" ? 0 : 1);
 
   // A region is stored as a tag, so each country's regions are its own group of the tag filter. Only regions that have
   // files are listed, so a brand with no Canadian content never shows a Canadian Regions group.
@@ -68,6 +68,10 @@ export function FilterPanel({ brand, filters, facets, statusCounts, onChange, on
           <Group title="Status" name="status"
             items={[{ value: "active", label: "Active", count: statusCounts?.active ?? 0 }, { value: "archived", label: "Archived", count: statusCounts?.archived ?? 0 }]}
             selected={filters.status} onToggle={(v, on) => onChange({ status: toggle(filters.status, v, on) })} />
+        )}
+        {/* PDF or Email; only worth showing when the page holds both (or one is already picked) */}
+        {((facets?.contentTypes ?? []).length > 1 || filters.content.length > 0) && (
+          <Group title="Content type" name="content" items={facets?.contentTypes ?? []} selected={filters.content} onToggle={(v, on) => onChange({ content: toggle(filters.content, v, on) })} />
         )}
         <Group title="Brand" name="brand" items={facets?.brands ?? []} selected={filters.brand} onToggle={(v, on) => onChange({ brand: toggle(filters.brand, v, on) })} />
         <Group title="Type" name="type" items={facets?.types ?? []} selected={filters.type} onToggle={(v, on) => onChange({ type: toggle(filters.type, v, on) })} />

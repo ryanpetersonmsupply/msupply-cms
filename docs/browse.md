@@ -48,24 +48,37 @@ A file with no country applies to every country its brands operate in, which is 
 The selection travels in the URL (`?country=CA&tag=Quebec`), so a filtered view can be shared.
 
 ## Opening a file
-Clicking a card (its cover, its title or View) opens the file in a dialog over the list. The left side shows the file
-itself: a PDF's pages, small and one at a time, or an email or web page loaded live in a frame. Every option sits on the
-right:
+Every file has a **content type**: **PDF** or **Email** (an email is stored as kind `link` and holds the web address of
+the sent email, such as a Mailchimp page).
 
-- **Open**: a link file (a Mailchimp email, a web page) opens its address in a new tab; a PDF opens the full page viewer,
-  whose Back link returns to the list exactly as you left it (filters, page, open file).
-- **Full screen flipbook** (PDFs): the flip-through viewer over the whole window; Escape leaves full screen, then closes
-  the dialog.
-- **Download PDF**, and any further links the file has.
-- Two small icons: **copy** copies the share link, **?** opens "Ask about this file".
+Clicking a card (its cover, its title or View) opens the file in a dialog over the list, emails included. The left pane,
+on a shaded background and divided from the copy by a border, shows the content itself: a PDF's pages, small and one at
+a time with round arrows, or an email loaded live in a frame. When a file holds more than one thing (a PDF and its
+emails, or an English and a French email) a toggle above the preview lists every one of them.
 
-Some senders refuse to be shown inside another site's frame. The dialog then says so, and Open still works.
+The right pane holds the copy and the actions for whatever the toggle shows:
+
+- an email: **Open in new tab**;
+- a PDF: **Open flipbook** (the flip-through viewer over the whole window; Close or Escape returns to the dialog as it
+  was) and **Download PDF**.
+
+At the bottom, one at each end, two round icons: **copy** copies the share link, **?** opens "Ask about this file".
+
+Some senders refuse to be shown inside another site's frame. The dialog then says so, and Open in new tab still works.
+
+The flipbook is sized to the window so the pages, the arrows, the page number box, zoom and the thumbnail strip are all
+on screen together; resizing the window resizes the book.
 
 The open file is in the URL (`?asset=<slug>&p=3`), so Back closes it and the view can be shared. A file still has its
 own page at `/brand/:brand/assets/:slug` for links shared before.
 
-**On a phone there is no dialog**: a PDF opens on its own, and a file that is a single link opens that link.
+**On a phone there is no dialog**: a PDF opens on its own, and a file that is a single email opens that email.
+
+Icon-only buttons (arrows, copy, ?, close, back) are circles; buttons with words are fully rounded pills.
 
 ## Filters
+**Content type** (PDF, Email) is the first group in the sidebar. It appears only when the page holds both kinds, and
+travels in the URL as `?content=pdf` or `?content=email`. A PDF that also carries emails counts as a PDF.
+
 A vertical or vendor page has one extra filter, **Brand**, since it lists files from several brands. The Archived view
 stays on the brand pages, because a brand decides whether it keeps old files visible.

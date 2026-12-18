@@ -59,6 +59,8 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 .flip-page img { width: 100%; height: 100%; object-fit: contain; display: block; user-select: none; -webkit-user-drag: none; }
 .flip-page__blank { width: 100%; height: 100%; background: #fff; }
 .flip-page__num { position: absolute; bottom: .35rem; left: 0; right: 0; text-align: center; font-size: .7rem; color: hsl(215 10% 50%); pointer-events: none; }
+/* controls and thumbnails stay under the book; the book is sized so all of it fits the window */
+.viewer-below { width: 100%; display: flex; flex-direction: column; align-items: center; gap: .75rem; }
 .viewer-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem .75rem; }
 .viewer-jump { display: flex; align-items: center; gap: .5rem; }
 .viewer-jump .mu-input { width: 4.5rem; min-height: 2rem; text-align: center; }
@@ -68,7 +70,7 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 .viewer-thumb img { display: block; height: auto; }
 .viewer-zoom { position: fixed; inset: 0; z-index: 130; background: rgba(15, 15, 15, .88); overflow: auto; display: flex; justify-content: center; align-items: flex-start; padding: 3.5rem 1rem 1rem; }
 .viewer-zoom img { width: min(2000px, 100%); height: auto; background: #fff; }
-.viewer-zoom__close { position: fixed; top: 1rem; right: 1rem; }
+.viewer-zoom__close { position: fixed; top: 1rem; right: 1rem; font-size: 1.4rem; }
 
 /* ---- request form, categories ---- */
 .request-form { max-width: 40rem; padding: 1.25rem; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface-default); }
@@ -86,8 +88,8 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 /* ---- brand masthead: a back arrow, then the brand logo drawn for dark backgrounds (no white patch behind it) ----- */
 .back-link {
   display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem;
-  margin-right: .25rem; border-radius: var(--radius-md, .5rem); color: var(--text-on-header, #fff);
-  text-decoration: none; opacity: .85;
+  margin-right: .25rem; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); color: var(--text-on-header, #fff);
+  text-decoration: none; opacity: .9;
 }
 .back-link:hover { opacity: 1; background: rgba(255, 255, 255, .12); }
 .back-link svg { width: 1.25rem; height: 1.25rem; }
@@ -141,10 +143,11 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
   padding: 2rem; box-shadow: var(--shadow-pop, 0 10px 30px rgb(0 0 0 / .3));
 }
 .modal__close {
-  position: absolute; top: .5rem; right: .75rem; border: 0; background: none; cursor: pointer;
-  font-size: 1.75rem; line-height: 1; color: var(--text-dim);
+  position: absolute; top: .75rem; right: .75rem; z-index: 2; display: inline-flex; align-items: center; justify-content: center;
+  width: 2.25rem; height: 2.25rem; padding: 0; border: 1px solid var(--border-default); border-radius: 50%;
+  background: var(--bg-surface-default, #fff); cursor: pointer; font-size: 1.4rem; line-height: 1; color: var(--text-dim);
 }
-.modal__close:hover { color: var(--text-default); }
+.modal__close:hover { color: var(--text-default); border-color: var(--text-dim); }
 .modal__form { margin-top: 1rem; }
 .modal__row { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; }
 .modal__actions { display: flex; gap: .75rem; align-items: center; margin-top: 1.5rem; flex-wrap: wrap; }
@@ -155,9 +158,15 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 }
 
 /* ---- the file dialog: pages on the left, every option on the right --------------------------------------------- */
-.asset-modal { width: min(64rem, 100%); }
-.asset-modal__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem); gap: 1.75rem; align-items: start; }
-.asset-modal__preview { display: grid; gap: .75rem; justify-items: center; }
+/* the content sits on a shaded pane; a border separates it from the copy and actions */
+.asset-modal { width: min(68rem, 100%); padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.asset-modal__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem); flex: 1; min-height: 0; }
+.asset-modal__preview {
+  display: flex; flex-direction: column; gap: .75rem; align-items: center; padding: 1.5rem;
+  background: var(--bg-surface-dim, #f3f4f6); overflow-y: auto;
+}
+.asset-modal__toggle { max-width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+.asset-modal__toggle .mu-tab { white-space: nowrap; }
 /* the page is deliberately small here; the flip-through viewer is a button away */
 .asset-modal__page { border: 0; padding: 0; background: none; cursor: zoom-in; line-height: 0; }
 .asset-modal__page img,
@@ -168,19 +177,36 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
   width: 100%; height: min(60vh, 34rem); border: 1px solid var(--border-default);
   border-radius: var(--radius-md, .5rem); background: #fff;
 }
-.asset-modal__side { display: grid; gap: .6rem; }
-.asset-modal__side h2 { margin: 0; }
-.asset-modal__actions { display: grid; gap: .5rem; margin-top: .5rem; }
-.asset-modal__icons { display: flex; align-items: center; gap: .5rem; margin-top: .25rem; }
-.icon-btn {
-  display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem;
-  border: 1px solid var(--border-default); border-radius: var(--radius-md, .5rem); background: none;
-  color: var(--text-dim); cursor: pointer;
+.asset-modal__side {
+  display: flex; flex-direction: column; gap: .6rem; padding: 3rem 1.5rem 1.25rem;
+  border-left: 1px solid var(--border-default); background: var(--bg-surface-default, #fff);
 }
-.icon-btn:hover { color: var(--text-default); border-color: var(--text-dim); }
-.icon-btn svg { width: 1.1rem; height: 1.1rem; }
+.asset-modal__side h2 { margin: 0; padding-right: 1rem; }
+@media (min-width: 861px) { .asset-modal__side { overflow-y: auto; } }
+.asset-modal__meta { display: grid; gap: .15rem; margin-top: -.25rem; }
+.asset-modal__meta p { margin: 0; }
+.asset-modal__actions { display: grid; gap: .5rem; margin-top: .5rem; }
+/* copy link and ask: the bottom of the panel, one at each end */
+.asset-modal__icons {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--border-dim, var(--border-default));
+}
+
+/* round buttons: every icon-only button is a circle (text buttons are already fully rounded pills) */
+.icon-btn, .round-btn {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  width: 2.5rem; height: 2.5rem; padding: 0; border-radius: 50%;
+  border: 1px solid var(--border-default); background: var(--bg-surface-default, #fff);
+  color: var(--text-dim); cursor: pointer; line-height: 1;
+}
+.icon-btn:hover, .round-btn:hover:not(:disabled) { color: var(--text-default); border-color: var(--text-dim); }
+.round-btn:disabled { opacity: .4; cursor: default; }
+.icon-btn svg, .round-btn svg { width: 1.15rem; height: 1.15rem; }
 @media (max-width: 860px) {
-  .asset-modal__grid { grid-template-columns: 1fr; gap: 1.25rem; }
+  .asset-modal { overflow-y: auto; }
+  .asset-modal__grid { grid-template-columns: 1fr; }
+  .asset-modal__side { border-left: 0; border-top: 1px solid var(--border-default); padding-top: 1.5rem; }
+  .asset-modal__preview { padding-top: 3rem; }
 }
 
 /* the flip-through viewer over the whole window */
