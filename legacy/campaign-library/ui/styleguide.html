@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marcone UI Style Guide</title>
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="marcone-ui.css">
+  <style>
+    .sg { display: flex; flex-direction: column; gap: 3rem; padding-block: 2rem 4rem; }
+    .sg section { display: flex; flex-direction: column; gap: 1rem; scroll-margin-top: 1rem; }
+    .sg h2 { border-bottom: 1px solid var(--border-default); padding-bottom: .5rem; }
+    .ramp { display: grid; grid-template-columns: repeat(11, 1fr); border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-dim); }
+    .ramp div { height: 3rem; display: flex; align-items: flex-end; padding: .25rem; font-size: .625rem; font-weight: 600; }
+    .ramp-name { font-weight: 700; font-size: var(--text-size-label); margin-bottom: .25rem; }
+    .tokens { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .75rem; }
+    .tok { border: 1px solid var(--border-default); border-radius: var(--radius-md); overflow: hidden; font-size: var(--text-size-label-sm); }
+    .tok i { display: block; height: 2.5rem; border-bottom: 1px solid var(--border-dim); }
+    .tok span { display: block; padding: .375rem .5rem; font-family: var(--font-mono); }
+    .row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+    .demo { border: 1px solid var(--border-dim); border-radius: var(--radius-lg); padding: 1.25rem; }
+    nav.toc { display: flex; flex-wrap: wrap; gap: .5rem; }
+    nav.toc a { padding: .25rem .75rem; border-radius: var(--radius-full); background: var(--bg-surface-neutral); font-size: var(--text-size-label-sm); font-weight: 600; }
+    code { font-family: var(--font-mono); font-size: .9em; background: var(--bg-surface-dim); padding: .1em .35em; border-radius: 4px; }
+    .grid3 { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+  </style>
+</head>
+<body>
+  <header class="mu-header">
+    <div class="mu-header__side"></div>
+    <img class="mu-header__logo" src="../logo.svg" alt="Marcone Supply" width="153" height="32">
+    <div class="mu-header__side mu-header__side--end"></div>
+  </header>
+
+  <main class="container sg">
+    <div class="stack" style="--gap:.75rem">
+      <h1 class="display">Marcone UI</h1>
+      <p class="paragraph-lg text-dim">Design tokens and components distilled from the myMarcone home and product pages. Link <code>ui/marcone-ui.css</code> and <code>ui/theme.js</code> to start any new Marcone app.</p>
+      <div class="mu-alert mu-alert--warning">Sourced: the Marcone red (#D9202C, from <code>logo.svg</code>) and the logo. Font: Inter, as in the source shell. Reconstructed, not sourced: the type scale. The stylesheet that defines the source's <code>paragraph-sm</code>, <code>display-sm</code> and <code>muted-accent</code> classes, and <code>logo.svg</code>, were not supplied.</div>
+      <nav class="toc" aria-label="Sections"><a href="#colour">Colour</a><a href="#semantic">Semantic tokens</a><a href="#type">Type</a><a href="#buttons">Buttons</a><a href="#forms">Forms</a><a href="#badges">Badges</a><a href="#cards">Cards</a><a href="#feedback">Feedback</a><a href="#layout">Layout &amp; motion</a></nav>
+    </div>
+
+    <section id="colour"><h2 class="heading-lg">Colour ramps</h2>
+      <p class="paragraph-sm text-dim">Raw ramps are stored as HSL triplets. Use them to build semantic tokens, not directly in components.</p>
+      <div id="ramps" class="stack" style="--gap:1rem"></div>
+    </section>
+
+    <section id="semantic"><h2 class="heading-lg">Semantic tokens</h2>
+      <p class="paragraph-sm text-dim">What components actually use.</p>
+      <div id="semantic-grid" class="tokens"></div>
+    </section>
+
+    <section id="type"><h2 class="heading-lg">Typography (Inter)</h2>
+      <div class="demo stack" style="--gap:.75rem">
+        <p class="display">Display. Parts you can count on</p>
+        <p class="heading-lg">Heading large</p><p class="heading">Heading</p><p class="heading-sm">Heading small</p>
+        <p class="paragraph-lg">Paragraph large. Used for page intros and lead copy.</p>
+        <p class="paragraph">Paragraph. The default reading size for body copy across Marcone apps.</p>
+        <p class="paragraph-sm">Paragraph small. Secondary descriptions and card text.</p>
+        <p class="label">Label. Buttons, form labels, section captions.</p>
+        <p class="label-sm text-dim">Label small. Metadata, counts, footers.</p>
+        <p class="mono">Mono: ui-monospace for IDs and file names</p>
+      </div>
+    </section>
+
+    <section id="buttons"><h2 class="heading-lg">Buttons</h2>
+      <div class="demo stack">
+        <div class="row"><button class="mu-btn">Primary</button><button class="mu-btn mu-btn--secondary">Secondary</button><button class="mu-btn mu-btn--outline">Outline</button><button class="mu-btn mu-btn--ghost">Ghost</button><button class="mu-btn mu-btn--danger">Danger</button><button class="mu-btn" disabled>Disabled</button></div>
+        <div class="row"><button class="mu-btn mu-btn--sm">Small</button><button class="mu-btn">Default</button><button class="mu-btn mu-btn--lg">Large</button></div>
+        <p class="paragraph-sm text-dim">Buttons are fully rounded (<code>--radius-full</code>), matching the source's <code>rounded-full</code>.</p>
+      </div>
+    </section>
+
+    <section id="forms"><h2 class="heading-lg">Form fields</h2>
+      <div class="demo grid3">
+        <div class="mu-field"><label class="mu-label" for="f1">Text input</label><input id="f1" class="mu-input" placeholder="Placeholder"><span class="mu-hint">Helper text sits underneath.</span></div>
+        <div class="mu-field"><label class="mu-label" for="f2">Invalid</label><input id="f2" class="mu-input" aria-invalid="true" value="Wrong"></div>
+        <div class="mu-field"><label class="mu-label" for="f3">Select</label><select id="f3" class="mu-select"><option>United States</option><option>Canada</option></select></div>
+        <div class="mu-field"><label class="mu-label" for="f4">Textarea</label><textarea id="f4" class="mu-textarea" rows="3"></textarea></div>
+        <div class="mu-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="mu-input" placeholder="Search" aria-label="Search"></div>
+        <div class="stack" style="--gap:.5rem"><label class="mu-check"><input type="checkbox" checked> Checked <span class="mu-check__count">12</span></label><label class="mu-check"><input type="checkbox"> Unchecked <span class="mu-check__count">3</span></label></div>
+      </div>
+    </section>
+
+    <section id="badges"><h2 class="heading-lg">Badges and chips</h2>
+      <div class="demo row"><span class="mu-badge">Neutral</span><span class="mu-badge mu-badge--primary">Primary</span><span class="mu-badge mu-badge--success">Success</span><span class="mu-badge mu-badge--warning">Warning</span><span class="mu-badge mu-badge--error">Error</span><span class="mu-chip">Removable <button type="button" aria-label="Remove">×</button></span></div>
+    </section>
+
+    <section id="cards"><h2 class="heading-lg">Cards</h2>
+      <div class="grid3">
+        <article class="mu-card"><div class="mu-card__media">Media (4:3)</div><div class="mu-card__body"><span class="mu-badge mu-badge--primary" style="align-self:flex-start">Flyer</span><h3 class="heading-sm">Card title</h3><p class="paragraph-sm text-dim">Supporting description text for the card body.</p></div><div class="mu-card__footer"><button class="mu-btn mu-btn--sm">Open</button><button class="mu-btn mu-btn--sm mu-btn--outline">Secondary</button></div></article>
+        <article class="mu-card"><div class="mu-card__body"><div class="mu-skeleton" style="height:1rem;width:40%"></div><div class="mu-skeleton" style="height:1.5rem"></div><div class="mu-skeleton" style="height:4rem"></div></div></article>
+      </div>
+    </section>
+
+    <section id="feedback"><h2 class="heading-lg">Feedback</h2>
+      <div class="demo stack" style="--gap:.5rem">
+        <div class="mu-alert">Info message</div><div class="mu-alert mu-alert--success">Success message</div><div class="mu-alert mu-alert--warning">Warning message</div><div class="mu-alert mu-alert--error">Error message</div>
+        <div class="row"><button class="mu-btn mu-btn--outline" id="open-dlg" type="button">Open dialog</button><button class="mu-btn mu-btn--outline" id="show-toast" type="button">Show toast</button><span class="mu-tabs" role="tablist"><button class="mu-tab" role="tab" aria-selected="true">Tab one</button><button class="mu-tab" role="tab" aria-selected="false">Tab two</button></span><svg class="animate-spin" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="Loading"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></div>
+      </div>
+    </section>
+
+    <section id="layout"><h2 class="heading-lg">Layout and motion</h2>
+      <div class="demo stack" style="--gap:.5rem">
+        <p class="paragraph-sm">Container: <code>.container</code> is max <code>1800px</code>, gutters <code>1rem</code> (mobile) and <code>4rem</code> (md and up). Header uses <code>.mu-header</code> with a centred brand and optional side slots. Footer uses <code>.mu-footer</code>.</p>
+        <p class="paragraph-sm">Motion: <code>.animate-cascade-in</code> (0.2s, 6px rise, ease <code>cubic-bezier(0,0,.58,1)</code>); <code>-fast</code> 0.16s; <code>-slow</code> 0.28s. All animation is disabled under <code>prefers-reduced-motion</code>.</p>
+        <div class="row"><div class="mu-card animate-cascade-in" style="padding:1rem">Cascade 1</div><div class="mu-card animate-cascade-in" style="padding:1rem;animation-delay:40ms">Cascade 2</div><div class="mu-card animate-cascade-in" style="padding:1rem;animation-delay:80ms">Cascade 3</div></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dlg" class="mu-dialog"><div class="mu-dialog__head"><h2 class="heading">Dialog title</h2><button class="mu-btn mu-btn--ghost mu-btn--icon" id="dlg-x" type="button" aria-label="Close">×</button></div><div class="mu-dialog__body"><p class="paragraph-sm text-dim">Native &lt;dialog&gt; with the Marcone entrance animation. Esc closes it.</p></div><div class="mu-dialog__foot"><button class="mu-btn mu-btn--outline" id="dlg-c" type="button">Cancel</button><button class="mu-btn" id="dlg-ok" type="button">Confirm</button></div></dialog>
+  <div id="toasts" class="mu-toasts"></div>
+  <footer class="mu-footer"><div class="container"><div class="mu-footer__inner"><div class="paragraph-sm">© <span id="y"></span> Marcone</div><div class="mu-footer__links label-sm"><a href="#colour">Back to top</a></div></div></div></footer>
+
+  <script>
+  (function () {
+    var $ = function (s) { return document.querySelector(s); };
+    $("#y").textContent = new Date().getFullYear();
+    var ramps = ["brand", "slate", "blue", "green", "yellow", "orange", "red"], steps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+    var wrap = $("#ramps");
+    ramps.forEach(function (n) {
+      var box = document.createElement("div"), name = document.createElement("div"), row = document.createElement("div");
+      name.className = "ramp-name"; name.textContent = n; row.className = "ramp";
+      steps.forEach(function (s) { var c = document.createElement("div"); c.style.background = "hsl(var(--color-" + n + "-" + s + "))"; c.style.color = s < 500 ? "#000" : "#fff"; c.textContent = s; row.append(c); });
+      box.append(name, row); wrap.append(box);
+    });
+    ["--text-default", "--text-dim", "--text-primary", "--text-error", "--text-success", "--bg-surface-default", "--bg-surface-dim", "--bg-surface-neutral", "--bg-surface-primary", "--bg-surface-error", "--bg-surface-warning", "--bg-surface-success", "--bg-element-primary", "--bg-element-error", "--bg-loud", "--border-default", "--border-emphasis", "--border-focus", "--accent-1", "--accent-2", "--accent-3", "--accent-4", "--accent-5"].forEach(function (v) {
+      var d = document.createElement("div"), i = document.createElement("i"), s = document.createElement("span");
+      d.className = "tok"; i.style.background = "var(" + v + ")"; s.textContent = v; d.append(i, s); $("#semantic-grid").append(d);
+    });
+    var dlg = $("#dlg");
+    $("#open-dlg").onclick = function () { dlg.showModal(); };
+    ["#dlg-x", "#dlg-c", "#dlg-ok"].forEach(function (s) { $(s).onclick = function () { dlg.close(); }; });
+    $("#show-toast").onclick = function () { var t = document.createElement("div"); t.className = "mu-toast"; t.textContent = "Saved."; $("#toasts").append(t); setTimeout(function () { t.remove(); }, 2500); };
+  })();
+  </script>
+</body>
+</html>

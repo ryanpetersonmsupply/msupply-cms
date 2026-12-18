@@ -1,0 +1,67 @@
+import { Link } from "react-router-dom";
+import type { ApiAssetCard } from "@msupply/shared";
+
+const fmt = (d?: string | null) => (d ? new Date(d.length === 10 ? `${d}T00:00:00` : d).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "");
+
+function runText(a: ApiAssetCard): string {
+  const s = fmt(a.startDate), e = fmt(a.endDate);
+  if (s && e) return `${s} to ${e}`;
+  if (s && a.kind === "link" && !e) return `Sent ${s}`;
+  if (s) return `From ${s}`;
+  if (e) return `Until ${e}`;
+  return "";
+}
+
+const PdfIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" width="44" height="44" aria-hidden="true">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h5" />
+  </svg>
+);
+const MailIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" width="44" height="44" aria-hidden="true">
+    <rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 6L2 7" />
+  </svg>
+);
+
+export function AssetCard({ asset, basePath, showBrands = false }: { asset: ApiAssetCard; basePath: string; showBrands?: boolean }) {
+  const live = asset.liveStatus === "live";
+  const to = `${basePath}/assets/${asset.slug}`;
+  const href = asset.kind === "link" && asset.links.length === 1 ? asset.links[0].url : null;
+  return (
+    <article className={"mu-card" + (live ? "" : " is-dim")}>
+      <div className="mu-card__media">
+        {asset.cover?.url ? <img src={asset.cover.url} alt="" loading="lazy" /> : <span>{asset.kind === "link" ? <MailIcon /> : <PdfIcon />}</span>}
+        <span className={"card-status " + (live ? "is-active" : asset.liveStatus === "scheduled" ? "is-scheduled" : "is-archived")}>
+          {live ? "Active" : asset.liveStatus === "scheduled" ? "Scheduled" : "Archived"}
+        </span>
+      </div>
+      <div className="mu-card__body">
+        <div className="cluster">
+          <span className="mu-badge mu-badge--primary">{asset.kind === "pdf" ? "PDF" : "Link"}</span>
+          {asset.links.length > 0 && asset.kind === "pdf" && <span className="mu-badge mu-badge--primary">{asset.links.length > 1 ? `${asset.links.length} links` : "Link"}</span>}
+          {asset.type && <span className="mu-badge">{asset.type}</span>}
+          {asset.vendors.map((v) => <span className="mu-badge mu-badge--outline" key={v.slug}>{v.name}</span>)}
+          {showBrands && asset.brands.map((b) => <span className="mu-badge" key={b.slug}>{b.name}</span>)}
+        </div>
+        <h3 className="heading-sm">{asset.displayName}</h3>
+        {asset.description && <p className="paragraph-sm text-dim clamp-3">{asset.description}</p>}
+        {asset.hits && asset.hits.length > 0 && (
+          <p className="paragraph-sm snippet">
+            {asset.hits.slice(0, 3).map((h) => (
+              <Link key={`${h.kind}-${h.page}`} className="hit" to={`${to}?page=${h.page}`}>
+                {h.kind === "sku" ? "Part number" : "Text"} on page {h.page}
+              </Link>
+            ))}
+          </p>
+        )}
+        {runText(asset) && <p className="label-sm text-dim">{runText(asset)}</p>}
+        {asset.tags.length > 0 && <p className="label-sm text-dim">{asset.tags.join(" · ")}</p>}
+      </div>
+      <div className="mu-card__footer">
+        {href
+          ? <a className="mu-btn card-view" href={href} target="_blank" rel="noopener noreferrer">Open link</a>
+          : <Link className="mu-btn card-view" to={to}>{asset.kind === "pdf" ? "View" : "View links"}</Link>}
+      </div>
+    </article>
+  );
+}

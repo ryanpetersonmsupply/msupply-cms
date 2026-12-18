@@ -1,0 +1,21 @@
+{
+  "brand": "plumbmaster",
+  "items": [
+    {
+      "slug": "plumbmaster-facility-brochure",
+      "displayName": "Plumbmaster Facility Brochure",
+      "description": "National brochure for the Plumbmaster brand and its facility.",
+      "kind": "pdf",
+      "category": "plumbing",
+      "brands": ["plumbmaster"],
+      "vendors": [],
+      "type": "Brochure",
+      "tags": ["US", "National"],
+      "startDate": null,
+      "endDate": null,
+      "archived": false,
+      "pdf": "pdfs/plumbmaster-facility-brochure.pdf",
+      "keywords": ["facility brochure", "plumbmaster"]
+    }
+  ]
+}

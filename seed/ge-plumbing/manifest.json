@@ -1,0 +1,21 @@
+{
+  "note": "Vendor-owned: these files belong to the vendor, not to one of our brands. They show on the Plumbing vertical page and on the vendor page.",
+  "items": [
+    {
+      "slug": "2026-ge-electric-water-heater-product-guide",
+      "displayName": "2026 GE Electric Water Heater Product Guide",
+      "description": "General Electric 2026 electric water heater product guide, promoted by Marcone Plumbing.",
+      "kind": "pdf",
+      "category": "plumbing",
+      "brands": [],
+      "vendors": ["GE Plumbing"],
+      "type": "Product Guide",
+      "tags": [],
+      "startDate": null,
+      "endDate": null,
+      "archived": false,
+      "pdf": "pdfs/2026-ge-electric-water-heater-product-guide.pdf",
+      "keywords": ["electric water heater", "product guide", "ge", "general electric"]
+    }
+  ]
+}

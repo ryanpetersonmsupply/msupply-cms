@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marcone Marketing Asset Library</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="ui/marcone-ui.css">
+  <link rel="stylesheet" href="app.css">
+  <!-- The data file and the optional sign-in gate load first so a gated page is never drawn before sign-in. -->
+  <script src="data/assets.js"></script>
+  <script src="js/gate.js"></script>
+</head>
+<body>
+  <!-- Sign-in screen: only used when "access" is switched on in data/assets.js. Everything else on the page is hidden while it shows. -->
+  <main id="gate" class="gate" hidden>
+    <div class="gate__card">
+      <img src="logo.svg" alt="Marcone Supply" width="153" height="32" draggable="false" class="gate__logo">
+      <h1 class="gate__title">Marketing Asset Library</h1>
+      <p class="gate__text">Sign in with your Marcone Microsoft account to continue.</p>
+      <button id="gate-signin" class="mu-btn gate__btn" type="button" disabled>
+        <svg viewBox="0 0 23 23" width="18" height="18" aria-hidden="true"><path fill="#f35325" d="M1 1h10v10H1z"/><path fill="#81bc06" d="M12 1h10v10H12z"/><path fill="#05a6f0" d="M1 12h10v10H1z"/><path fill="#ffba08" d="M12 12h10v10H12z"/></svg>
+        <span>Sign in with Microsoft</span>
+      </button>
+      <p id="gate-msg" class="gate__msg" role="alert" hidden></p>
+    </div>
+  </main>
+
+  <!-- Announcement bar: only shown when settings in data/assets.js ("announcement") say so. On desktop it stays pinned to the top of the window while scrolling (not on phones); the nav below it scrolls away. -->
+    <div id="announcement" class="mu-alertbar mu-alertbar--fixed" role="region" aria-label="Announcement" hidden>
+      <div class="mu-alertbar__inner">
+        <p class="mu-alertbar__text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="announcement-text"></span></p>
+        <a id="announcement-link" class="mu-alertbar__btn" href="#" target="_blank" rel="noopener" hidden></a>
+      </div>
+    </div>
+
+    <header class="mu-header">
+      <div class="mu-header__brand">
+        <img class="mu-header__logo" src="logo.svg" alt="Marcone Supply" width="153" height="32" draggable="false">
+      </div>
+      <nav class="mu-header__side mu-header__side--end mu-social" aria-label="Marcone on social media">
+        <a href="https://www.facebook.com/marconesupply" target="_blank" rel="noopener" aria-label="Marcone Supply on Facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+        <a href="https://www.instagram.com/marconesupply/" target="_blank" rel="noopener" aria-label="Marcone Supply on Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg></a>
+        <a href="https://linkedin.com/company/marcone" target="_blank" rel="noopener" aria-label="Marcone on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+      </nav>
+    </header>
+
+  <main class="container page">
+    <div class="stack" style="--gap:.5rem">
+      <h1 id="site-title" class="display">Marketing Asset Library</h1>
+      <p class="paragraph-lg text-dim">Search assets and filter by country, region, category and type, or ask for your own copy.</p>
+    </div>
+
+    <div class="switch-row">
+      <div id="country-switch" class="country-switch" hidden>
+      <span class="label text-dim">Display assets for</span>
+      <div id="country-toggle" class="mu-tabs" role="group" aria-label="Country"></div>
+    </div>
+    <div id="region-switch" class="country-switch" hidden>
+      <span class="label text-dim">Region</span>
+      <div id="region-toggle" class="mu-toggle-group" role="group" aria-label="Region"></div>
+    </div>
+    </div>
+    <div class="layout">
+      <aside aria-label="Filters">
+        <h2 class="filters-heading heading-sm">Filters <span id="filters-count-desktop" class="mu-badge mu-badge--primary" hidden></span> <button id="filters-clear" class="filters-clear" type="button" hidden>Clear all</button></h2>
+        <button id="filters-toggle" class="mu-btn mu-btn--outline filters-toggle" type="button" aria-expanded="false" aria-controls="filters-panel">
+          <span class="cluster" style="gap:.5rem">Filters <span id="filters-count" class="mu-badge mu-badge--primary" hidden></span></span>
+          <svg class="filters-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="filters-panel" class="filters-panel">
+          <div id="filters"></div>
+        </div>
+      </aside>
+      <section aria-live="polite">
+        <div class="toolbar">
+          <p id="count" class="label text-dim"></p>
+          <div id="view-tabs" class="mu-tabs view-tabs" role="group" aria-label="View"></div>
+          <label class="sort"><span class="sr-only">Sort by</span>
+            <select id="sort" class="mu-select">
+              <option value="relevance">Relevance / newest</option>
+              <option value="newest">Newest start date</option>
+              <option value="name">Name A to Z</option>
+            </select>
+          </label>
+        </div>
+        <div class="results-bar">
+          
+          <div class="mu-search searchbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="q" class="mu-input" type="search" placeholder="Search for assets" aria-label="Search assets" autocomplete="off"></div>
+        </div>
+        <div id="chips" class="cluster chips-row"></div>
+        <div id="results" class="grid">
+          <div class="mu-skeleton" style="height:18rem"></div><div class="mu-skeleton" style="height:18rem"></div><div class="mu-skeleton" style="height:18rem"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="viewer-dialog" class="mu-dialog viewer" aria-labelledby="viewer-title">
+    <div class="mu-dialog__head">
+      <div><h2 id="viewer-title" class="heading"></h2><p id="viewer-sub" class="paragraph-sm text-dim"></p></div>
+      <div class="viewer__actions">
+        <button id="viewer-share" class="mu-btn mu-btn--outline viewer__share" type="button" title="Copy a link that opens this campaign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/></svg><span>Share</span></button>
+        <button id="viewer-close" class="mu-btn mu-btn--dark viewer__close" type="button"><span>Close</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+    </div>
+
+    <!-- View 1: the campaign's assets -->
+    <div id="view-assets" class="viewer__view">
+      <div class="viewer__body">
+        <nav id="viewer-list" class="viewer__list" aria-label="Assets in this campaign"></nav>
+        <div class="viewer__stage">
+          <div class="viewer__framewrap">
+            <iframe id="viewer-frame" class="viewer__frame" title="Asset preview" src="about:blank"></iframe>
+            <div id="viewer-loading" class="viewer__loading" role="status" aria-live="polite" hidden><span class="spinner" aria-hidden="true"></span><span>Loading...</span></div>
+          </div>
+          
+        </div>
+      </div>
+      <div class="mu-dialog__foot viewer__foot">
+        <p class="mu-hint">Preview not loading? Some websites don't allow embedding. Click "Open Asset" to view it in a new tab.</p>
+        <div class="viewer__foot-actions">
+          <button id="viewer-request" class="mu-btn mu-btn--outline" type="button">Request this</button>
+          <a id="viewer-open" class="mu-btn" href="#" target="_blank" rel="noopener">Open Asset</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- View 2: request this campaign by email (same popup) -->
+    <div id="view-request" class="viewer__view" hidden>
+      <div class="viewer__request stack" style="--gap:.75rem">
+        <p class="paragraph-sm text-dim">Edit the subject and message below, then open it in your email app.</p>
+        <p class="paragraph-sm"><strong>To:</strong> <span id="req-to"></span></p>
+        <div class="mu-field"><label class="mu-label" for="req-subject">Subject</label><input id="req-subject" class="mu-input" type="text"></div>
+        <div class="mu-field"><label class="mu-label" for="req-body">Message</label><textarea id="req-body" class="mu-textarea mono req-body" rows="12"></textarea>
+          <span id="req-hint" class="mu-hint" role="status"></span></div>
+      </div>
+      <div class="mu-dialog__foot">
+        <button id="req-back" class="mu-btn mu-btn--outline viewer__back" type="button">&larr; Go back</button>
+        <button id="req-copy" class="mu-btn mu-btn--outline" type="button">Copy text</button>
+        <a id="req-send" class="mu-btn" href="#">Open in email app</a>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toasts" class="mu-toasts" popover="manual"></div>
+
+  <footer class="mu-footer"><div class="container"><div class="mu-footer__inner">
+    <div class="paragraph-sm">© <span id="year"></span> Marcone</div>
+    <div id="build-tag" class="label-sm" hidden></div>
+    <button id="signout" class="gate__signout label-sm" type="button" hidden>Sign out</button>
+  </div></div></footer>
+
+  <script src="data/search-index.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/mailto.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

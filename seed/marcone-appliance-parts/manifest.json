@@ -1,0 +1,260 @@
+{
+    "brand":  "marcone-appliance-parts",
+    "generatedFrom":  "legacy/campaign-library/data/assets.js",
+    "generatedOn":  "2026-12-17",
+    "items":  [
+                  {
+                      "slug":  "mymarcone-next-canada-customer-beta-launch",
+                      "displayName":  "myMarcone NEXT Canada Customer Beta Launch",
+                      "description":  "Canadian customers are invited to join the myMarcone NEXT beta starting November 6, 2026, sent in English and French. Use the English email everywhere outside Quebec and the French email for Quebec. Sign in at my-beta.marcone.com with your existing myMarcone credentials; the old site stays at my.marcone.com during the beta.",
+                      "kind":  "link",
+                      "brands":  [
+                                     "marcone-appliance-parts"
+                                 ],
+                      "type":  "Industry",
+                      "vendor":  "",
+                      "tags":  [
+                                   "Canada",
+                                   "Digital"
+                               ],
+                      "startDate":  "2026-11-06T00:00:00",
+                      "endDate":  null,
+                      "archived":  false,
+                      "cover":  "covers/mymarcone-next-canada-customer-beta-launch-banner-en.png",
+                      "links":  [
+                                    {
+                                        "label":  "English",
+                                        "url":  "https://us16.campaign-archive.com/?u=302cf3a77f8721f57709305ac\u0026id=3e7fa024e6",
+                                        "text":  "You\u0027re invited to join the myMarcone NEXT beta! myMarcone NEXT is a ground-up rebuild of the platform you use every day. It\u0027s faster, built for every screen, and designed around how you actually work. Marcone is proud to announce that starting November 6, you\u0027re invited to join the beta. Your participation and feedback will help us refine myMarcone NEXT before the full launch. How do I get started? Sign in with your existing myMarcone username and password. All sub accounts also have access. Your saved password may not autofill since this is a new web address, so just enter your credentials manually to access the site. Contact your Marcone representative if you cannot access my-beta.marcone.com with your existing myMarcone credentials. Access myMarcone NEXT What should I do on the site? Search for the parts you always look for. Build orders the way you always build them. myMarcone NEXT is live and connected to the same catalog and order history you rely on today. What\u0027s new on myMarcone NEXT? Faster part search with persistent filters Fully redesigned model diagram experience, rebuilt to make finding the right part faster and easier Quick Order, a streamlined way to build large orders fast My Lists, your new favorites experience Order history, quotes, and returns in one place Simplified purchase flow from search to checkout to order confirmation Works on every screen, including your phone Your voice How do I leave feedback? Your feedback is the most valuable thing you can give us right now. You can use the feedback form built into myMarcone NEXT (click on the Get Support button located on the home page, shown below) or simply reply to your sales rep. Any way you get it to us, we appreciate it and we will make sure it is heard. Screenshot of the Get Support button on the myMarcone NEXT home page The old myMarcone will remain accessible at my.marcone.com while myMarcone NEXT is in beta. Thank you for being part of this. We are glad you are here! Sincerely, The Marcone Digital and Marketing Teams"
+                                    },
+                                    {
+                                        "label":  "French (Quebec)",
+                                        "url":  "https://us16.campaign-archive.com/?u=302cf3a77f8721f57709305ac\u0026id=ba5833339b",
+                                        "text":  "Vous êtes invité à participer à la version bêta de myMarcone NEXT! myMarcone NEXT est une refonte complète de la plateforme que vous utilisez chaque jour. Elle est plus rapide, conçue pour tous les écrans et pensée en fonction de votre façon de travailler. Marcone est fière d\u0027annoncer que, à compter du 6 novembre, vous êtes invité à participer à la version bêta. Votre participation et votre rétroaction nous aideront à peaufiner myMarcone NEXT avant son lancement officiel. Comment commencer? Ouvrez une session avec votre nom d\u0027utilisateur et votre mot de passe myMarcone actuels. Tous les sous-comptes y ont également accès. Il est possible que votre mot de passe enregistré ne se remplisse pas automatiquement, puisqu\u0027il s\u0027agit d\u0027une nouvelle adresse Web. Entrez simplement vos identifiants manuellement pour accéder au site. Communiquez avec votre représentant Marcone si vous ne parvenez pas à accéder à my-beta.marcone.com avec vos identifiants myMarcone actuels. Accéder à myMarcone NEXT Que dois-je faire sur le site? Recherchez les pièces que vous cherchez habituellement. Préparez vos commandes comme vous le faites toujours. myMarcone NEXT est en direct et relié au même catalogue et au même historique de commandes sur lesquels vous comptez aujourd\u0027hui. Quoi de neuf dans myMarcone NEXT? Recherche de pièces plus rapide avec filtres persistants Expérience de schémas de modèles entièrement repensée, conçue pour trouver la bonne pièce plus rapidement et plus facilement Commande rapide, une façon simplifiée de préparer rapidement de grosses commandes Mes listes, votre nouvelle façon de gérer vos favoris Historique des commandes, soumissions et retours au même endroit Processus d\u0027achat simplifié, de la recherche au passage à la caisse, jusqu\u0027à la confirmation de commande Fonctionne sur tous les écrans, y compris votre téléphone Votre opinion compte Comment puis-je transmettre mes commentaires? Votre rétroaction est ce que vous pouvez nous offrir de plus précieux en ce moment. Vous pouvez utiliser le formulaire de rétroaction intégré à myMarcone NEXT (cliquez sur le bouton Obtenir du soutien situé sur la page d\u0027accueil, illustré ci-dessous) ou simplement répondre à votre représentant des ventes. Peu importe la façon dont vous nous la transmettez, nous l\u0027apprécions et nous veillerons à ce qu\u0027elle soit entendue. Capture d\u0027écran du bouton Obtenir du soutien sur la page d\u0027accueil de myMarcone NEXT L\u0027ancienne version de myMarcone demeurera accessible à l\u0027adresse my.marcone.com pendant la période bêta de myMarcone NEXT. Merci de faire partie de cette aventure. Nous sommes heureux de vous compter parmi nous! Cordialement, Les équipes Numérique et Marketing de Marcone"
+                                    }
+                                ]
+                  },
+                  {
+                      "slug":  "mymarcone-next-customer-beta-launch",
+                      "displayName":  "myMarcone NEXT Customer Beta Launch",
+                      "description":  "Customers are invited to join the myMarcone NEXT beta starting November 6, 2026. Sign in at my-beta.marcone.com with your existing myMarcone credentials. myMarcone NEXT is a rebuild of myMarcone for every screen, and the old site stays at my.marcone.com during the beta.",
+                      "kind":  "link",
+                      "brands":  [
+                                     "marcone-appliance-parts"
+                                 ],
+                      "type":  "Industry",
+                      "vendor":  "",
+                      "tags":  [
+                                   "US",
+                                   "Digital"
+                               ],
+                      "startDate":  "2026-11-06T00:00:00",
+                      "endDate":  null,
+                      "archived":  false,
+                      "cover":  "covers/mymarcone-next-customer-beta-launch-banner.png",
+                      "links":  [
+                                    {
+                                        "label":  null,
+                                        "url":  "https://mailchi.mp/d8dd9f49e955/youre-invited-to-join-the-mymarcone-next-beta",
+                                        "text":  "You\u0027re invited to join the myMarcone NEXT beta! myMarcone NEXT is a ground-up rebuild of the platform you use every day. It\u0027s faster, built for every screen, and designed around how you actually work. Marcone is proud to announce that starting November 6, you\u0027re invited to join the beta. Your participation and feedback will help us refine myMarcone NEXT before the full launch. How do I get started? Sign in with your existing myMarcone username and password. All sub accounts also have access. Your saved password may not autofill since this is a new web address, so just enter your credentials manually to access the site. Contact your Marcone representative if you cannot access my-beta.marcone.com with your existing myMarcone credentials. Access myMarcone NEXT What should I do on the site? Search for the parts you always look for. Build orders the way you always build them. myMarcone NEXT is live and connected to the same catalog and order history you rely on today. What\u0027s new on myMarcone NEXT? Faster part search with persistent filters Fully redesigned model diagram experience, rebuilt to make finding the right part faster and easier Quick Order, a streamlined way to build large orders fast My Lists, your new favorites experience Order history, quotes, and returns in one place Cross-division ordering: HVAC, Appliance, and Plumbing in one cart Simplified purchase flow from search to checkout to order confirmation Works on every screen, including your phone Your voice How do I leave feedback? Your feedback is the most valuable thing you can give us right now. You can use the feedback form built into myMarcone NEXT (click on the Get Support button located on the home page, shown below) or simply reply to your sales rep. Any way you get it to us, we appreciate it and we will make sure it is heard. Screenshot of the Get Support button on the myMarcone NEXT home page The old myMarcone will remain accessible at my.marcone.com while myMarcone NEXT is in beta. Thank you for being part of this. We are glad you are here! Sincerely, The Marcone Digital and Marketing Teams"
+                                    }
+                                ]
+                  },
+                  {
+                      "slug":  "houston-ship-out-branch",
+                      "displayName":  "Houston Ship Out Branch",
+                      "description":  "Marcone Houston-Vantage is now a full ship-out location: order by 1:30 p.m. CT for next-day delivery, get DoorDash delivery within 20 miles of the branch, or pick up 24/7 from will call and lockers. Same account, same pricing.",
+                      "kind":  "pdf",
+                      "brands":  [
+                                     "marcone-appliance-parts"
+                                 ],
+                      "type":  "Branch",
+                      "vendor":  "",
+                      "tags":  [
+                                   "US",
+                                   "Southwest",
+                                   "Operations"
+                               ],
+                      "startDate":  "2026-11-30T00:00:00",
+                      "endDate":  "2026-12-14T23:59:59",
+                      "archived":  false,
+                      "pdf":  "pdfs/houston-ship-out-branch-flyer.pdf",
+                      "pdfLabel":  "Flyer",
+                      "cover":  "covers/houston-ship-out-branch-cover.jpg",
+                      "links":  [
+                                    {
+                                        "label":  null,
+                                        "url":  "https://us16.campaign-archive.com/?u=302cf3a77f8721f57709305ac\u0026id=eec11c1727",
+                                        "text":  "Dear Marcone Customer, Our Houston-Vantage branch is now a full ship-out location. Customers served by this branch will now receive faster, more reliable order fulfillment - shipped directly from Houston-Vantage. What\u0027s new: Direct ship-out from Houston-Vantage Next-day delivery for orders placed by 1:30 PM CT Same pricing, same account, same ordering process - nothing changes on your end Expanded parts availability shipping from the branch If Houston-Vantage doesn\u0027t have what you need, your order routes to the next available source automatically. No disruption, no extra steps. Shop Now Contact Us Marcone Houston-Vantage 15344 Vantage Pkwy E Houston, TX 77032 281.448.4680 Store Hours: Monday - Friday, 8:00 am to 4:00 pm CT Prokeep Text Number: 281.591.1508"
+                                    }
+                                ]
+                  },
+                  {
+                      "slug":  "2026-install-flyer",
+                      "displayName":  "2026 Install Flyer",
+                      "description":  "Install parts price list, good through December 31, 2026: appliance cords, washer and dishwasher hoses, gas connectors, vent kits, disposers, ice maker hookups and more. Use promo code INSTALL26.",
+                      "kind":  "pdf",
+                      "brands":  [
+                                     "marcone-appliance-parts"
+                                 ],
+                      "type":  "Flyer",
+                      "vendor":  "",
+                      "tags":  [
+                                   "US",
+                                   "Sales"
+                               ],
+                      "startDate":  "2026-06-01T00:00:00",
+                      "endDate":  "2026-12-31T23:59:59",
+                      "archived":  false,
+                      "pdf":  "pdfs/2026-install-flyer.pdf",
+                      "pdfLabel":  "Flyer",
+                      "cover":  "covers/2026-install-flyer-cover.jpg"
+                  },
+                  {
+                      "slug":  "r600a-in-stock",
+                      "displayName":  "R600a In Stock",
+                      "description":  "ChemPenn R-600a refrigerant is in stock and ready to ship, with next-day delivery to 93% of the U.S. Featured product 111032 plus aerosol valve adapter and critical charge measuring system accessories.",
+                      "kind":  "pdf",
+                      "brands":  [
+                                     "marcone-appliance-parts"
+                                 ],
+                      "type":  "Flyer",
+                      "vendor":  "",
+                      "tags":  [
+                                   "US",
+                                   "Sales"
+                               ],
+                      "startDate":  "2026-08-13T00:00:00",
+                      "endDate":  null,
+                      "archived":  false,
+                      "pdf":  "pdfs/r600a-in-stock-flyer.pdf",
+                      "pdfLabel":  "Flyer",
+                      "cover":  "covers/r600a-in-stock-cover.jpg"
+                  },
+                  {
+                      "slug":  "holiday-shipping-update",
+                      "displayName":  "Holiday Shipping Update",
+                      "description":  "Holiday shipping schedule and cutoff reminders for US customers, good November 1, 2026 through January 7, 2027.",
+                      "kind":  "pdf",
+                      "brands":  [
+                                     "marcone-appliance-parts"
+                                 ],
+                      "type":  "Operations",
+                      "vendor":  "",
+                      "tags":  [
+                                   "US"
+                               ],
+                      "startDate":  "2026-11-01T00:00:00",
+                      "endDate":  "2027-01-07T23:59:59",
+                      "archived":  false,
+                      "pdf":  "pdfs/holiday-shipping-update-flyer.pdf",
+                      "pdfLabel":  "Flyer"
+                  },
+                  {
+                      "slug":  "canada-holiday-shipping-update",
+                      "displayName":  "Canada Holiday Shipping Update",
+                      "description":  "Holiday shipping schedule and cutoff reminders for Canadian customers (English and French), good November 1, 2026 through January 7, 2027.",
+                      "kind":  "pdf",
+                      "brands":  [
+                                     "marcone-appliance-parts"
+                                 ],
+                      "type":  "Operations",
+                      "vendor":  "",
+                      "tags":  [
+                                   "Canada"
+                               ],
+                      "startDate":  "2026-11-01T00:00:00",
+                      "endDate":  "2027-01-07T23:59:59",
+                      "archived":  false,
+                      "pdf":  "pdfs/canada-holiday-shipping-update-flyer-en-fr.pdf",
+                      "pdfLabel":  "Flyer (EN/FR)"
+                  },
+                  {
+                      "slug":  "reliable-outage-email",
+                      "displayName":  "Reliable Outage Email",
+                      "description":  "The same email sent October 30, 2026 in two languages: English for customers across Canada (use it outside Quebec) and French for Quebec.",
+                      "kind":  "link",
+                      "brands":  [
+                                     "marcone-appliance-parts"
+                                 ],
+                      "type":  "Industry",
+                      "vendor":  "",
+                      "tags":  [
+                                   "Canada"
+                               ],
+                      "startDate":  "2026-10-30T00:00:00",
+                      "endDate":  null,
+                      "archived":  false,
+                      "links":  [
+                                    {
+                                        "label":  "English",
+                                        "url":  "https://mailchi.mp/marcone.com/marcone-is-your-trusted-distributor-for-your-replacement-part-needs",
+                                        "text":  "Marcone Is Your Trusted Distributor For Your Replacement Part Needs The holidays are around the corner, and ranges, fridges and dishwashers are about to work overtime. When the calls come in, your techs need parts they can count on. Our warehouses are stocked and shipping every day: Deep OEM inventory on the shelf Same-day shipping on orders placed by 4pm Fast delivery to most of Canada Real people on the phone to help you find the right part the first time If you have jobs waiting on parts, send your list to your Marcone rep. We’ll check stock and get it moving today. Shop on myMarcone View Line Card Thank you for your support, Marcone Canada Copyright"
+                                    },
+                                    {
+                                        "label":  "French (Quebec)",
+                                        "url":  "https://mailchi.mp/marcone.com/marcone-est-votre-distributeur-de-confiance-pour-vos-besoins-en-pices-de-rechange",
+                                        "text":  "Marcone est votre distributeur de confiance pour vos besoins en pièces de rechange Le temps des Fêtes approche à grands pas, et les cuisinières, les réfrigérateurs et les lave-vaisselle s’apprêtent à travailler à plein régime. Quand les appels arriveront, vos techniciens auront besoin de pièces sur lesquelles ils peuvent compter. Nos entrepôts sont bien garnis et expédient tous les jours : Un vaste inventaire de pièces d’origine (OEM) en stock, ici même au Canada Expédition le jour même pour les commandes passées avant 16 h Livraison rapide dans la plupart des régions du Canada De vraies personnes au bout du fil pour vous aider à trouver la bonne pièce du premier coup Si vous avez des réparations en attente de pièces, envoyez la liste à votre représentant. Nous vérifierons les stocks pour débloquer la situation dès aujourd’hui. Magasiner sur myMarcone Merci de votre soutien, Marcone Canada Copyright"
+                                    }
+                                ]
+                  },
+                  {
+                      "slug":  "sacramento-ship-out-branch",
+                      "displayName":  "Sacramento Ship Out Branch",
+                      "description":  "Marcone Sacramento now ships direct: order by 1 p.m. PT for same-day shipping, get DoorDash delivery within 20 miles of the branch, or pick up 24/7 from will call and lockers. Same account, same pricing.",
+                      "kind":  "pdf",
+                      "brands":  [
+                                     "marcone-appliance-parts"
+                                 ],
+                      "type":  "Branch",
+                      "vendor":  "",
+                      "tags":  [
+                                   "US",
+                                   "Southwest",
+                                   "Operations"
+                               ],
+                      "startDate":  "2026-10-05T00:00:00",
+                      "endDate":  "2026-10-19T23:59:59",
+                      "archived":  false,
+                      "pdf":  "pdfs/sacramento-ship-out-branch-flyer.pdf",
+                      "pdfLabel":  "Flyer",
+                      "cover":  "covers/sacramento-ship-out-branch-banner.png",
+                      "links":  [
+                                    {
+                                        "label":  null,
+                                        "url":  "https://mailchi.mp/dd726dc4c9b3/marcone-sacramento-now-ships-direct",
+                                        "text":  "Marcone Sacramento Now Ships Direct Dear Marcone Customer, Our Sacramento branch is now a full ship-out location. Customers served by this branch will now receive faster, more reliable order fulfillment - shipped directly from Sacramento. What\u0027s new: Direct ship-out from Sacramento Next-morning delivery for orders placed by 1:00 PM PT Same pricing, same account, same ordering process - nothing changes on your end Expanded parts availability shipping from the branch 24/7 storage lockers that give you and techs flexible options for local pickup If Sacramento doesn\u0027t have what you need, your order routes to the next available source automatically. No disruption, no extra steps. Shop Now Contact Us Marcone Sacramento 1015 N Market Blvd #5 Sacramento, CA 95834 916.488.9395 Store Hours: Monday - Friday, 8:00 am to 4:00 pm PT Mark Guzman Branch Manager Sacramento Office: 916.662.4467 Prokeep Text Number: 916.488.9397 mark.guzman@marcone.com Joseph Mendoza Territory Manager West Coast Region Office: 877.256.2168 Cell: 916.880.0422 joseph.mendoza@MARCONE.com Copyright"
+                                    }
+                                ]
+                  },
+                  {
+                      "slug":  "boise-ship-out-branch-campaign",
+                      "displayName":  "Boise Ship Out Branch Campaign",
+                      "description":  "Marcone Boise now ships direct: order by 3 p.m. MT for next-day delivery, get DoorDash delivery within 20 miles of the branch, or pick up 24/7 from will call and lockers. Same account, same pricing.",
+                      "kind":  "pdf",
+                      "brands":  [
+                                     "marcone-appliance-parts"
+                                 ],
+                      "type":  "Branch",
+                      "vendor":  "",
+                      "tags":  [
+                                   "US",
+                                   "Northwest",
+                                   "Operations"
+                               ],
+                      "startDate":  "2026-10-26T00:00:00",
+                      "endDate":  "2026-11-09T23:59:59",
+                      "archived":  false,
+                      "pdf":  "pdfs/boise-ship-out-branch-flyer.pdf",
+                      "pdfLabel":  "Flyer",
+                      "cover":  "covers/boise-ship-out-branch-banner.png",
+                      "links":  [
+                                    {
+                                        "label":  null,
+                                        "url":  "https://mailchi.mp/510be7b1f058/marcone-boise-now-ships-direct-13407233",
+                                        "text":  "Marcone Boise Now Ships Direct Dear Marcone Customer, Our Boise branch is now a full ship-out location. Customers served by this branch will now receive faster, more reliable order fulfillment - shipped directly from Boise . What\u0027s new: Direct ship-out from Boise Next-day delivery for orders placed by 3:00 PM MT Same pricing, same account, same ordering process - nothing changes on your end Expanded parts availability shipping from the branch 24/7 storage lockers that give you and techs flexible options for local pickup If Boise doesn\u0027t have what you need, your order routes to the next available source automatically. No disruption, no extra steps. Shop Now Contact Us Marcone Boise 11692 W Executive Drive Boise, ID 83713 208.345.7411 Store Hours: Monday - Friday, 8:00 am to 4:00 pm MT Crystal Healy Branch Manager Boise Prokeep Text Number: 208.345.7411 crystal.healy@marcone.com Clyde Gerome Territory Manager Idaho, Utah \u0026 Colorado Cell: 314.682.9355 clyde.gerome@marcone.com Copyright"
+                                    }
+                                ]
+                  }
+              ]
+}

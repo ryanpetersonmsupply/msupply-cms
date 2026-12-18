@@ -1,0 +1,18 @@
+{
+  "name": "msupply-cms",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-20-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils libvips-dev && corepack enable && corepack prepare pnpm@9.12.3 --activate && pnpm install --frozen-lockfile=false && pnpm --filter @msupply/shared build",
+  "forwardPorts": [5173, 1337, 8080, 9001],
+  "portsAttributes": {
+    "5173": { "label": "web (vite)" },
+    "1337": { "label": "strapi admin" },
+    "8080": { "label": "stack via caddy" },
+    "9001": { "label": "minio console" }
+  },
+  "customizations": {
+    "vscode": { "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode", "bradlc.vscode-tailwindcss"] }
+  }
+}

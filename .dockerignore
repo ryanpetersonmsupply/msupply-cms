@@ -1,0 +1,21 @@
+# Every image builds from the repo root. Keep the context small and reproducible.
+**/node_modules
+**/dist
+**/build
+**/.turbo
+**/.strapi
+**/.cache
+**/.tmp
+.git
+.github
+.devcontainer
+.claude
+legacy
+docs
+*.md
+!seed/**/*.md
+.env
+.env.*
+!.env.*.example
+apps/cms/public/uploads
+backups

@@ -1,0 +1,48 @@
+# One public entry point. SITE_ADDRESS is ":80" for the local demo and your domain (e.g. library.example.com) in production,
+# where Caddy fetches and renews HTTPS certificates by itself.
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	# ---- link previews: Teams, Outlook, Slack, LinkedIn, Facebook ... get a tiny HTML page with title and cover ----
+	@unfurl {
+		path_regexp og ^/brand/([^/]+)/assets/([^/]+)/?$
+		header_regexp ua User-Agent (?i)(teams|skypeuripreview|outlook|slackbot|linkedinbot|twitterbot|facebookexternalhit|whatsapp|discordbot|telegrambot)
+	}
+	handle @unfurl {
+		rewrite * /api/og/{re.og.1}/{re.og.2}
+		reverse_proxy cms:1337
+	}
+
+	# ---- the public API ----
+	@publicapi path /api/categories /api/categories/* /api/vendors /api/vendors/* /api/assets/* /api/brands /api/brands/* /api/og/*
+	handle @publicapi {
+		reverse_proxy cms:1337
+	}
+	handle /api/* {
+		respond "Not found" 404
+	}
+
+	# ---- the Strapi admin dashboard (restrict with ADMIN_ALLOW, e.g. your VPN range, in production) ----
+	@admin {
+		path /admin /admin/* /content-manager/* /upload/* /content-type-builder/* /users-permissions/* /i18n/* /review-workflows/* /email/* /uploads/* /_health
+		remote_ip {$ADMIN_ALLOW:0.0.0.0/0}
+	}
+	handle @admin {
+		reverse_proxy cms:1337
+	}
+	@admin_blocked path /admin /admin/* /content-manager/* /content-type-builder/* /users-permissions/*
+	handle @admin_blocked {
+		respond "Not found" 404
+	}
+
+	# ---- stored files (PDFs, page images, covers) straight from MinIO's public bucket ----
+	handle_path /media/* {
+		rewrite * /library{path}
+		reverse_proxy minio:9000
+	}
+
+	# ---- the React app (every other path; React Router handles /brand/...) ----
+	handle {
+		reverse_proxy web:80
+	}
+}

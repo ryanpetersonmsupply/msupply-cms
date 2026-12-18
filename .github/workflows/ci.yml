@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Build, typecheck and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4   # pnpm version comes from package.json (packageManager); do not also set it here
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile=false
+      - name: Shared package (build + unit tests)
+        run: |
+          pnpm --filter @msupply/shared build
+          pnpm --filter @msupply/shared test
+      - name: Typecheck ui, web, worker
+        run: |
+          pnpm --filter @msupply/ui typecheck
+          pnpm --filter @msupply/web typecheck
+          pnpm --filter @msupply/worker typecheck
+      - name: Build web
+        run: pnpm --filter @msupply/web build
+      - name: Build cms (Strapi)
+        run: pnpm --filter @msupply/cms build
+        env:
+          APP_KEYS: ci1,ci2,ci3,ci4
+          ADMIN_JWT_SECRET: ci
+          API_TOKEN_SALT: ci
+          TRANSFER_TOKEN_SALT: ci
+          ENCRYPTION_KEY: ci
+          JWT_SECRET: ci
+
+  smoke:
+    name: Docker compose smoke test (demo seed)
+    runs-on: ubuntu-latest
+    needs: checks
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Demo environment file
+        run: cp .env.example .env
+      - name: Build and start the stack
+        run: docker compose up -d --build
+      - name: Smoke test
+        run: bash infra/smoke-test.sh http://localhost:8080
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail=300
+      - name: Stop
+        if: always()
+        run: docker compose down -v

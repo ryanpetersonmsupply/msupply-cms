@@ -1,0 +1,8 @@
+/* Marcone UI | single entry point. Link this one file from any app. */
+
+/* Font: Inter (from Google Fonts). To self-host instead, put Inter .woff2 files in ui/fonts/, remove the
+   @import below and add @font-face rules with  font-family: "Inter". */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+@import url("tokens.css");
+@import url("base.css");
+@import url("components.css");

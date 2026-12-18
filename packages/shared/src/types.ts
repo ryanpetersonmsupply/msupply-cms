@@ -1,0 +1,144 @@
+// Shapes returned by the public API (apps/cms) and consumed by apps/web. One place so both sides agree.
+import type { BrandAttribute, BrandThemeTokens, ThemePreset } from "./theme";
+import type { LiveStatus } from "./live-status";
+
+export interface ApiMedia {
+  url: string;
+  width?: number | null;
+  height?: number | null;
+  alt?: string | null;
+}
+
+export interface ApiTag { name: string; slug: string }
+
+export interface ApiBrand {
+  slug: string;
+  name: string;
+  displayName: string;
+  tagline?: string | null;
+  description?: string | null;
+  siteTitle?: string | null;
+  logo?: ApiMedia | null;
+  favicon?: ApiMedia | null;
+  themePreset: ThemePreset;
+  themeTokens: BrandThemeTokens;
+  tags: ApiTag[];
+  /** the master category the brand sits under (Appliance, Plumbing ...) */
+  category?: { slug: string; name: string; sortOrder?: number } | null;
+  attributes: BrandAttribute[];
+  noindex: boolean;
+  /** when true the brand page offers an Archived view (expired / archived assets stay listed and openable) */
+  showArchived: boolean;
+}
+
+export interface ApiFacet { value: string; label: string; count: number }
+export interface ApiFacets { vendors: ApiFacet[]; types: ApiFacet[]; tags: ApiFacet[]; brands: ApiFacet[] }
+
+export interface ApiVendorRef { name: string; slug: string }
+export interface ApiBrandRef { name: string; slug: string }
+
+/** A vendor (GE Plumbing, Whirlpool ...): a company whose files the library carries. Optionally tied to a vertical and/or a brand. */
+export interface ApiVendor {
+  slug: string;
+  name: string;
+  category?: { slug: string; name: string } | null;
+  brand?: { slug: string; displayName: string } | null;
+  /** live assets that carry this vendor */
+  count: number;
+}
+
+/** What a vertical page or a vendor page shows above its list. */
+export interface ApiScope {
+  kind: "brand" | "category" | "vendor";
+  slug: string;
+  name: string;
+  description?: string | null;
+  category?: { slug: string; name: string } | null;
+  brands: { slug: string; displayName: string }[];
+}
+
+export interface ApiLink { label?: string | null; url: string }
+
+export interface ApiAssetCard {
+  slug: string;
+  displayName: string;
+  description?: string | null;
+  kind: "pdf" | "link";
+  /** vendors that own or are featured in this asset (a flyer can carry several, so a search for one finds all their files) */
+  vendors: ApiVendorRef[];
+  /** brands the asset is shown under (none for a flyer owned only by a vendor) */
+  brands: ApiBrandRef[];
+  /** product phrases pulled from the file name and text ("4ft drain hose"); searched like any other field */
+  keywords: string[];
+  type?: string | null;
+  tags: string[];
+  cover?: ApiMedia | null;
+  pageCount?: number | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  liveStatus: LiveStatus;
+  links: ApiLink[];
+  /** present when the result came from a search */
+  hits?: ApiSearchHit[];
+}
+
+export interface ApiAssetDetail extends ApiAssetCard {
+  /** original PDF (download) */
+  pdfUrl?: string | null;
+}
+
+export interface ApiSearchHit {
+  page: number;
+  snippet?: string | null;
+  kind: "sku" | "text";
+}
+
+export interface ApiPageManifest {
+  pageCount: number;
+  /** page image URLs; index 0 is page 1. `large` is the zoom size. */
+  pages: { page: number; src: string; thumb: string; large: string; width: number; height: number }[];
+}
+
+export interface ApiList<T> {
+  data: T[];
+  meta: {
+    total: number;
+    page: number;
+    pageSize: number;
+    facets?: ApiFacets;
+    /** counts for the Active / Archived status filter */
+    statusCounts?: { active: number; archived: number };
+  };
+}
+
+export interface ApiUnavailable {
+  unavailable: true;
+  reason: "not_found" | "archived" | "expired" | "scheduled" | "deleted";
+}
+
+export const USER_REQUEST_TYPES = ["asset_request", "quote", "new_asset", "other"] as const;
+export type UserRequestType = (typeof USER_REQUEST_TYPES)[number];
+
+/** What the request form sends to POST /api/brands/:brand/requests */
+export interface ApiUserRequestInput {
+  requestType: UserRequestType;
+  email: string;
+  message: string;
+  name?: string;
+  company?: string;
+  phone?: string;
+  /** slug of the asset the request is about, when sent from an asset page */
+  assetSlug?: string;
+  pageUrl?: string;
+  /** hidden "honeypot" field: must stay empty (bots fill it in) */
+  website?: string;
+}
+
+export interface ApiCategory {
+  slug: string;
+  name: string;
+  description?: string | null;
+  sortOrder?: number;
+  brands: { slug: string; displayName: string }[];
+  vendors?: { slug: string; name: string }[];
+}

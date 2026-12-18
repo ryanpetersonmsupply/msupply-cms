@@ -1,0 +1,67 @@
+# Production overlay. Use together with compose.yaml:
+#   cp .env.prod.example .env      # fill in every value
+#   docker compose -f compose.yaml -f compose.prod.yml up -d --build
+#
+# Differences from the demo: HTTPS on your domain (Caddy gets certificates automatically), no demo seed and no demo admin,
+# every secret REQUIRED (compose stops with a message if one is missing), the admin can be limited to an IP range
+# (ADMIN_ALLOW), log rotation. Only Caddy is published to the internet.
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+services:
+  caddy:
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS (your domain) in .env}
+      ADMIN_ALLOW: ${ADMIN_ALLOW:-0.0.0.0/0}
+    logging: *logging
+  cms:
+    environment:
+      PUBLIC_URL: ${PUBLIC_SITE_URL:?set PUBLIC_SITE_URL in .env}
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:?set PUBLIC_SITE_URL in .env}
+      S3_PUBLIC_URL: ${PUBLIC_SITE_URL:?set PUBLIC_SITE_URL in .env}/media
+      CORS_ORIGINS: ${PUBLIC_SITE_URL:?set PUBLIC_SITE_URL in .env}
+      APP_KEYS: ${APP_KEYS:?set APP_KEYS in .env}
+      ADMIN_JWT_SECRET: ${ADMIN_JWT_SECRET:?set ADMIN_JWT_SECRET in .env}
+      API_TOKEN_SALT: ${API_TOKEN_SALT:?set API_TOKEN_SALT in .env}
+      TRANSFER_TOKEN_SALT: ${TRANSFER_TOKEN_SALT:?set TRANSFER_TOKEN_SALT in .env}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY in .env}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER in .env}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env}
+      SEED_DEMO: "false"
+      SEED_ADMIN_EMAIL: ""
+      SEED_ADMIN_PASSWORD: ""
+    logging: *logging
+  seed:
+    environment:
+      SEED_DEMO: "false"        # no demo content, no demo admin in production
+      SEED_ADMIN_EMAIL: ""
+      SEED_ADMIN_PASSWORD: ""
+  worker:
+    environment:
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      S3_PUBLIC_URL: ${PUBLIC_SITE_URL:?set PUBLIC_SITE_URL in .env}/media
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER in .env}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env}
+    logging: *logging
+  web:
+    logging: *logging
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    logging: *logging
+  minio:
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env}
+    logging: *logging
+  minio-init:
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env}

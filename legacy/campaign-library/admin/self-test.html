@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><title>Self-test</title><meta name="robots" content="noindex">
+  <style>body{font:14px/1.5 system-ui,sans-serif;padding:1rem}.pass{color:#0a7a3d}.fail{color:#b00020;font-weight:700}</style>
+</head>
+<body>
+  <h1>Self-test</h1>
+  <pre id="out"></pre>
+  <script src="../data/assets.js"></script>
+  <script src="../data/search-index.js"></script>
+  <script src="../js/data.js"></script>
+<script src="../js/gate.js"></script>
+<script src="../js/keywords.js"></script>
+  <script src="../js/search.js"></script>
+  <script src="../js/mailto.js"></script>
+  <script>
+  (function () {
+    var out = document.getElementById("out"), fails = 0;
+    function t(name, cond, extra) { if (!cond) fails++; out.insertAdjacentHTML("beforeend", '<span class="' + (cond ? "pass" : "fail") + '">' + (cond ? "PASS " : "FAIL ") + name.replace(/&/g, "&amp;").replace(/</g, "&lt;") + (extra ? "  (" + extra + ")" : "") + "</span>\n"); }
+    var D = MUData, cat = window.MARCONE_CATALOG, assets = D.normalize(cat);
+    var NOW = new Date(2026, 10, 25, 12, 0, 0); // fixed "today" so the checks are repeatable: 25 Nov 2026
+    var USDA = "https://www.rd.usda.gov/sites/default/files/pdf-sample_0.pdf";
+// Made-up campaigns used only by these checks (they are not in assets.js): Canadian regional items, an email-only item and a switched-off item.
+var DEMO = D.normalize({ assets: [
+  { name: "Did You Know: Washer Drain Pumps", description: "How to spot a failing drain pump before the customer calls.", categories: ["Did You Know"], countries: ["Canada"], pdfs: [{ url: USDA }] },
+  { name: "Ship Out Branch Returns Reminder", description: "Returns and credit process reminder. Switched off pending policy review.", isActive: false, categories: ["Ship Out Branch", "Did You Know"], countries: ["Canada"], regions: ["East"], pdfs: [{ url: USDA }] },
+  { name: "Jack Gantzer TM Intro email", categories: ["TM Intro"], countries: ["Canada"], regions: ["West", "Prairies"], emails: [{ url: "https://us16.admin.mailchimp.com/reports/show?id=13406823" }] }
+] });
+var ALL = assets.concat(DEMO);
+    var byName = function (n) { return assets.filter(function (a) { return a.name === n; })[0]; };
+    var st = function (n) { return D.status(byName(n), NOW); };
+
+    // ---- announcement bar (Eastern time) ----
+    var iso = function (d) { return d ? d.toISOString() : null; };
+    t("Eastern time, winter (EST): 2026-11-26T00:00 is 05:00Z", iso(D.parseEastern("2026-11-26T00:00:00")) === "2026-11-26T05:00:00.000Z", iso(D.parseEastern("2026-11-26T00:00:00")));
+    t("Eastern time, summer (EDT): 2026-07-01T12:00 is 16:00Z", iso(D.parseEastern("2026-07-01T12:00:00")) === "2026-07-01T16:00:00.000Z", iso(D.parseEastern("2026-07-01T12:00:00")));
+    t("a date with no time: start = 00:00, end = 23:59:59 Eastern", iso(D.parseEastern("2026-11-27")) === "2026-11-27T05:00:00.000Z" && iso(D.parseEastern("2026-11-27", true)) === "2026-11-28T04:59:59.000Z", iso(D.parseEastern("2026-11-27", true)));
+    t("daylight-saving edge: 2026-03-08 03:00 Eastern is 07:00Z (EDT just began)", iso(D.parseEastern("2026-03-08T03:00:00")) === "2026-03-08T07:00:00.000Z", iso(D.parseEastern("2026-03-08T03:00:00")));
+    t("daylight-saving edge: 2026-11-01 03:00 Eastern is 08:00Z (EST just began)", iso(D.parseEastern("2026-11-01T03:00:00")) === "2026-11-01T08:00:00.000Z", iso(D.parseEastern("2026-11-01T03:00:00")));
+    t("a string with its own offset is taken as written", iso(D.parseEastern("2026-11-26T12:00:00Z")) === "2026-11-26T12:00:00.000Z");
+    t("nonsense dates give null", D.parseEastern("banana") === null && D.parseEastern("") === null && D.parseEastern(null) === null);
+    var AN = { isActive: true, message: "Happy Thanksgiving", startDate: "2026-11-23T00:00:00", endDate: "2026-11-27T23:59:59" };
+    var at = function (s) { return D.announcementVisible(AN, new Date(s)); };
+    t("hidden one minute before the Eastern start (Nov 22 23:59 ET)", at("2026-11-23T04:59:00Z") === false);
+    t("visible at the Eastern start (Nov 23 00:00 ET)", at("2026-11-23T05:00:00Z") === true);
+    t("visible on Thanksgiving day", at("2026-11-26T17:00:00Z") === true);
+    t("visible at the very end (Nov 27 23:59:59 ET)", at("2026-11-28T04:59:59Z") === true);
+    t("hidden one second after the Eastern end", at("2026-11-28T05:00:00Z") === false);
+    t("isActive false hides it inside the window", D.announcementVisible(Object.assign({}, AN, { isActive: false }), new Date("2026-11-25T17:00:00Z")) === false);
+    t("isActive as text ('true') does not count as true", D.announcementVisible(Object.assign({}, AN, { isActive: "true" }), new Date("2026-11-25T17:00:00Z")) === false);
+    t("no message hides it", D.announcementVisible(Object.assign({}, AN, { message: "  " }), new Date("2026-11-25T17:00:00Z")) === false);
+    t("no announcement object hides it", D.announcementVisible(undefined, new Date()) === false && D.announcementVisible(null, new Date()) === false);
+    t("missing dates = no limit", D.announcementVisible({ isActive: true, message: "x" }, new Date("2030-01-01T00:00:00Z")) === true);
+    t("the catalog's announcement says Happy Thanksgiving! and shows on Nov 25 2026", cat.announcement && cat.announcement.message === "Happy Thanksgiving!" && D.announcementVisible(cat.announcement, new Date("2026-11-25T17:00:00Z")) === true);
+    t("catalog announcement still shows at 11:59:59 pm ET on Sunday Nov 29", D.announcementVisible(cat.announcement, new Date("2026-11-30T04:59:59Z")) === true);
+    t("catalog announcement expires at midnight ET starting Monday Nov 30 (00:00:01 ET is hidden)", D.announcementVisible(cat.announcement, new Date("2026-11-30T05:00:01Z")) === false && D.announcementVisible(cat.announcement, new Date("2026-11-30T17:00:00Z")) === false);
+    t("catalog announcement expiry is 2026-11-30 00:00 Eastern (05:00Z)", D.parseEastern(cat.announcement.endDate, true).toISOString() === "2026-11-30T05:00:00.000Z", D.parseEastern(cat.announcement.endDate, true).toISOString());
+    t("the catalog's announcement is hidden after its window (Dec 1 2026)", D.announcementVisible(cat.announcement, new Date("2026-12-01T17:00:00Z")) === false);
+    t("link: the Wikimedia turkey picture address is used, query string intact", D.announcementLink(cat.announcement) === "https://upload.wikimedia.org/wikipedia/commons/d/d0/Male_north_american_turkey_supersaturated.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail_unscaled", D.announcementLink(cat.announcement));
+    t("link: empty string = no button", D.announcementLink({ link: "" }) === null);
+    t("link: null = no button", D.announcementLink({ link: null }) === null);
+    t("link: missing = no button", D.announcementLink({}) === null && D.announcementLink(undefined) === null);
+    t("link: spaces only = no button", D.announcementLink({ link: "   " }) === null);
+    t("link: javascript: / non-http addresses are refused", D.announcementLink({ link: "javascript:alert(1)" }) === null && D.announcementLink({ link: "ftp://x" }) === null && D.announcementLink({ link: "/relative" }) === null);
+    t("link: surrounding spaces are trimmed", D.announcementLink({ link: "  https://example.com/a  " }) === "https://example.com/a");
+    t("announcement in assets.js validates with no problems", D.validate(cat).problems.length === 0, D.validate(cat).problems.join("; "));
+    t("validator catches a bad announcement (no message, bad date, non-text link, end before start)", D.validate({ assets: [{ id: "a", name: "a", pdfs: ["https://x/a.pdf"] }], announcement: { isActive: true, startDate: "banana", link: 5 } }).problems.length === 3 && D.validate({ assets: [{ id: "a", name: "a", pdfs: ["https://x/a.pdf"] }], announcement: { isActive: true, message: "x", startDate: "2026-11-27", endDate: "2026-11-23" } }).problems.length === 1);
+
+    // ---- build tag ----
+    t("settings.buildDate is a valid YYYY-MM-DD date", /^\d{4}-\d{2}-\d{2}$/.test(cat.settings.buildDate) && !isNaN(D.parseDate(cat.settings.buildDate)), cat.settings.buildDate);
+
+    // ---- data shape ----
+    t("10 campaigns", assets.length === 10, assets.length);
+    t("every campaign has the required fields", assets.every(function (a) { return a.name && typeof a.isActive === "boolean" && Array.isArray(a.categories) && Array.isArray(a.pdfs) && Array.isArray(a.emails) && (a.pdfs.length + a.emails.length) > 0; }));
+    t("every link has a url", assets.every(function (a) { return a.pdfs.concat(a.emails).every(function (l) { return !!l.url; }); }));
+    t("ids are unique slugs", new Set(assets.map(function (a) { return a.id; })).size === 10 && assets.every(function (a) { return /^[a-z0-9-]+$/.test(a.id); }));
+    t("every campaign has an explicit id that is the slug of its name (used in share links ?id=...)", cat.assets.every(function (a) { return a.id === D.slugify(a.name); }));
+    t("an explicit id wins over the name, and ids stay unique", (function () { var n = D.normalize({ assets: [{ id: "custom-id", name: "Renamed", pdfs: ["u"] }, { name: "Dup", pdfs: ["u"] }, { name: "Dup", pdfs: ["u"] }] }); return n[0].id === "custom-id" && n[1].id === "dup" && n[2].id === "dup-2"; })());
+    t("a campaign without an id is an error (new campaigns require one)", D.validate({ assets: [{ name: "No Id", pdfs: ["https://x/a.pdf"] }] }).problems.some(function (p) { return /missing "id"/.test(p); }));
+    t("an id that is not a clean slug, or is used twice, is an error", (function () { var bad = D.validate({ assets: [{ id: "Has Spaces", name: "a", pdfs: ["https://x/a.pdf"] }] }).problems.some(function (p) { return /not a valid slug/.test(p); }); var dup = D.validate({ assets: [{ id: "same", name: "a", pdfs: ["https://x/a.pdf"] }, { id: "same", name: "b", pdfs: ["https://x/b.pdf"] }] }).problems.some(function (p) { return /already used/.test(p); }); return bad && dup; })());
+    var GID = "11111111-2222-3333-4444-555555555555", TID = "66666666-7777-8888-9999-000000000000";
+    t("sign-in gate is off in the shipped data until ids are filled in", !window.MUGate.isEnabled(cat, "https:") || (cat.access && cat.access.enabled === true));
+    t("gate switches on only with enabled + two valid ids on a web page", window.MUGate.isEnabled({ access: { enabled: true, clientId: GID, tenantId: TID } }, "https:") && !window.MUGate.isEnabled({ access: { enabled: true, clientId: "", tenantId: TID } }, "https:") && !window.MUGate.isEnabled({ access: { enabled: false, clientId: GID, tenantId: TID } }, "https:") && !window.MUGate.isEnabled({ access: { enabled: true, clientId: GID, tenantId: "nope" } }, "https:") && !window.MUGate.isEnabled({}, "https:"));
+    t("gate stays off when the page is opened from disk (file://)", !window.MUGate.isEnabled({ access: { enabled: true, clientId: GID, tenantId: TID } }, "file:"));
+    t("validator wants real ids once access is enabled, and ignores them when off", D.validate({ assets: [{ id: "a", name: "a", pdfs: ["https://x/a.pdf"] }], access: { enabled: true, clientId: "x", tenantId: "" } }).problems.length === 2 && D.validate({ assets: [{ id: "a", name: "a", pdfs: ["https://x/a.pdf"] }], access: { enabled: false, clientId: "", tenantId: "" } }).problems.length === 0);
+    t("assets.js validates with no problems", D.validate(cat).problems.length === 0, D.validate(cat).problems.join("; "));
+    t("categories are Branch / Digital / Flyer / Industry / Operations / Sales", D.allCategories(assets).join("|") === "Branch|Digital|Flyer|Industry|Operations|Sales");
+    t("a campaign can hold several PDFs", D.normalize({ assets: [{ name: "two", pdfs: [{ label: "Front", url: "https://x/a.pdf" }, { label: "Back", url: "https://x/b.pdf" }] }] })[0].pdfs.length === 2);
+    t("a campaign can hold PDF(s) and an email together", (function () { var a = byName("Boise Ship Out Branch Campaign"); return a.pdfs.length === 1 && a.emails.length === 1 && a.types.join() === "pdf,email"; })());
+    t("email-only campaign", (function () { var a = DEMO[2]; return a.pdfs.length === 0 && a.emails.length === 1 && a.types.join() === "email" && a.emails[0].url === "https://us16.admin.mailchimp.com/reports/show?id=13406823"; })());
+    t("Boise email links to its public Mailchimp archive page", byName("Boise Ship Out Branch Campaign").emails[0].url === "https://mailchi.mp/510be7b1f058/marcone-boise-now-ships-direct-13407233");
+    t("every PDF link is either the USDA sample PDF or a file hosted under assets/ (one folder per real campaign)", assets.every(function (a) { return a.pdfs.every(function (p) { return p.url === USDA || /^assets\/[a-z0-9-]+\/[^\/]+\.pdf$/.test(p.url); }); }));
+    t("Boise PDF is hosted in its own campaign folder under assets/ and uses a relative link (no leading slash, so it also works from a double-clicked file)", byName("Boise Ship Out Branch Campaign").pdfs[0].url === "assets/boise-shipout-campaign/boise-ship-out-branch-flyer.pdf" && byName("Boise Ship Out Branch Campaign").pdfs[0].label === "Flyer");
+    t("Boise has a banner image in the same campaign folder", byName("Boise Ship Out Branch Campaign").image === "assets/boise-shipout-campaign/boise-ship-out-branch-banner.png");
+    t("image is optional: only the real campaigns have one", assets.filter(function (a) { return !!a.image; }).map(function (a) { return a.name; }).sort().join(" | ") === "2026 Install Flyer | Boise Ship Out Branch Campaign | Houston Ship Out Branch | R600a In Stock | Sacramento Ship Out Branch | myMarcone NEXT Canada Customer Beta Launch | myMarcone NEXT Customer Beta Launch");
+    t("image paths and web addresses validate without warnings; odd ones warn; non-text is an error", D.validate({ assets: [{ name: "a", startDate: "2026-01-01", categories: ["x"], pdfs: ["assets/a/a.pdf"], image: "assets/a/banner.png" }, { name: "b", startDate: "2026-01-01", categories: ["x"], pdfs: ["https://x/b.pdf"], image: "https://x/y.jpg?z=1" }] }).warns.filter(function (w) { return /image/.test(w); }).length === 0 && D.validate({ assets: [{ name: "c", pdfs: ["https://x/c.pdf"], image: "C:\\pics\\c.png" }] }).warns.some(function (w) { return /image/.test(w); }) && D.validate({ assets: [{ name: "d", pdfs: ["https://x/d.pdf"], image: 5 }] }).problems.some(function (w) { return /image must be text/.test(w); }));
+    t("an empty or missing image is fine", D.validate({ assets: [{ name: "e", startDate: "2026-01-01", categories: ["x"], pdfs: ["https://x/e.pdf"], image: "" }, { name: "f", startDate: "2026-01-01", categories: ["x"], pdfs: ["https://x/f.pdf"] }] }).warns.filter(function (w) { return /image/.test(w); }).length === 0);
+    t("a files/ link raises no validator warning", D.validate({ assets: [{ name: "x", startDate: "2026-01-01", categories: ["Flyer"], pdfs: [{ url: "files/a.pdf" }] }] }).warns.filter(function (w) { return /does not look like/.test(w); }).length === 0);
+    t("an odd path still raises the warning", D.validate({ assets: [{ name: "x", pdfs: [{ url: "C:\\temp\\a.pdf" }] }] }).warns.some(function (w) { return /does not look like/.test(w); }));
+    t("the real search index holds the Boise flyer text, keyed by file name", window.MARCONE_SEARCH_INDEX && window.MARCONE_SEARCH_INDEX.files["boise-ship-out-branch-flyer.pdf"] && window.MARCONE_SEARCH_INDEX.files["boise-ship-out-branch-flyer.pdf"].pages === 1 && /DoorDash/i.test(window.MARCONE_SEARCH_INDEX.files["boise-ship-out-branch-flyer.pdf"].text));
+    t("searching the real index for words that appear only inside the Boise PDF finds Boise ('executive drive', 'lockers')", (function () { var tx = D.assembleText(assets, window.MARCONE_SEARCH_INDEX.files); var ix = MUSearch.buildIndex(assets, tx, { typeName: function (i) { return D.TYPES[i].label; } }); return MUSearch.search(ix, "executive drive").map(function (r) { return r.asset.name; }).join() === "Boise Ship Out Branch Campaign" && MUSearch.search(ix, "lockers").length >= 1; })());
+    t("bare-string links and the older {assetType,url} form still work", (function () {
+      var n = D.normalize({ assets: [{ name: "a", pdfs: ["https://x/a.pdf"], emails: ["https://x/e"] }, { name: "b", assetType: "pdf", url: "https://x/b.pdf" }] });
+      return n[0].pdfs[0].url === "https://x/a.pdf" && n[0].emails[0].url === "https://x/e" && n[1].pdfs[0].url === "https://x/b.pdf";
+    })());
+    t("several emails per campaign", D.normalize({ assets: [{ name: "m", emails: [{ url: "https://x/1" }, { url: "https://x/2" }, { url: "https://x/3" }] }] })[0].emails.length === 3);
+
+    // ---- countries and regions ----
+    var loc = D.locations(cat);
+    t("US has Southwest, Northeast, Midwest, Southeast, Northwest (no plain South)", JSON.stringify(loc.US) === JSON.stringify(["Southwest", "Northeast", "Midwest", "Southeast", "Northwest"]));
+    t("Canada has West, Prairies, Ontario, Quebec, East", JSON.stringify(loc.Canada) === JSON.stringify(["West", "Prairies", "Ontario", "Quebec", "East"]));
+    t("only the two countries exist", Object.keys(loc).join() === "US,Canada");
+    t("every campaign's countries/regions are valid and consistent", D.validate(cat).warns.concat(D.validate(cat).problems).filter(function (w) { return /country|region/i.test(w); }).length === 0, D.validate(cat).warns.filter(function (w) { return /country|region/i.test(w); }).join("; "));
+    t("every campaign has a country", assets.every(function (a) { return a.countries.length; }));
+    t("a campaign with no regions field means ALL regions of its country", (function () {
+      var w = byName("Canada Holiday Shipping Update");
+      return !("regions" in cat.assets[cat.assets.indexOf(cat.assets.filter(function (x) { return x.name === w.name; })[0])]) && w.regions.length === 0
+        && loc.Canada.every(function (r) { return D.appliesToRegion(w, r, loc); }) && loc.US.every(function (r) { return !D.appliesToRegion(w, r, loc); });
+    })());
+    t("...and its location text says so", D.locationText(byName("Canada Holiday Shipping Update"), loc) === "Canada (all regions)");
+    t("all 10 regions are covered by at least one campaign (named, or through an all-regions campaign)", D.regionsFor(loc, null).every(function (r) { return assets.some(function (a) { return D.appliesToRegion(a, r, loc); }); }));
+    t("both countries are used", ["US", "Canada"].every(function (c) { return assets.some(function (a) { return a.countries.indexOf(c) >= 0; }); }));
+    t("regions offered: all 10 when no country chosen", D.regionsFor(loc, new Set()).length === 10);
+    t("regions offered narrow to the chosen country", D.regionsFor(loc, new Set(["Canada"])).join() === "West,Prairies,Ontario,Quebec,East" && D.regionsFor(loc, new Set(["US"])).length === 5);
+    t("a region from the wrong country is rejected by the validator", D.validate({ locations: loc, assets: [{ name: "x", pdfs: ["https://x/a.pdf"], countries: ["US"], regions: ["Ontario"] }] }).warns.some(function (w) { return /Ontario/.test(w); }));
+    t("unknown country and unknown region are errors", D.validate({ locations: loc, assets: [{ id: "x", name: "x", pdfs: ["https://x/a.pdf"], countries: ["Mexico"], regions: ["Atlantis"] }] }).problems.length === 2);
+    var F = D.normalize({ assets: [{ name: "Fx", pdfs: ["u"], countries: ["US"], regions: ["Southwest", "Southeast"] }] })[0], J = DEMO[2], W = D.normalize({ assets: [{ name: "wide", pdfs: ["u"] }] })[0], CA = D.normalize({ assets: [{ name: "ca", pdfs: ["u"], countries: ["Canada"] }] })[0];
+    t("country filter: US campaign matches US, not Canada", D.appliesToCountry(F, "US") && !D.appliesToCountry(F, "Canada"));
+    t("region filter: matches its own regions only", D.appliesToRegion(F, "Southeast", loc) && D.appliesToRegion(F, "Southwest", loc) && !D.appliesToRegion(F, "Midwest", loc) && !D.appliesToRegion(J, "Southeast", loc));
+    t("no countries = applies to every country and region", D.appliesToCountry(W, "Canada") && D.appliesToRegion(W, "Quebec", loc));
+    t("Canada-wide campaign (no regions) matches Ontario but not a US region", D.appliesToRegion(CA, "Ontario", loc) && !D.appliesToRegion(CA, "Southwest", loc));
+    t("location text lists the campaign's regions in the order of the locations list", D.locationText(F, loc) === "US: Southwest, Southeast", D.locationText(F, loc));
+    t("location text for two countries", D.locationText(D.normalize({ assets: [{ name: "two", pdfs: ["u"], countries: ["US", "Canada"], regions: ["Southwest", "Ontario"] }] })[0], loc) === "US: Southwest · Canada: Ontario");
+    t("location text when all regions / all countries", D.locationText(CA, loc) === "Canada (all regions)" && D.locationText(W, loc) === "All countries");
+
+    // ---- status / dates ----
+    t("inside date window = live", st("2026 Install Flyer") === "live");
+    t("no endDate = live", D.status(DEMO[0], NOW) === "live");
+    t("past endDate = expired", st("Boise Ship Out Branch Campaign") === "expired");
+    t("future startDate = scheduled", D.status(D.normalize({ assets: [{ name: "soon", pdfs: ["u"], startDate: "2027-02-15" }] })[0], NOW) === "scheduled");
+    t("isActive false = archived", D.status(DEMO[1], NOW) === "archived");
+    t("4 of 10 are live on Nov 25 (Boise and Sacramento have ended, Houston starts Nov 30, and the three email-only campaigns with a past send date and no end date are archived)", assets.filter(function (a) { return D.status(a, NOW) === "live"; }).length === 4);
+    t("an email-only campaign with a past send date and no endDate is archived; with an endDate it stays live until then", (function () { var e1 = D.normalize({ assets: [{ name: "e", emails: ["https://x/e"], startDate: "2026-11-06" }] })[0], e2 = D.normalize({ assets: [{ name: "e", emails: ["https://x/e"], startDate: "2026-11-06", endDate: "2026-12-31" }] })[0], p = D.normalize({ assets: [{ name: "p", pdfs: ["https://x/a.pdf"], startDate: "2026-11-06" }] })[0]; return D.status(e1, NOW) === "expired" && D.status(e2, NOW) === "live" && D.status(p, NOW) === "live"; })());
+    t("2026 Install Flyer: US national, all US regions, Jun 1 to Dec 31 2026, hosted in its own campaign folder", (function () { var c = byName("2026 Install Flyer"); return !!c && c.countries.join() === "US" && !("regions" in cat.assets.filter(function (x) { return x.name === c.name; })[0]) && c.categories.join() === "Flyer,Sales" && c.pdfs.length === 1 && c.emails.length === 0 && c.pdfs[0].url === "assets/2026-install-flyer/2026-install-flyer.pdf" && c.startDate === "2026-06-01T00:00:00" && c.endDate === "2026-12-31T23:59:59" && c.image === "assets/2026-install-flyer/2026-install-flyer-cover.jpg"; })());
+    t("2026 Install Flyer applies to EVERY US region and no Canadian region", (function () { var c = byName("2026 Install Flyer"); return loc.US.every(function (r) { return D.appliesToRegion(c, r, loc); }) && loc.Canada.every(function (r) { return !D.appliesToRegion(c, r, loc); }) && D.appliesToCountry(c, "US") && !D.appliesToCountry(c, "Canada") && D.locationText(c, loc) === "US (all regions)"; })());
+    t("2026 Install Flyer is live from Jun 1 to Dec 31 2026 and expired after", (function () { var c = byName("2026 Install Flyer"); return D.status(c, new Date(2026, 4, 31, 12)) === "scheduled" && D.status(c, new Date(2026, 5, 1, 0, 1)) === "live" && D.status(c, new Date(2026, 11, 31, 22)) === "live" && D.status(c, new Date(2027, 0, 1, 1)) === "expired"; })());
+    t("the real search index holds the install flyer (4 pages) and finds it by text only found inside the PDF ('install26', 'ice maker')", (function () { var f = window.MARCONE_SEARCH_INDEX.files["2026-install-flyer.pdf"]; if (!f || f.pages !== 4) return false; var tx = D.assembleText(assets, window.MARCONE_SEARCH_INDEX.files); var ix = MUSearch.buildIndex(assets, tx, { typeName: function (i) { return D.TYPES[i].label; } }); var s = function (q) { return MUSearch.search(ix, q).map(function (r) { return r.asset.name; }); }; return s("install26").indexOf("2026 Install Flyer") >= 0 && s("saddle valves").join() === "2026 Install Flyer" && s("ice maker").indexOf("2026 Install Flyer") >= 0; })());
+    t("every hosted PDF is in the real index under its own file name, each with a keyword list", Object.keys(window.MARCONE_SEARCH_INDEX.files).sort().join() === "2026-install-flyer.pdf,boise-ship-out-branch-flyer.pdf,canada-holiday-shipping-update-flyer-en-fr.pdf,holiday-shipping-update-flyer.pdf,houston-ship-out-branch-flyer.pdf,r600a-in-stock-flyer.pdf,sacramento-ship-out-branch-flyer.pdf" && Object.keys(window.MARCONE_SEARCH_INDEX.files).every(function (k) { return window.MARCONE_SEARCH_INDEX.files[k].keywords.length > 5; }));
+    t("Boise: Oct 26 to Nov 9 2026, US Northwest", (function () { var b = byName("Boise Ship Out Branch Campaign"); return b.startDate === "2026-10-26T00:00:00" && b.endDate === "2026-11-09T23:59:59" && b.countries.join() === "US" && b.regions.join() === "Northwest" && D.status(b, new Date(2026, 9, 25, 12)) === "scheduled" && D.status(b, new Date(2026, 9, 26, 12)) === "live" && D.status(b, new Date(2026, 10, 9, 20)) === "live" && D.status(b, new Date(2026, 10, 10, 1)) === "expired"; })());
+    t("date-only endDate runs through end of that day", (function () { var a = D.normalize({ assets: [{ name: "x", pdfs: ["u"], endDate: "2026-11-25" }] })[0]; return D.status(a, new Date(2026, 10, 25, 18, 0)) === "live" && D.status(a, new Date(2026, 10, 26, 0, 1)) === "expired"; })());
+    t("missing startDate/isActive default sensibly", (function () { var a = D.normalize({ assets: [{ name: "x", pdfs: ["u"] }] })[0]; return a.isActive === true && D.status(a, NOW) === "live"; })());
+    t("duplicate names get distinct ids", (function () { var a = D.normalize({ assets: [{ name: "Same", pdfs: ["u"] }, { name: "Same", pdfs: ["u"] }] }); return a[0].id !== a[1].id; })());
+    t("validator catches: no links, bad date, end before start, empty url", (function () {
+      var v = D.validate({ assets: [{ id: "a", name: "a" }, { id: "b", name: "b", pdfs: [{ url: "https://x/a.pdf" }], startDate: "banana" }, { id: "c", name: "c", pdfs: [{ url: "https://x/a.pdf" }], startDate: "2026-05-02", endDate: "2026-05-01" }, { id: "d", name: "d", emails: [{ label: "x" }] }] });
+      return v.problems.length === 4;
+    })());
+
+    // ---- PDF text assembly (one extracted file shared by many campaigns) ----
+    t("file key is the lowercase file name", D.fileKey("https://x.org/a/B%20c.PDF?x=1#p2") === "b c.pdf");
+    var files = { "pdf-sample_0.pdf": { text: "Zebra-striped gasket kit for dishwashers" } };
+    var textById = D.assembleText(ALL, files);
+    t("keywords: repeated words rank first, filler words and years are dropped", (function () { var k = MUKeywords.extract("The refrigerant flyer for 2026. Refrigerant is in stock and the refrigerant ships fast. Order part 111032 today."); return k[0] === "refrigerant" && k.indexOf("the") < 0 && k.indexOf("2026") < 0 && k.indexOf("111032") >= 0; })());
+    t("keywords: a phrase that repeats is kept as a phrase", MUKeywords.extract("Ice maker kits ship today. Our ice maker hookups and an ice maker valve.").indexOf("ice maker") >= 0);
+    t("keywords: empty text gives an empty list", MUKeywords.extract("").length === 0 && MUKeywords.extract("   ").length === 0);
+    t("email import: scripts and styles are dropped, and the Mailchimp archive wrapper (language list, footer) is cut away", (function () { var t = MUKeywords.htmlToText("<html><head><title>Sale</title></head><body><scr" + "ipt>var x=1</scr" + "ipt><div>Campaign URL Copy Twitter Translate English Deutsch View this email in your web browser.</div><p>Hello</p><p>Big refrigerant sale</p><div>This email was sent to you. unsubscribe from this list</div></body></html>"); return /refrigerant sale/.test(t) && !/Translate/.test(t) && !/unsubscribe/.test(t) && !/var x/.test(t) && /Hello Big/.test(t); })());
+    t("assembleText merges PDF and email text and keywords for a campaign", (function () { var n = D.normalize({ assets: [{ id: "m", name: "m", pdfs: [{ url: "assets/m/m.pdf" }], emails: [{ url: "https://mailchi.mp/x/y/" }] }] }); var r = D.assembleText(n, { "m.pdf": { text: "pdf words", keywords: ["alpha", "beta"] } }, { "https://mailchi.mp/x/y": { text: "email words", keywords: ["beta", "gamma"] } }).m; return r.text === "pdf words email words" && r.keywords.join() === "alpha,beta,gamma"; })());
+    t("the real index holds the text and keywords of every email link, keyed by address", (function () { var em = window.MARCONE_SEARCH_INDEX.emails || {}; var urls = []; assets.forEach(function (a) { a.emails.forEach(function (e) { if (/mailchi\.mp/.test(e.url)) urls.push(D.emailKey(e.url)); }); }); return window.MARCONE_SEARCH_INDEX.version === 4 && urls.length >= 4 && urls.every(function (u) { return em[u] && em[u].text.length > 100 && em[u].keywords.length > 5; }); })());
+    t("search finds a campaign by words that appear only in its email or PDF (real index)", (function () { var tx = D.assembleText(assets, window.MARCONE_SEARCH_INDEX.files, window.MARCONE_SEARCH_INDEX.emails); var ix = MUSearch.buildIndex(assets, tx, { typeName: function (i) { return D.TYPES[i].label; } }); var names = function (q) { return MUSearch.search(ix, q).map(function (r) { return r.asset.name; }); }; return names("overtime").indexOf("Reliable Outage Email") >= 0 && names("purolator").indexOf("Canada Holiday Shipping Update") >= 0; })());
+    t("a keyword hit ranks above the same word found only in the body text", (function () { var n = D.normalize({ assets: [{ id: "a", name: "Alpha", pdfs: ["https://x/a.pdf"] }, { id: "b", name: "Bravo", pdfs: ["https://x/b.pdf"] }] }); var tx = { a: { text: "filler words here quokka", keywords: [] }, b: { text: "filler words", keywords: ["quokka"] } }; var ix = MUSearch.buildIndex(n, tx, {}); var r = MUSearch.search(ix, "quokka"); return r.length === 2 && r[0].asset.name === "Bravo"; })());
+        t("one PDF's text is shared by every campaign that lists it (Boise and the Install Flyer, with their own files, are not given it)", textById["did-you-know-washer-drain-pumps"] && textById["ship-out-branch-returns-reminder"] && !textById["boise-ship-out-branch-campaign"] && !textById["sacramento-ship-out-branch"] && !textById["2026-install-flyer"]);
+    t("email-only campaign gets no PDF text", !textById["jack-gantzer-tm-intro-email"]);
+    t("the same file listed twice is only added once", (function () { var n = D.normalize({ assets: [{ name: "twice", pdfs: [{ url: "https://x/same.pdf" }, { url: "https://y/other/same.pdf" }] }] }); return D.assembleText(n, { "same.pdf": { text: "once only" } }).twice.text === "once only"; })());
+
+    // ---- search ----
+    var idx = MUSearch.buildIndex(ALL, textById, { typeName: function (i) { return D.TYPES[i].label; } });
+    var S = function (q) { var r = MUSearch.search(idx, q); return r ? r.map(function (x) { return x.asset.name; }) : null; };
+    t("empty query returns null (show all)", S("") === null);
+    t("name search ('washer drain pumps')", S("washer drain pumps").join() === "Did You Know: Washer Drain Pumps");
+    t("name search finds the email campaign ('jack gantzer')", S("jack gantzer").join() === "Jack Gantzer TM Intro email");
+    t("prefix search ('wash') hits the name first, then descriptions", S("wash").length === 2 && S("wash")[0] === "Did You Know: Washer Drain Pumps", S("wash").join(" | "));
+    t("category search ('ship out') finds 4", S("ship out").length === 4, S("ship out").join(" | "));
+    t("category search ('tm intro')", S("tm intro").join() === "Jack Gantzer TM Intro email");
+    t("type search ('email') finds the 7 campaigns with emails", S("email").length === 7, S("email").join(" | "));
+    t("description search ('policy review')", S("policy review").join() === "Ship Out Branch Returns Reminder", S("policy review").join(" | "));
+    // any string value on the campaign is searchable
+    t("link label search ('counter sign')", (function () { var n = D.normalize({ assets: [{ name: "Labelled", pdfs: [{ label: "Counter sign", url: "https://x/a.pdf" }] }] }); var ix2 = MUSearch.buildIndex(n, {}, { typeName: function (i) { return D.TYPES[i].label; } }); return MUSearch.search(ix2, "counter sign").length === 1; })());
+    t("description search finds Boise ('doordash')", S("doordash").length === 3 && S("doordash").indexOf("Boise Ship Out Branch Campaign") >= 0, S("doordash").join(" | "));
+    t("link/URL text is searchable ('mailchi' finds all five Mailchimp emails)", S("mailchi").length === 5, S("mailchi").join(" | "));
+    t("a number inside a link finds exactly that campaign ('13407233')", S("13407233").join() === "Boise Ship Out Branch Campaign", S("13407233").join(" | "));
+    t("link domain is searchable ('usda') and finds every campaign that uses the sample PDF", S("usda").length === 2, S("usda").length);
+    t("date text is searchable ('2027')", (function () { var n = D.normalize({ assets: [{ name: "Dated", pdfs: ["https://x/a.pdf"], endDate: "2027-04-30" }] }); var ix2 = MUSearch.buildIndex(n, {}, { typeName: function (i) { return D.TYPES[i].label; } }); return MUSearch.search(ix2, "2027").length === 1; })());
+    t("a field added later is searchable too", (function () {
+      var n = D.normalize({ assets: [{ name: "Custom", pdfs: ["https://x/a.pdf"], internalCode: "zorro-77", extra: { note: "quokka" } }] });
+      var ix = MUSearch.buildIndex(n, {}, { typeName: function (i) { return D.TYPES[i].label; } });
+      return MUSearch.search(ix, "zorro").length === 1 && MUSearch.search(ix, "quokka").length === 1;
+    })());
+    t("name hit outranks a link-text hit", (function () {
+      var n = D.normalize({ assets: [{ name: "Alpha", pdfs: ["https://x/bravo.pdf"] }, { name: "Bravo", pdfs: ["https://x/other.pdf"] }] });
+      var ix = MUSearch.buildIndex(n, {}, { typeName: function (i) { return D.TYPES[i].label; } });
+      return MUSearch.search(ix, "bravo")[0].asset.name === "Bravo";
+    })());
+    t("description outranks a link-text hit", (function () {
+      var n = D.normalize({ assets: [{ name: "Alpha", pdfs: ["https://x/bravo.pdf"] }, { name: "Zed", description: "about bravo", pdfs: ["https://x/other.pdf"] }] });
+      var ix = MUSearch.buildIndex(n, {}, { typeName: function (i) { return D.TYPES[i].label; } });
+      return MUSearch.search(ix, "bravo")[0].asset.name === "Zed";
+    })());
+    t("internal fields (id, types) are not searched", (function () {
+      var n = D.normalize({ assets: [{ name: "Solo", pdfs: ["https://x/a.pdf"] }] });
+      var ix = MUSearch.buildIndex(n, {}, {});   // no type names supplied
+      return MUSearch.search(ix, "solo").length === 1 && MUSearch.search(ix, "pdf").length === 1 /* only via the a.pdf link text */;
+    })());
+    t("region search ('northwest') finds Boise", S("northwest").join() === "Boise Ship Out Branch Campaign", S("northwest").join(" | "));
+    t("region search ('prairies') finds Jack's email", S("prairies").join() === "Jack Gantzer TM Intro email");
+    t("country search ('canada') finds the Canadian campaigns", S("canada").length === 6, S("canada").length);
+    t("PDF body text finds every campaign using that PDF ('zebra')", S("zebra").length === 2, S("zebra").length);
+    t("accent/case insensitive", S("ZÉBRA").length === 2);
+    t("AND semantics (every word must match)", S("zebra gantzer").length === 0 && S("washer drain pumps").length === 1);
+    t("name hit outranks category hit", S("flyer")[0].indexOf("Flyer") >= 0);
+    t("snippet marks PDF body hit", (function () { var s = MUSearch.search(idx, "gasket")[0].snippet; return s && s.some(function (p) { return p.hit; }); })());
+
+    // ---- request email ----
+    var settings = cat.settings, a = DEMO[0], req = MUMail.buildRequest(a, settings);
+    var EXPECTED = ["Hi Ryan,", "", "I would like to request a copy of this marketing campaign for my own use:", "", "Campaign: Did You Know: Washer Drain Pumps", "", "Needed by: ", "Notes: ", "", "Thanks!"].join("\r\n");
+    t("body is exactly the approved template with the campaign name filled in", req.body === EXPECTED, JSON.stringify(req.body));
+    t("body has nothing else (no categories, dates, links, country, tick-list)", !/Categories|Includes|Run dates|Country|PDFs:|Emails:|About me|\[ \]|http/.test(req.body));
+    t("mailto goes to Ryan", req.href.indexOf("mailto:ryan.peterson@marcone.com?") === 0);
+    t("subject names the campaign", req.subject === "Asset request: Did You Know: Washer Drain Pumps");
+    var q = new URLSearchParams(req.href.split("?")[1]);
+    t("subject survives round trip", q.get("subject") === req.subject);
+    t("body survives round trip", q.get("body") === req.body);
+    t("body uses CRLF line breaks", req.href.indexOf("%0D%0A") > 0);
+    t("every campaign gets a short link", assets.every(function (x) { return MUMail.buildRequest(x, settings).href.length < 700; }));
+    var odd = D.normalize({ assets: [{ name: "Q&A: 50% off #1 - café?", pdfs: [{ url: "https://e.com/a b.pdf?x=1&y=2" }], categories: ["A&B"] }] })[0];
+    var r2 = MUMail.buildRequest(odd, settings), q2 = new URLSearchParams(r2.href.split("?")[1]);
+    t("special characters round trip", q2.get("subject").indexOf("Q&A: 50% off #1 - café?") >= 0 && q2.get("body").indexOf("Campaign: Q&A: 50% off #1 - café?") >= 0);
+    var huge = D.normalize({ assets: [{ name: new Array(120).join("Long name "), pdfs: [{ url: "https://e.com/x.pdf" }], categories: ["Flyer"] }] })[0];
+    t("very long campaign name still yields a bounded link", MUMail.buildRequest(huge, settings).href.length < 1500);
+    out.insertAdjacentHTML("beforeend", "\n" + (fails ? '<span class="fail">' + fails + " FAILED</span>" : '<span class="pass">ALL PASSED</span>'));
+    document.title = fails ? "FAIL" : "PASS";
+  })();
+  </script>
+</body>
+</html>

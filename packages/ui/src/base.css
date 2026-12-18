@@ -1,0 +1,58 @@
+/* Marcone UI | base.css  (reset, typography, layout primitives) */
+
+*, *::before, *::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border-default); }
+
+html { -webkit-text-size-adjust: 100%; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-size-paragraph);
+  line-height: 1.5;
+  color: var(--text-default);
+  background: var(--bg-page);
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+
+a { color: inherit; text-decoration: none; }
+img, svg { display: block; max-width: 100%; }
+h1, h2, h3, h4, p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; }
+:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* ---- Typography classes (names follow the source markup) ---------------- */
+.display      { font-size: var(--text-size-display); line-height: 1.05; font-weight: 700; letter-spacing: -.02em; }
+.heading-lg   { font-size: var(--text-size-heading-lg); line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
+.heading      { font-size: var(--text-size-heading); line-height: 1.2; font-weight: 700; }
+.heading-sm   { font-size: var(--text-size-heading-sm); line-height: 1.3; font-weight: 600; }
+.paragraph-lg { font-size: var(--text-size-paragraph-lg); line-height: 1.6; }
+.paragraph    { font-size: var(--text-size-paragraph); line-height: 1.55; }
+.paragraph-sm { font-size: var(--text-size-paragraph-sm); line-height: 1.5; }
+.label        { font-size: var(--text-size-label); line-height: 1.25; font-weight: 600; }
+.label-sm     { font-size: var(--text-size-label-sm); line-height: 1.25; font-weight: 600; }
+.text-dim     { color: var(--text-dim); }
+.text-primary { color: var(--text-primary); }
+.mono         { font-family: var(--font-mono); }
+
+/* ---- Layout primitives --------------------------------------------------- */
+.container { width: 100%; max-width: var(--container-max); margin-inline: auto; padding-inline: var(--gutter); }
+@media (min-width: 768px) { .container { padding-inline: var(--gutter-md); } }
+.stack   { display: flex; flex-direction: column; gap: var(--gap, 1rem); }
+.cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap, .5rem); }
+.grow    { flex: 1 1 auto; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+
+/* ---- Motion: cascade-in (verbatim timing from source) -------------------- */
+@keyframes mu-cascade-in { from { opacity: 0; transform: translateY(var(--motion-cascade-distance)); } to { opacity: 1; transform: none; } }
+.animate-cascade-in      { animation: mu-cascade-in var(--motion-cascade-duration) var(--motion-cascade-ease) both; }
+.animate-cascade-in-fast { animation: mu-cascade-in var(--motion-cascade-duration-fast) var(--motion-cascade-ease) both; }
+.animate-cascade-in-slow { animation: mu-cascade-in var(--motion-cascade-duration-slow) var(--motion-cascade-ease) both; }
+@keyframes mu-spin { to { transform: rotate(360deg); } }
+.animate-spin { animation: mu-spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .animate-cascade-in, .animate-cascade-in-fast, .animate-cascade-in-slow { animation: none; } }

@@ -1,0 +1,189 @@
+# msupply.cms: the whole stack.   docker compose up --build
+#
+# Works with no configuration: every setting has a demo default. Building and running the stack is one command, and
+# loading content is a second, separate one:
+#
+#     docker compose up --build        build and run the stack (no content is loaded)
+#     ./seed.sh                        load the demo content from seed/ (run it whenever you want, as often as you like)
+#     ./reset.sh                       wipe the content and load it again from seed/
+#
+#     open http://localhost:8080       (admin: http://localhost:8080/admin, test@msupply.com / Password123)
+#
+# Override anything by copying .env.example to .env. For a real deployment use the production overlay (compose.prod.yml),
+# which refuses to start without real secrets and turns the demo seed off.
+
+name: msupply-cms
+
+x-cms-env: &cms-env
+  NODE_ENV: production
+  HOST: 0.0.0.0
+  PORT: 1337
+  PUBLIC_URL: ${PUBLIC_SITE_URL:-http://localhost:8080}
+  PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-http://localhost:8080}
+  IS_PROXIED: "true"
+  APP_KEYS: ${APP_KEYS:-demoKeyA1,demoKeyB2,demoKeyC3,demoKeyD4}
+  ADMIN_JWT_SECRET: ${ADMIN_JWT_SECRET:-demo-admin-jwt-secret-change-me}
+  API_TOKEN_SALT: ${API_TOKEN_SALT:-demo-api-token-salt-change-me}
+  TRANSFER_TOKEN_SALT: ${TRANSFER_TOKEN_SALT:-demo-transfer-token-salt-change-me}
+  ENCRYPTION_KEY: ${ENCRYPTION_KEY:-demo-encryption-key-change-me}
+  JWT_SECRET: ${JWT_SECRET:-demo-jwt-secret-change-me}
+  DATABASE_CLIENT: postgres
+  DATABASE_HOST: postgres
+  DATABASE_PORT: 5432
+  DATABASE_NAME: ${POSTGRES_DB:-strapi}
+  DATABASE_USERNAME: ${POSTGRES_USER:-strapi}
+  DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-demo-postgres-password}
+  S3_ENDPOINT: http://minio:9000
+  S3_PUBLIC_URL: ${PUBLIC_SITE_URL:-http://localhost:8080}/media
+  S3_BUCKET: ${S3_BUCKET:-library}
+  S3_REGION: us-east-1
+  S3_ACCESS_KEY: ${MINIO_ROOT_USER:-demominio}
+  S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-demo-minio-password-123}
+  UPLOAD_MAX_BYTES: ${UPLOAD_MAX_BYTES:-1073741824}
+  CORS_ORIGINS: ${PUBLIC_SITE_URL:-http://localhost:8080}
+  # content is never loaded automatically: the seed and reset services below do it when you ask (./seed.sh, ./reset.sh).
+  # The demo admin IS created on start when these two are set, so you can log in to an empty library.
+  SEED_DEMO: "false"
+  SEED_DIR: /seed
+  SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL-test@msupply.com}
+  SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD-Password123}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-strapi}
+      POSTGRES_USER: ${POSTGRES_USER:-strapi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-demo-postgres-password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-strapi} -d $${POSTGRES_DB:-strapi}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest   # pin a RELEASE tag for production
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-demominio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-demo-minio-password-123}
+    volumes:
+      - miniodata:/data
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio: { condition: service_started }
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-demominio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-demo-minio-password-123}
+      S3_BUCKET: ${S3_BUCKET:-library}
+    volumes:
+      - ./infra/minio-init.sh:/minio-init.sh:ro
+    entrypoint: ["/bin/sh", "/minio-init.sh"]
+    restart: "no"
+
+  cms:
+    build: { context: ., dockerfile: apps/cms/Dockerfile }
+    image: msupply-cms-strapi
+    restart: unless-stopped
+    environment:
+      <<: *cms-env
+    volumes:
+      # the live seed folder, so files added by the ingest script are picked up without rebuilding the image
+      - ./seed:/seed:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+      minio-init: { condition: service_completed_successfully }
+
+  # ---- content tools: never started by `docker compose up` (they sit in the "tools" profile) --------------------
+  # Loading the demo content is a separate step on purpose, so building and running the stack never touches content:
+  #     ./seed.sh          (or: docker compose run --rm seed)
+  # Idempotent: it creates nothing twice and fills in anything an earlier run missed.
+  seed:
+    image: msupply-cms-strapi
+    pull_policy: never
+    profiles: ["tools"]
+    working_dir: /repo/apps/cms
+    command: ["node", "scripts/seed.js"]
+    environment:
+      <<: *cms-env
+      SEED_DEMO: "true"
+    volumes:
+      - ./seed:/seed:ro
+    depends_on:
+      cms: { condition: service_healthy }
+
+  # Start the content over:  ./reset.sh   (or: docker compose run --rm reset)
+  # Deletes every asset, tag, vendor, asset type, brand and vertical, then seeds again from seed/. Keeps the database,
+  # the admin user and the uploaded files, so it is much quicker than `docker compose down -v`.
+  reset:
+    image: msupply-cms-strapi
+    pull_policy: never
+    profiles: ["tools"]
+    working_dir: /repo/apps/cms
+    command: ["node", "scripts/seed.js", "--reset"]
+    environment:
+      <<: *cms-env
+      SEED_DEMO: "true"
+      SEED_RESET: "true"
+    volumes:
+      - ./seed:/seed:ro
+    depends_on:
+      cms: { condition: service_healthy }
+
+  worker:
+    build: { context: ., dockerfile: apps/worker/Dockerfile }
+    restart: unless-stopped
+    environment:
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_NAME: ${POSTGRES_DB:-strapi}
+      DATABASE_USERNAME: ${POSTGRES_USER:-strapi}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-demo-postgres-password}
+      S3_ENDPOINT: http://minio:9000
+      S3_PUBLIC_URL: ${PUBLIC_SITE_URL:-http://localhost:8080}/media
+      S3_BUCKET: ${S3_BUCKET:-library}
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-demominio}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-demo-minio-password-123}
+      RENDER_CONCURRENCY: ${RENDER_CONCURRENCY:-3}
+    volumes:
+      # so the ingest script can read PDFs from inbox/ and write entries into seed/ (see docs/ingest.md)
+      - ./inbox:/inbox
+      - ./seed:/seed
+    depends_on:
+      postgres: { condition: service_healthy }
+      minio-init: { condition: service_completed_successfully }
+      cms: { condition: service_started }
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+      ADMIN_ALLOW: ${ADMIN_ALLOW:-0.0.0.0/0}
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+      - cms
+      - minio
+
+volumes:
+  pgdata:
+  miniodata:
+  caddy_data:
+  caddy_config:

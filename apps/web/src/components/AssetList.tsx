@@ -1,0 +1,80 @@
+import { useEffect, useState, type ReactNode } from "react";
+import type { ApiBrand } from "@msupply/shared";
+import { api, type Scope } from "../api/client";
+import { useAsync, useDebounced, useFilters } from "../hooks";
+import { AssetCard } from "./AssetCard";
+import { FilterPanel } from "./FilterPanel";
+
+/**
+ * The search box, filters, cards and pager for one scope: a brand page, a vertical page (Appliance, Plumbing) or a
+ * vendor page (GE Plumbing). `basePath` is where a card links to, so a file opened from a vertical or vendor page keeps
+ * that page in its URL.
+ */
+export function AssetList({ scope, basePath, brand, emptyText, children }: {
+  scope: Scope;
+  basePath: string;
+  /** only on a brand page: used for the Archived filter and the brand's own tag chips */
+  brand?: ApiBrand;
+  emptyText: string;
+  /** extra block shown under the results (the request form on a brand page) */
+  children?: ReactNode;
+}) {
+  const { filters, update, clear } = useFilters();
+
+  const [text, setText] = useState(filters.q);
+  const debounced = useDebounced(text, 250);
+  useEffect(() => { setText(filters.q); }, [filters.q]);
+  useEffect(() => { if (debounced !== filters.q) update({ q: debounced }); }, [debounced]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const list = useAsync(
+    () => api.listScope(scope, { ...filters, pageSize: 24 }),
+    [scope.kind, scope.slug, filters.q, filters.vendor.join(), filters.type.join(), filters.tag.join(), filters.brand.join(), filters.status.join(), filters.page],
+  );
+
+  const rows = list.data?.data ?? [];
+  const total = list.data?.meta.total ?? 0;
+  const pages = Math.max(1, Math.ceil(total / 24));
+  const anyFilter = !!(filters.q || filters.vendor.length || filters.type.length || filters.tag.length || filters.brand.length);
+
+  return (
+    <div className="layout">
+      <FilterPanel brand={brand} filters={filters} facets={list.data?.meta.facets} statusCounts={list.data?.meta.statusCounts} onChange={update} onClear={clear} />
+
+      <section aria-live="polite">
+        <div className="results-bar">
+          <div className="mu-search searchbar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+            <input className="mu-input" type="search" placeholder="Search by name, part number or any word" aria-label="Search" autoComplete="off"
+              value={text} onChange={(e) => setText(e.target.value)} />
+          </div>
+        </div>
+        <div className="toolbar"><p className="label text-dim">{list.loading ? "Loading" : `${total} ${total === 1 ? "file" : "files"}`}</p></div>
+
+        {list.error && <div className="mu-alert mu-alert--error">Could not load files. Please try again.</div>}
+
+        <div className="grid">
+          {rows.map((a) => <AssetCard key={a.slug} asset={a} basePath={basePath} showBrands={scope.kind !== "brand"} />)}
+          {list.loading && !rows.length && [0, 1, 2].map((i) => <div key={i} className="mu-skeleton" style={{ height: "18rem" }} />)}
+        </div>
+
+        {!list.loading && !rows.length && !list.error && (
+          <div className="empty">
+            <p className="heading-sm">{anyFilter ? "Nothing matches" : "Nothing here yet"}</p>
+            <p className="text-dim">{anyFilter ? "Try fewer filters or a different search." : emptyText}</p>
+            {anyFilter && <button type="button" className="mu-btn mu-btn--outline" onClick={() => { setText(""); clear(); }}>Clear filters</button>}
+          </div>
+        )}
+
+        {children}
+
+        {pages > 1 && (
+          <nav className="pager" aria-label="Pages">
+            <button type="button" className="mu-btn mu-btn--outline mu-btn--sm" disabled={filters.page <= 1} onClick={() => update({ page: filters.page - 1 })}>Previous</button>
+            <span className="text-dim">Page {filters.page} of {pages}</span>
+            <button type="button" className="mu-btn mu-btn--outline mu-btn--sm" disabled={filters.page >= pages} onClick={() => update({ page: filters.page + 1 })}>Next</button>
+          </nav>
+        )}
+      </section>
+    </div>
+  );
+}

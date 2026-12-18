@@ -1,0 +1,6 @@
+/* msupply.cms UI | single entry point. Import this one file from any app. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+@import url("./themes/marcone.css");
+@import url("./themes/msupply.css");   /* the root theme, used off the brand pages */
+@import url("./base.css");
+@import url("./components.css");

@@ -1,0 +1,52 @@
+/* msupply.cms | theme: msupply (the ROOT theme, used everywhere that is not a brand page: the home page, vertical pages
+   and vendor pages). Colours come from the mSupply logo: navy #1B355E and red #D9272F, with steel blue and gold accents.
+   Loaded after marcone.css, so these rules win for [data-theme="msupply"] while the ramps above still apply. */
+
+[data-theme="msupply"] {
+  color-scheme: light;
+
+  /* ---- mSupply brand ramp (600 is the logo navy) ---------------------- */
+  --color-brand-50: 214 44% 96%;
+  --color-brand-100: 214 44% 91%;
+  --color-brand-200: 214 42% 82%;
+  --color-brand-300: 214 40% 68%;
+  --color-brand-400: 214 40% 52%;
+  --color-brand-500: 214 48% 38%;
+  --color-brand-600: 215 55% 24%;   /* #1B355E: logo navy */
+  --color-brand-700: 215 58% 19%;
+  --color-brand-800: 215 60% 15%;
+  --color-brand-900: 215 62% 11%;
+  --color-brand-950: 215 65% 7%;
+
+  --color-ink: 215 30% 12%;
+
+  /* ---- semantic layer -------------------------------------------------- */
+  --text-default: hsl(var(--color-ink));
+  --text-primary: #1B355E;
+  --text-info: #1B355E;
+  --text-info-strong: #0F1D34;
+
+  --border-focus: hsl(var(--color-brand-600) / .75);
+  --border-primary: hsl(var(--color-brand-700) / .2);
+  --border-info: hsl(var(--color-brand-600) / .2);
+
+  --bg-surface-primary: hsl(var(--color-brand-200) / .3);
+  --bg-surface-info: hsl(var(--color-brand-200) / .3);
+
+  --bg-element-primary: #1B355E;
+  --bg-element-primary-lighter: #27497C;
+  --bg-element-primary-darker: #122540;
+  --bg-element-dark: #0F1D34;
+
+  /* mSupply red stays the accent, not the button colour */
+  --accent-1: #D9272F;        /* red */
+  --accent-2: #4A7196;        /* steel blue */
+  --accent-4: #C8A14B;        /* gold */
+
+  --bg-header: #1B355E;
+  --bg-nav-control: #122540;
+  --bg-nav-pill: #0F1D34;
+  --bg-alert: #D9272F;
+  --text-on-header: #FFFFFF;
+  --accent-header: #D9272F;
+}

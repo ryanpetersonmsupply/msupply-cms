@@ -1,0 +1,19 @@
+node_modules/
+dist/
+build/
+.turbo/
+.strapi/
+.cache/
+.tmp/
+*.log
+.env
+.env.*
+!.env.*.example
+!.env.example
+.DS_Store
+Thumbs.db
+coverage/
+# local data
+infra/data/
+apps/cms/public/uploads/
+apps/cms/.tmp/

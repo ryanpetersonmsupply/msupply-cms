@@ -1,0 +1,21 @@
+{
+  "brand": "wolverine-brass",
+  "items": [
+    {
+      "slug": "wb-press-fittings-brochure",
+      "displayName": "WB Press Fittings Brochure",
+      "description": "National brochure for Wolverine Brass press fittings.",
+      "kind": "pdf",
+      "category": "plumbing",
+      "brands": ["wolverine-brass"],
+      "vendors": [],
+      "type": "Brochure",
+      "tags": ["US", "National"],
+      "startDate": null,
+      "endDate": null,
+      "archived": false,
+      "pdf": "pdfs/wb-press-fittings-brochure.pdf",
+      "keywords": ["press fittings", "wolverine brass", "wb"]
+    }
+  ]
+}

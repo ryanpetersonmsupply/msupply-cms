@@ -1,0 +1,10 @@
+{
+  "collectionName": "components_asset_links",
+  "info": { "displayName": "Link", "description": "An external link on an asset, e.g. a Mailchimp email. Optional pasted text makes it searchable." },
+  "options": {},
+  "attributes": {
+    "label": { "type": "string" },
+    "url": { "type": "string", "required": true },
+    "text": { "type": "text" }
+  }
+}

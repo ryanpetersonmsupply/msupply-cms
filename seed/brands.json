@@ -1,0 +1,106 @@
+{
+  "categories": [
+    { "name": "Appliance", "slug": "appliance", "description": "Appliance parts and related businesses", "sortOrder": 1 },
+    { "name": "Plumbing", "slug": "plumbing", "description": "Plumbing products and related businesses", "sortOrder": 2 }
+  ],
+  "brands": [
+    {
+      "name": "Marcone Appliance Parts",
+      "slug": "marcone-appliance-parts",
+      "category": "appliance",
+      "displayName": "Marcone Appliance Parts",
+      "tagline": "Flyers, price lists and customer emails for appliance parts",
+      "description": "Campaigns, flyers and emails for Marcone Appliance Parts customers and sales reps.",
+      "siteTitle": "Marcone Appliance Parts Library",
+      "themePreset": "marcone",
+      "themeTokens": {},
+      "showArchived": true,
+      "noindex": true,
+      "sortOrder": 1,
+      "tags": ["US", "Canada", "Southwest", "Northwest", "Digital", "Sales"],
+      "attributes": [
+        { "key": "audience", "label": "Audience", "value": "Customers and sales reps", "kind": "text" },
+        { "key": "regions", "label": "Regions", "value": "US, Canada", "kind": "list" },
+        { "key": "site", "label": "Website", "value": "https://my.marcone.com", "kind": "link" }
+      ]
+    },
+    {
+      "name": "Marcone Plumbing",
+      "slug": "marcone-plumbing",
+      "category": "plumbing",
+      "displayName": "Marcone Plumbing",
+      "tagline": "Plumbing catalogs and flyers",
+      "description": "Catalogs and flyers for Marcone Plumbing. Content is added as files become available.",
+      "siteTitle": "Marcone Plumbing Library",
+      "themePreset": "marcone",
+      "themeTokens": {},
+      "showArchived": false,
+      "noindex": true,
+      "sortOrder": 2,
+      "tags": [],
+      "attributes": [
+        { "key": "vendors", "label": "Vendors", "value": "GE Plumbing, Delta, Novo", "kind": "list" }
+      ]
+    },
+    {
+      "name": "Plumbmaster",
+      "slug": "plumbmaster",
+      "category": "plumbing",
+      "displayName": "Plumbmaster",
+      "logo": "shared/plumbmaster-logo.png",
+      "tagline": "Plumbmaster brochures and flyers",
+      "description": "National brochures and flyers for the Plumbmaster brand.",
+      "siteTitle": "Plumbmaster Library",
+      "themePreset": "marcone",
+      "themeTokens": {
+        "primary": "#1C7CC1",
+        "primaryHover": "#15639B",
+        "accent": "#3FA9E0",
+        "headerBg": "#10344F",
+        "headerText": "#FFFFFF",
+        "text": "#28313A"
+      },
+      "showArchived": false,
+      "noindex": true,
+      "sortOrder": 3,
+      "aliases": ["Plumb Master"],
+      "tags": ["US", "National"],
+      "attributes": [
+        { "key": "audience", "label": "Audience", "value": "Customers and sales reps", "kind": "text" },
+        { "key": "regions", "label": "Regions", "value": "US", "kind": "list" }
+      ]
+    },
+    {
+      "name": "Wolverine Brass",
+      "slug": "wolverine-brass",
+      "category": "plumbing",
+      "displayName": "Wolverine Brass",
+      "logo": "shared/wolverine-brass-logo.png",
+      "tagline": "Wolverine Brass brochures and flyers",
+      "description": "National brochures and flyers for the Wolverine Brass brand.",
+      "siteTitle": "Wolverine Brass Library",
+      "themePreset": "marcone",
+      "themeTokens": {
+        "primary": "#F26522",
+        "primaryHover": "#D4531A",
+        "accent": "#F26522",
+        "headerBg": "#3F3F3F",
+        "headerText": "#FFFFFF",
+        "text": "#3F3F3F"
+      },
+      "showArchived": false,
+      "noindex": true,
+      "sortOrder": 4,
+      "aliases": ["WB"],
+      "tags": ["US", "National"],
+      "attributes": [
+        { "key": "audience", "label": "Audience", "value": "Customers and sales reps", "kind": "text" },
+        { "key": "regions", "label": "Regions", "value": "US", "kind": "list" }
+      ]
+    }
+  ],
+  "vendors": [
+    { "name": "GE Plumbing", "category": "plumbing", "aliases": ["GE", "General Electric", "GE Appliances"], "note": "A vendor owns its own flyers. Tie it to a vertical, and optionally to a brand." },
+    { "name": "Whirlpool", "category": "appliance", "aliases": [] }
+  ]
+}

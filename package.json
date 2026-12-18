@@ -1,0 +1,21 @@
+{
+  "name": "msupply-cms",
+  "private": true,
+  "version": "0.1.0",
+  "description": "msupply.cms: the multi-brand, multi-vendor content platform. React frontend, Strapi backend, MinIO storage, Docker.",
+  "packageManager": "pnpm@9.12.3",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "review": "turbo run dev --filter=@msupply/cms --filter=@msupply/web",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "seed:legacy": "echo 'The Appliance Parts seed bundle is already generated in seed/. See docs/seeding.md.'"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.0",
+    "typescript": "^5.6.3"
+  }
+}

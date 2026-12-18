@@ -1,0 +1,13 @@
+{
+  "kind": "collectionType", "collectionName": "products",
+  "info": { "singularName": "product", "pluralName": "products", "displayName": "Product", "description": "Phase 2: product data for SKU popups (filled from CSV). Created empty now." },
+  "options": { "draftAndPublish": false }, "pluginOptions": {},
+  "attributes": {
+    "brandId": { "type": "integer", "required": true },
+    "sku": { "type": "string", "required": true },
+    "name": { "type": "string" },
+    "description": { "type": "text" },
+    "image": { "type": "media", "multiple": false, "allowedTypes": ["images"] },
+    "extraFields": { "type": "json" }
+  }
+}

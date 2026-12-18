@@ -1,0 +1,316 @@
+// Demo seeding. Reads the bundle in SEED_DIR (default /seed, the repo's seed/ folder):
+//   brands.json                      the Brand rows (theme, tags, attributes)
+//   <brand-slug>/manifest.json       assets for that brand (+ pdfs/ and covers/ next to it)
+// Idempotent and self-healing: running it again creates nothing twice, and fills in anything an earlier run missed (tags,
+// links, cover, PDF, extra brands). An item can list several brands. PDFs go through the normal upload path, so the worker extracts text, SKUs and page images as for real uploads.
+//
+// Built in small steps on purpose: each row is created with plain fields first, then tags / files / components are attached
+// one at a time. A step that fails is logged with its name and the seed carries on, so one problem never leaves the
+// library empty and the log says exactly which part failed.
+import fs from "node:fs";
+import path from "node:path";
+
+const A = "api::asset.asset";
+const B = "api::brand.brand";
+const TAG = "api::tag.tag";
+const CATEGORY = "api::category.category";
+const VENDOR = "api::vendor.vendor";
+const TYPE = "api::asset-type.asset-type";
+
+const MIME: Record<string, string> = { ".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".ico": "image/x-icon" };
+
+const slugify = (s: string) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+async function upload(strapi: any, filepath: string) {
+  const stat = fs.statSync(filepath);
+  const ext = path.extname(filepath).toLowerCase();
+  const name = path.basename(filepath);
+  const files = { filepath, originalFilename: name, mimetype: MIME[ext] || "application/octet-stream", size: stat.size };
+  const out = await strapi.plugin("upload").service("upload").upload({ data: { fileInfo: { name, alternativeText: name.replace(/[-_]+/g, " ").replace(ext, "") } }, files });
+  return Array.isArray(out) ? out[0] : out;
+}
+
+/** Vendors and asset types belong to a vertical (Appliance, Plumbing): find by (name, vertical) or create under that vertical. */
+async function findOrCreateIn(strapi: any, uid: string, name: string, categoryId?: number) {
+  if (!name) return null;
+  const where: any = categoryId ? { name, category: { id: categoryId } } : { name };
+  const existing = await strapi.db.query(uid).findOne({ where });
+  if (existing) return existing;
+  return strapi.db.query(uid).create({ data: { name, slug: slugify(name), ...(categoryId ? { category: categoryId } : {}) } });
+}
+
+/** A vendor (GE Plumbing, Whirlpool ...): found by name, optionally tied to a vertical and/or a brand. Vendors are not brands. */
+async function findOrCreateVendor(strapi: any, name: string, categoryId?: number, brandId?: number) {
+  if (!name) return null;
+  const existing = await strapi.db.query(VENDOR).findOne({ where: { name }, populate: { category: { select: ["id"] }, brand: { select: ["id"] } } });
+  if (existing) {
+    const fix: Record<string, unknown> = {};
+    if (categoryId && !existing.category) fix.category = categoryId;
+    if (brandId && !existing.brand) fix.brand = brandId;
+    if (Object.keys(fix).length) await strapi.db.query(VENDOR).update({ where: { id: existing.id }, data: fix });
+    return existing;
+  }
+  return strapi.db.query(VENDOR).create({ data: { name, slug: slugify(name), ...(categoryId ? { category: categoryId } : {}), ...(brandId ? { brand: brandId } : {}) } });
+}
+
+/** A tag is owned by one brand: find it by (name, brand) or create it under that brand. */
+async function findOrCreateTag(strapi: any, name: string, brandId: number) {
+  if (!name) return null;
+  const existing = await strapi.db.query(TAG).findOne({ where: { name, brand: { id: brandId } } });
+  if (existing) return existing;
+  return strapi.db.query(TAG).create({ data: { name, slug: slugify(name), brand: brandId } });
+}
+
+/** Runs one named step; logs the real error and returns false instead of throwing. */
+async function step(strapi: any, label: string, fn: () => Promise<unknown>): Promise<boolean> {
+  try { await fn(); return true; }
+  catch (err) { strapi.log.error(`seed: step "${label}" failed: ${(err as Error).stack || (err as Error).message}`); return false; }
+}
+
+/** Sets relation ids (tags, brands, vendor, type, files) on a row. Plain ids only: this is the path that is known to work. */
+const setRelations = (strapi: any, uid: string, id: number, data: Record<string, unknown>) =>
+  strapi.db.query(uid).update({ where: { id }, data });
+
+/** Sets component rows (attribute items, links) through the Document Service, which creates the nested component entries. */
+const setComponents = (strapi: any, uid: string, documentId: string, data: Record<string, unknown>) =>
+  strapi.documents(uid).update({ documentId, data });
+
+/**
+ * Optional convenience for reviews: when SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD are set and no admin exists yet,
+ * create the first super admin so you can log in without the registration screen. Never set these in production.
+ */
+export async function ensureDemoAdmin(strapi: any): Promise<void> {
+  const email = String(process.env.SEED_ADMIN_EMAIL || "").trim().toLowerCase();
+  const password = String(process.env.SEED_ADMIN_PASSWORD || "");
+  if (!email || !password) return;
+  const hash = await strapi.service("admin::auth").hashPassword(password); // hashed exactly once, then written directly
+  const table = strapi.db.query("admin::user");
+
+  // The demo login always works: if this admin already exists (for example from an earlier run), set its password again.
+  const existing = await table.findOne({ where: { email } });
+  if (existing) {
+    await table.update({ where: { id: existing.id }, data: { password: hash, isActive: true, blocked: false } });
+    strapi.log.info(`seed: demo admin ${email} password set`);
+    return;
+  }
+  if (await strapi.service("admin::user").exists()) { strapi.log.info("seed: another admin already exists, not creating the demo admin"); return; }
+
+  const superAdmin = await strapi.service("admin::role").getSuperAdmin();
+  if (!superAdmin) { strapi.log.warn("seed: super admin role not found; skipping demo admin"); return; }
+  await table.create({ data: { email, firstname: "Demo", lastname: "Admin", password: hash, isActive: true, blocked: false, roles: [superAdmin.id] } });
+  strapi.log.info(`seed: demo admin created (${email})`);
+}
+/**
+ * DEVELOPMENT RESET. Deletes all library content (assets, tags, vendors, asset types, verticals, brands, user requests,
+ * brand access) and the search rows the worker wrote, then the caller seeds again from scratch. Admin users, roles and
+ * uploaded files in the Media Library are left alone.
+ *
+ * Use it while the shape of the content is still changing: `docker compose run --rm reset` wipes and reseeds in a few
+ * seconds, which is much faster than `docker compose down -v` (that also throws away the database, the admin user and
+ * every uploaded file). It refuses to run unless SEED_RESET=true, so it can never fire in production.
+ */
+export async function resetContent(strapi: any): Promise<void> {
+  if (String(process.env.SEED_RESET || "").toLowerCase() !== "true") {
+    strapi.log.warn("seed: reset asked for but SEED_RESET is not true; nothing deleted");
+    return;
+  }
+  // assets first (their lifecycle clears the search rows), then everything they point at
+  const order: [string, string][] = [
+    [A, "assets"], ["api::user-request.user-request", "user requests"], [TAG, "tags"], [VENDOR, "vendors"],
+    [TYPE, "asset types"], ["api::brand-access.brand-access", "brand access rows"], [B, "brands"], [CATEGORY, "verticals"],
+  ];
+  for (const [uid, label] of order) {
+    await step(strapi, `reset: ${label}`, async () => {
+      const rows = await strapi.db.query(uid).findMany({ select: ["id"], limit: 100000 });
+      for (const row of rows) await strapi.db.query(uid).delete({ where: { id: row.id } });
+      strapi.log.info(`seed: reset removed ${rows.length} ${label}`);
+    });
+  }
+  // belt and braces: the search tables are keyed by asset id, so clear anything the lifecycles missed
+  await step(strapi, "reset: search rows", async () => {
+    await strapi.db.connection.raw("DELETE FROM lib_page_text").catch(() => undefined);
+    await strapi.db.connection.raw("DELETE FROM lib_sku").catch(() => undefined);
+  });
+  strapi.log.info("seed: reset done, reseeding from the bundle");
+}
+export async function runSeed(strapi: any): Promise<void> {
+  if (String(process.env.SEED_RESET || "").toLowerCase() === "true") {
+    try { await resetContent(strapi); } catch (err) { strapi.log.error(`seed: reset failed: ${(err as Error).message}`); }
+  }
+  try { await ensureDemoAdmin(strapi); } catch (err) { strapi.log.warn(`seed: demo admin not created (${(err as Error).message}); continuing with content`); }
+  const dir = process.env.SEED_DIR || "/seed";
+  if (!fs.existsSync(dir)) { strapi.log.warn(`seed: ${dir} not found, skipping`); return; }
+  strapi.log.info(`seed: starting from ${dir}`);
+
+  // ---- brands ----
+  const brandsFile = path.join(dir, "brands.json");
+  const brandDefs: any[] = fs.existsSync(brandsFile) ? JSON.parse(fs.readFileSync(brandsFile, "utf8")).brands ?? [] : [];
+  // master categories (Appliance, Plumbing); each brand sits under one
+  const categoryIds: Record<string, number> = {};
+  for (const cat of (fs.existsSync(brandsFile) ? JSON.parse(fs.readFileSync(brandsFile, "utf8")).categories ?? [] : [])) {
+    await step(strapi, `category ${cat.slug}`, async () => {
+      let row = await strapi.db.query(CATEGORY).findOne({ where: { slug: cat.slug } });
+      if (!row) row = await strapi.db.query(CATEGORY).create({ data: { name: cat.name, slug: cat.slug, description: cat.description ?? null, sortOrder: cat.sortOrder ?? 0 } });
+      categoryIds[cat.slug] = row.id;
+    });
+  }
+  // each brand may name its own logo file ("logo": "shared/plumbmaster-logo.png"); the rest fall back to the Marcone logo
+  const uploadedLogos = new Map<string, any>();
+  async function logoFor(def: any) {
+    const rel = def.logo || path.join("shared", "marcone-logo.svg");
+    const file = path.join(dir, rel);
+    if (!fs.existsSync(file)) return null;
+    if (!uploadedLogos.has(rel)) {
+      let up: any = null;
+      await step(strapi, `upload logo ${rel}`, async () => { up = await upload(strapi, file); });
+      uploadedLogos.set(rel, up);
+    }
+    return uploadedLogos.get(rel) ?? null;
+  }
+  const BRAND_POP = { tags: { select: ["id"] }, attributeItems: true, logo: { select: ["id"] }, category: { select: ["id"] } };
+  for (const def of brandDefs) {
+    try {
+      let brand = await strapi.db.query(B).findOne({ where: { slug: def.slug } });
+      if (!brand) {
+        // 1. the row itself, plain fields only
+        const made = await strapi.documents(B).create({
+          data: {
+            name: def.name, slug: def.slug, displayName: def.displayName ?? def.name, tagline: def.tagline ?? null, description: def.description ?? null,
+            siteTitle: def.siteTitle ?? null, themePreset: def.themePreset ?? "marcone", themeTokens: def.themeTokens ?? {},
+            showArchived: !!def.showArchived, noindex: def.noindex !== false, isActive: true, sortOrder: def.sortOrder ?? 0, hostnames: def.hostnames ?? null,
+          },
+        });
+        strapi.log.info(`seed: brand ${def.slug} created`);
+        brand = made;
+      }
+      brand = await strapi.db.query(B).findOne({ where: { id: brand.id }, populate: BRAND_POP });
+
+      // 2. fill in whatever is missing (so a re-run repairs an earlier partial run)
+      if ((def.tags ?? []).length && !(brand.tags ?? []).length) {
+        await step(strapi, `${def.slug}: tags`, async () => {
+          const ids: number[] = [];
+          for (const t of def.tags) { const row = await findOrCreateTag(strapi, t, brand.id); if (row) ids.push(row.id); } // each tag is created under this brand
+        });
+      }
+      if (def.category && categoryIds[def.category] && !brand.category) {
+        await step(strapi, `${def.slug}: category`, () => setRelations(strapi, B, brand.id, { category: categoryIds[def.category] }));
+      }
+      if ((def.attributes ?? []).length && !(brand.attributeItems ?? []).length) {
+        await step(strapi, `${def.slug}: attribute rows`, async () => {
+          const items = def.attributes.map((a: any, i: number) => ({ key: a.key, label: a.label, value: a.value, kind: a.kind ?? "text", sortOrder: a.sortOrder ?? i }));
+          await setComponents(strapi, B, brand.documentId, { attributeItems: items });
+        });
+      }
+      if (!brand.logo) {
+        const file = await logoFor(def);
+        if (file) await step(strapi, `${def.slug}: logo`, () => setRelations(strapi, B, brand.id, { logo: file.id }));
+      }
+    } catch (err) {
+      strapi.log.error(`seed: brand ${def.slug} failed: ${(err as Error).stack || (err as Error).message}`);
+    }
+  }
+
+  // ---- vendors (GE Plumbing, Whirlpool ...): own flyers, tied to a vertical and optionally a brand ----
+  const vendorDefs: any[] = fs.existsSync(brandsFile) ? JSON.parse(fs.readFileSync(brandsFile, "utf8")).vendors ?? [] : [];
+  for (const v of vendorDefs) {
+    await step(strapi, `vendor ${v.name}`, async () => {
+      const b = v.brand ? await strapi.db.query(B).findOne({ where: { slug: v.brand }, select: ["id"] }) : null;
+      await findOrCreateVendor(strapi, v.name, v.category ? categoryIds[v.category] : undefined, b?.id);
+    });
+  }
+
+  // ---- assets, per brand folder ----
+  const ASSET_POP = { category: { select: ["id"] }, brands: { select: ["id"] }, links: true, coverImage: { select: ["id"] }, pdf: { select: ["id"] }, vendors: { select: ["id"] }, assetType: { select: ["id"] }, tags: { select: ["id"] } };
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const manifestPath = path.join(dir, entry.name, "manifest.json");
+    if (!fs.existsSync(manifestPath)) continue;
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+    const folder = path.join(dir, entry.name);
+    let created = 0, repaired = 0;
+    for (const item of manifest.items ?? []) {
+      if (!item.slug || !item.displayName) continue;
+      try {
+        const vendorOwned = !(item.brands?.length) && !!(item.vendors?.length || item.vendor);
+        const brandSlugs: string[] = item.brands?.length ? item.brands : vendorOwned ? [] : [manifest.brand || entry.name];
+        const brands: any[] = [];
+        for (const s of brandSlugs) { const b = await strapi.db.query(B).findOne({ where: { slug: s }, populate: { category: { select: ["id"] } } }); if (b) brands.push(b); }
+        const vendorNames: string[] = [...(item.vendors ?? []), ...(item.vendor ? [item.vendor] : [])].filter(Boolean);
+        // the vertical: stated on the item, else from its first brand
+        const verticalId: number | undefined = (item.category ? categoryIds[item.category] : undefined) ?? brands.find((b) => b.category?.id)?.category?.id;
+        // a file needs a brand or a vendor (a vendor-owned flyer has no brand)
+        if (!brands.length && !vendorNames.length) { strapi.log.warn(`seed: ${item.slug} skipped (no known brand in ${brandSlugs.join(", ")} and no vendor)`); continue; }
+
+        let asset = await strapi.db.query(A).findOne({ where: { slug: item.slug } });
+        const isNew = !asset;
+        if (!asset) {
+          // 1. the row itself, plain fields only (published at once; dates decide Active / Archived)
+          asset = await strapi.documents(A).create({
+            data: {
+              displayName: item.displayName, slug: item.slug, kind: item.pdf ? "pdf" : "link", description: item.description ?? null,
+              publishStatus: "published", startDate: item.startDate || null, endDate: item.endDate || null, archived: !!item.archived, skus: [],
+            },
+          });
+          created++;
+        }
+        asset = await strapi.db.query(A).findOne({ where: { id: asset.id }, populate: ASSET_POP });
+        let touched = false;
+
+        // 2. brands, vendor, type, tags (only what is missing)
+        const haveBrands = new Set((asset.brands ?? []).map((b: any) => b.id));
+        const addBrands = brands.filter((b) => !haveBrands.has(b.id));
+        if (addBrands.length) { touched = true; await step(strapi, `${item.slug}: brands`, () => setRelations(strapi, A, asset.id, { brands: [...haveBrands, ...addBrands.map((b) => b.id)], ...(!asset.category && verticalId ? { category: verticalId } : {}) })); }
+        const rel: Record<string, unknown> = {};
+        await step(strapi, `${item.slug}: vendor / type / tags lookup`, async () => {
+          if (vendorNames.length && !(asset.vendors ?? []).length) {
+            const ids: number[] = [];
+            for (const n of vendorNames) { const v = await findOrCreateVendor(strapi, n, verticalId); if (v) ids.push(v.id); }
+            if (ids.length) rel.vendors = ids;
+          }
+          if ((item.keywords ?? []).length && !(Array.isArray(asset.keywords) && asset.keywords.length)) rel.keywords = item.keywords;
+          if (item.type && !asset.assetType) rel.assetType = (await findOrCreateIn(strapi, TYPE, item.type, verticalId))?.id;
+          if ((item.tags ?? []).length && !(asset.tags ?? []).length) {
+            const tagIds: number[] = [];
+            for (const t of item.tags) for (const b of brands) { const row = await findOrCreateTag(strapi, t, b.id); if (row) tagIds.push(row.id); } // each brand owns its own copy of the tag
+            if (tagIds.length) rel.tags = tagIds;
+          }
+        });
+        if (Object.keys(rel).length) { touched = true; await step(strapi, `${item.slug}: vendor / type / tags`, () => setRelations(strapi, A, asset.id, rel)); }
+
+        if (!asset.category && verticalId && !addBrands.length) { touched = true; await step(strapi, `${item.slug}: vertical`, () => setRelations(strapi, A, asset.id, { category: verticalId })); }
+
+        // 3. email links (component rows)
+        if ((item.links ?? []).length && !(asset.links ?? []).length) {
+          touched = true;
+          await step(strapi, `${item.slug}: links`, () => setComponents(strapi, A, asset.documentId, {
+            links: item.links.map((l: any) => ({ label: l.label ?? null, url: l.url, text: l.text ?? null })),
+          }));
+        }
+
+        // 4. cover image, then the PDF last (saving the PDF queues the worker)
+        if (item.cover && !asset.coverImage && fs.existsSync(path.join(folder, item.cover))) {
+          touched = true;
+          await step(strapi, `${item.slug}: cover`, async () => {
+            const file = await upload(strapi, path.join(folder, item.cover));
+            await setRelations(strapi, A, asset.id, { coverImage: file.id });
+          });
+        }
+        if (item.pdf && !asset.pdf) {
+          if (!fs.existsSync(path.join(folder, item.pdf))) strapi.log.warn(`seed: ${item.slug}: PDF ${item.pdf} not found`);
+          else {
+            touched = true;
+            await step(strapi, `${item.slug}: pdf`, async () => {
+              const file = await upload(strapi, path.join(folder, item.pdf));
+              await setRelations(strapi, A, asset.id, { pdf: file.id });
+            });
+          }
+        }
+        if (touched && !isNew) repaired++;
+      } catch (err) {
+        strapi.log.error(`seed: item ${item.slug} failed: ${(err as Error).stack || (err as Error).message}`);
+      }
+    }
+    strapi.log.info(`seed: ${entry.name}: ${created} created, ${repaired} repaired`);
+  }
+  strapi.log.info("seed: done");
+}

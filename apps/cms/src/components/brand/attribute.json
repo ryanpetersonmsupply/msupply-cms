@@ -1,0 +1,12 @@
+{
+  "collectionName": "components_brand_attributes",
+  "info": { "displayName": "Attribute", "description": "One row of the brand page's info block (text, list of chips, link or badge)." },
+  "options": {},
+  "attributes": {
+    "key": { "type": "string", "required": true },
+    "label": { "type": "string", "required": true },
+    "value": { "type": "text", "required": true },
+    "kind": { "type": "enumeration", "enum": ["text", "list", "link", "badge"], "default": "text", "required": true },
+    "sortOrder": { "type": "integer", "default": 0 }
+  }
+}

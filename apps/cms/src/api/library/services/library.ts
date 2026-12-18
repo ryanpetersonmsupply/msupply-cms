@@ -1,0 +1,352 @@
+import {
+  liveStatus, looksLikeSku, normalizeSku, normalizeText, validateThemeTokens,
+  type ApiAssetCard, type ApiAssetDetail, type ApiBrand, type ApiFacet, type ApiFacets, type ApiMedia, type ApiPageManifest, type ApiScope, type ApiSearchHit, type ApiVendor, type LiveStatus,
+} from "@msupply/shared";
+
+const A = "api::asset.asset";
+const B = "api::brand.brand";
+const C = "api::category.category";
+const R = "api::user-request.user-request";
+const V = "api::vendor.vendor";
+
+/** What a list is about: one brand, one vertical (Appliance, Plumbing ...) or one vendor (GE Plumbing, Whirlpool ...). */
+export type ScopeRef = { kind: "brand" | "category" | "vendor"; slug: string };
+
+const PAGE_SIZE_MAX = 60;
+const csv = (v: unknown): string[] => (typeof v === "string" && v ? v.split(",").map((s) => s.trim()).filter(Boolean) : []);
+const pad = (n: number) => String(n).padStart(4, "0");
+
+type Unavailable = { unavailable: true; reason: "not_found" | "archived" | "expired" | "scheduled" | "deleted" };
+
+function media(m: any): ApiMedia | null {
+  if (!m?.url) return null;
+  return { url: m.url, width: m.width ?? null, height: m.height ?? null, alt: m.alternativeText ?? null };
+}
+
+function toApiBrand(b: any): ApiBrand {
+  return {
+    slug: b.slug, name: b.name, displayName: b.displayName || b.name, tagline: b.tagline ?? null, description: b.description ?? null,
+    siteTitle: b.siteTitle ?? null, logo: media(b.logo), favicon: media(b.favicon),
+    category: b.category ? { slug: b.category.slug, name: b.category.name, sortOrder: b.category.sortOrder ?? 0 } : null,
+    themePreset: b.themePreset || "marcone", themeTokens: validateThemeTokens(b.themeTokens).tokens,
+    tags: (b.tags ?? []).map((t: any) => ({ name: t.name, slug: t.slug })), // the tags this brand owns
+    attributes: (b.attributeItems ?? []).map((a: any) => ({ key: a.key, label: a.label, value: a.value, kind: a.kind, sortOrder: a.sortOrder ?? 0 })),
+    noindex: b.noindex !== false, showArchived: !!b.showArchived,
+  };
+}
+
+const BRAND_POPULATE = { logo: true, favicon: true, tags: true, attributeItems: true, category: true };
+// tags come with their owning brand so an asset only ever shows the tags of the brand it is viewed under
+const ASSET_POPULATE = { vendors: true, assetType: true, tags: { populate: { brand: { select: ["id"] } } }, links: true, coverImage: true, pdf: true, brands: { select: ["id", "slug", "displayName"] } };
+
+const ownTags = (a: any, brand: any) => (a.tags ?? []).filter((t: any) => t.brand && t.brand.id === brand.id);
+
+function toCard(a: any): ApiAssetCard {
+  const cover = media(a.coverImage) ?? (a.coverUrl ? { url: a.coverUrl } : null);
+  return {
+    slug: a.slug, displayName: a.displayName, description: a.description ?? null, kind: a.kind,
+    vendors: (a.vendors ?? []).map((v: any) => ({ name: v.name, slug: v.slug })),
+    brands: (a.brands ?? []).map((b: any) => ({ name: b.displayName || b.name || b.slug, slug: b.slug })),
+    keywords: Array.isArray(a.keywords) ? a.keywords.map(String) : [],
+    type: a.assetType?.name ?? null, tags: (a.tags ?? []).map((t: any) => t.name),
+    cover, pageCount: a.pageCount ?? null, startDate: a.startDate ?? null, endDate: a.endDate ?? null,
+    liveStatus: a._status as LiveStatus,
+    links: (a.links ?? []).map((l: any) => ({ label: l.label ?? null, url: l.url })),
+  };
+}
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const REQUEST_TYPES = ["asset_request", "quote", "new_asset", "other"];
+
+export default ({ strapi }: { strapi: any }) => {
+  const db = () => strapi.db;
+
+  async function brandRow(slug: string) {
+    return db().query(B).findOne({ where: { slug, isActive: true }, populate: BRAND_POPULATE });
+  }
+
+  /** every non-draft asset of the brand with its computed status and only this brand's tags; archived/expired/scheduled only when the brand allows */
+  async function brandAssets(brand: any): Promise<any[]> {
+    const rows = await db().query(A).findMany({ where: { publishStatus: "published", brands: { id: brand.id } }, populate: ASSET_POPULATE });
+    const now = new Date();
+    return rows
+      .map((r: any) => ({ ...r, tags: ownTags(r, brand), _status: liveStatus({ status: r.publishStatus, startDate: r.startDate, endDate: r.endDate, archived: r.archived }, now) }))
+      .filter((r: any) => r._status === "live" || (brand.showArchived && r._status !== "draft"));
+  }
+
+  const withStatus = (rows: any[], tagsOf: (r: any) => any[]) => {
+    const now = new Date();
+    return rows.map((r: any) => ({ ...r, tags: tagsOf(r), _status: liveStatus({ status: r.publishStatus, startDate: r.startDate, endDate: r.endDate, archived: r.archived }, now) }));
+  };
+
+  /** Resolves a scope to its rows. Only a brand can show archived files; a vertical or vendor page lists what is live. */
+  async function scopeRows(scope: ScopeRef): Promise<{ rows: any[]; showArchived: boolean; showBrandFacet: boolean } | null> {
+    if (scope.kind === "brand") {
+      const brand = await brandRow(scope.slug);
+      return brand ? { rows: await brandAssets(brand), showArchived: !!brand.showArchived, showBrandFacet: false } : null;
+    }
+    let where: any;
+    if (scope.kind === "category") {
+      const c = await db().query(C).findOne({ where: { slug: scope.slug } });
+      if (!c) return null;
+      where = { publishStatus: "published", $or: [{ category: { id: c.id } }, { brands: { category: { id: c.id } } }, { vendors: { category: { id: c.id } } }] };
+    } else {
+      const v = await db().query(V).findOne({ where: { slug: scope.slug } });
+      if (!v) return null;
+      where = { publishStatus: "published", vendors: { id: v.id } };
+    }
+    const found = await db().query(A).findMany({ where, populate: ASSET_POPULATE });
+    const seen = new Set<number>();
+    const unique = found.filter((r: any) => (seen.has(r.id) ? false : (seen.add(r.id), true)));
+    // on a vertical or vendor page a file is not seen "under" one brand, so it shows every tag it has
+    return { rows: withStatus(unique, (r: any) => r.tags ?? []).filter((r: any) => r._status === "live"), showArchived: false, showBrandFacet: true };
+  }
+
+  const isLive = (a: any) => a._status === "live";
+
+  function facetsOf(rows: any[]): ApiFacets {
+    const count = (pick: (a: any) => (string | null | undefined)[]): ApiFacet[] => {
+      const m = new Map<string, number>();
+      rows.forEach((a) => new Set(pick(a).filter(Boolean) as string[]).forEach((v) => m.set(v, (m.get(v) ?? 0) + 1)));
+      return [...m.entries()].map(([value, c]) => ({ value, label: value, count: c })).sort((x, y) => x.label.localeCompare(y.label));
+    };
+    return {
+      vendors: count((a) => (a.vendors ?? []).map((v: any) => v.name)),
+      types: count((a) => [a.assetType?.name]),
+      tags: count((a) => (a.tags ?? []).map((t: any) => t.name)),
+      brands: count((a) => (a.brands ?? []).map((b: any) => b.displayName || b.slug)),
+    };
+  }
+
+  function applyFilters(rows: any[], q: Record<string, any>, skip?: "vendor" | "type" | "tag" | "brand") {
+    const vendor = csv(q.vendor), type = csv(q.type), tag = csv(q.tag), brand = csv(q.brand);
+    return rows.filter((a) =>
+      (skip === "vendor" || !vendor.length || (a.vendors ?? []).some((v: any) => vendor.includes(v.name))) &&
+      (skip === "brand" || !brand.length || (a.brands ?? []).some((b: any) => brand.includes(b.displayName || b.slug))) &&
+      (skip === "type" || !type.length || (a.assetType && type.includes(a.assetType.name))) &&
+      (skip === "tag" || !tag.length || (a.tags ?? []).some((t: any) => tag.includes(t.name))));
+  }
+
+  return {
+    async listBrands(): Promise<ApiBrand[]> {
+      const rows = await db().query(B).findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, populate: BRAND_POPULATE });
+      return rows.map(toApiBrand);
+    },
+
+    async getBrand(slug: string): Promise<ApiBrand | null> {
+      const b = await brandRow(slug);
+      return b ? toApiBrand(b) : null;
+    },
+
+    /** Master categories (Appliance, Plumbing ...) with the brands under each. */
+    async listCategories() {
+      const rows = await db().query(C).findMany({ orderBy: { sortOrder: "asc" }, populate: { brands: { where: { isActive: true }, select: ["slug", "displayName"] } } });
+      return rows.map((c: any) => ({ slug: c.slug, name: c.name, description: c.description ?? null, sortOrder: c.sortOrder ?? 0, brands: (c.brands ?? []).map((b: any) => ({ slug: b.slug, displayName: b.displayName })) }));
+    },
+
+    /** Plain list (search = false) or ranked search (search = true, needs ?q) of one brand, vertical or vendor. Returns null when it does not exist. */
+    async listScope(scope: ScopeRef, q: Record<string, any>, search: boolean) {
+      const resolved = await scopeRows(scope);
+      if (!resolved) return null;
+      const { rows, showArchived, showBrandFacet } = resolved;
+
+      // status filter: Active is the default; Archived only exists when the brand shows archived assets
+      const status = q.status ? csv(q.status) : ["active"];
+      const wantActive = status.includes("active"), wantArchived = showArchived && status.includes("archived");
+      const byStatus = (list: any[]) => list.filter((a) => (wantActive && isLive(a)) || (wantArchived && !isLive(a)));
+
+      const filtered = applyFilters(rows, q);
+      const facets: ApiFacets = {
+        vendors: facetsOf(byStatus(applyFilters(rows, q, "vendor"))).vendors,
+        types: facetsOf(byStatus(applyFilters(rows, q, "type"))).types,
+        tags: facetsOf(byStatus(applyFilters(rows, q, "tag"))).tags,
+        brands: showBrandFacet ? facetsOf(byStatus(applyFilters(rows, q, "brand"))).brands : [],
+      };
+      const statusCounts = { active: filtered.filter(isLive).length, archived: filtered.filter((a) => !isLive(a)).length };
+      let scoped = byStatus(filtered);
+
+      let hitsByAsset = new Map<number, ApiSearchHit[]>();
+      let scores = new Map<number, number>();
+      const text = String(q.q ?? "").trim();
+      if (search && text) {
+        ({ hitsByAsset, scores } = await runSearch(strapi, text, scoped));
+        scoped = scoped.filter((a) => scores.has(a.id));
+        scoped.sort((x, y) => (scores.get(y.id) ?? 0) - (scores.get(x.id) ?? 0) || x.displayName.localeCompare(y.displayName));
+      } else {
+        scoped.sort((x, y) => (new Date(y.startDate ?? 0).getTime() - new Date(x.startDate ?? 0).getTime()) || x.displayName.localeCompare(y.displayName));
+      }
+
+      const pageSize = Math.min(PAGE_SIZE_MAX, Math.max(1, Number(q.pageSize) || 24));
+      const page = Math.max(1, Number(q.page) || 1);
+      const slice = scoped.slice((page - 1) * pageSize, page * pageSize).map((a) => ({ ...toCard(a), hits: hitsByAsset.get(a.id) }));
+      return { data: slice, meta: { total: scoped.length, page, pageSize, facets, statusCounts } };
+    },
+
+    listAssets(slug: string, q: Record<string, any>, search: boolean) { return (this as any).listScope({ kind: "brand", slug }, q, search); },
+
+    /** The heading block of a vertical or vendor page. */
+    async getScope(scope: ScopeRef): Promise<ApiScope | null> {
+      if (scope.kind === "category") {
+        const c = await db().query(C).findOne({ where: { slug: scope.slug }, populate: { brands: { where: { isActive: true }, select: ["slug", "displayName"] } } });
+        return c ? { kind: "category", slug: c.slug, name: c.name, description: c.description ?? null, category: { slug: c.slug, name: c.name }, brands: (c.brands ?? []).map((b: any) => ({ slug: b.slug, displayName: b.displayName })) } : null;
+      }
+      if (scope.kind === "vendor") {
+        const v = await db().query(V).findOne({ where: { slug: scope.slug }, populate: { category: true, brand: { select: ["slug", "displayName"] } } });
+        return v ? { kind: "vendor", slug: v.slug, name: v.name, description: null, category: v.category ? { slug: v.category.slug, name: v.category.name } : null, brands: v.brand ? [{ slug: v.brand.slug, displayName: v.brand.displayName }] : [] } : null;
+      }
+      const b = await brandRow(scope.slug);
+      return b ? { kind: "brand", slug: b.slug, name: b.displayName || b.name, description: b.description ?? null, category: b.category ? { slug: b.category.slug, name: b.category.name } : null, brands: [] } : null;
+    },
+
+    /** Every vendor with the number of live files it has, for the vendor index. */
+    async listVendors(): Promise<ApiVendor[]> {
+      const vendors = await db().query(V).findMany({ orderBy: { name: "asc" }, populate: { category: true, brand: { select: ["slug", "displayName"] } } });
+      const assets = await db().query(A).findMany({ where: { publishStatus: "published" }, populate: { vendors: { select: ["id"] } } });
+      const counts = new Map<number, number>();
+      for (const a of withStatus(assets, () => []).filter((r: any) => r._status === "live")) for (const v of a.vendors ?? []) counts.set(v.id, (counts.get(v.id) ?? 0) + 1);
+      return vendors.map((v: any) => ({
+        slug: v.slug, name: v.name, count: counts.get(v.id) ?? 0,
+        category: v.category ? { slug: v.category.slug, name: v.category.name } : null,
+        brand: v.brand ? { slug: v.brand.slug, displayName: v.brand.displayName } : null,
+      }));
+    },
+
+    /** One asset. With a brand it must belong to that brand; with no brand (a vertical or vendor page, or a vendor-owned flyer) it just has to be live. */
+    async getAsset(brandSlug: string | null, slug: string): Promise<{ asset: ApiAssetDetail } | Unavailable> {
+      const brand = brandSlug ? await brandRow(brandSlug) : null;
+      if (brandSlug && !brand) return { unavailable: true, reason: "not_found" };
+      const a = await db().query(A).findOne({ where: brand ? { slug, brands: { id: brand.id } } : { slug }, populate: ASSET_POPULATE });
+      if (!a || a.publishStatus !== "published") return { unavailable: true, reason: "not_found" }; // also what a deleted asset's old link shows
+      const s = liveStatus({ status: a.publishStatus, startDate: a.startDate, endDate: a.endDate, archived: a.archived });
+      if (s !== "live" && !(brand?.showArchived && (s === "expired" || s === "archived"))) {
+        return { unavailable: true, reason: s === "scheduled" ? "scheduled" : s === "expired" ? "expired" : "archived" };
+      }
+      const detail: ApiAssetDetail = { ...toCard({ ...a, tags: brand ? ownTags(a, brand) : [], _status: s }), pdfUrl: a.pdf?.url ?? null };
+      return { asset: detail };
+    },
+
+    async getPages(brandSlug: string | null, slug: string): Promise<{ manifest: ApiPageManifest } | Unavailable> {
+      const r = await (this as any).getAsset(brandSlug, slug);
+      if ("unavailable" in r) return r;
+      const row = await db().query(A).findOne({ where: { slug }, select: ["id", "pageCount", "pageWidth", "pageHeight", "storagePrefix"] });
+      // the pages of the last finished version stay available while a newer upload is still being processed
+      if (!row?.pageCount || !row.storagePrefix) return { manifest: { pageCount: 0, pages: [] } };
+      const base = String(process.env.S3_PUBLIC_URL || "").replace(/\/+$/, "");
+      const w = row.pageWidth || 850, h = row.pageHeight || 1100;
+      const pages = Array.from({ length: row.pageCount }, (_, i) => {
+        const n = i + 1, f = `${base}/${row.storagePrefix}`;
+        return { page: n, src: `${f}/pages/${pad(n)}.webp`, thumb: `${f}/thumbs/${pad(n)}.webp`, large: `${f}/pages/${pad(n)}.webp`, width: w, height: h };
+      });
+      return { manifest: { pageCount: row.pageCount, pages } };
+    },
+
+    async getDownload(brandSlug: string | null, slug: string): Promise<{ url: string } | Unavailable> {
+      const r = await (this as any).getAsset(brandSlug, slug);
+      if ("unavailable" in r) return r;
+      if (!r.asset.pdfUrl) return { unavailable: true, reason: "not_found" };
+      const row = await db().query(A).findOne({ where: { slug }, select: ["id"] });
+      if (row) await db().connection("assets").where({ id: row.id }).increment("download_count", 1).catch(() => undefined);
+      return { url: r.asset.pdfUrl };
+    },
+
+    /** Counts a view (a simple counter on the asset; no per-visit records are kept). */
+    async recordView(brandSlug: string | null, slug: string): Promise<boolean> {
+      const brand = brandSlug ? await brandRow(brandSlug) : null;
+      if (brandSlug && !brand) return false;
+      const row = await db().query(A).findOne({ where: brand ? { slug, brands: { id: brand.id } } : { slug }, select: ["id"] });
+      if (!row) return false;
+      await db().connection("assets").where({ id: row.id }).increment("view_count", 1).catch(() => undefined);
+      return true;
+    },
+
+    /** Stores a visitor's request (copy of an asset, quote, new asset, anything else) so admins can see them all in one place. */
+    async createRequest(brandSlug: string, body: Record<string, any>): Promise<{ ok: true } | { error: string }> {
+      const brand = await brandRow(brandSlug);
+      if (!brand) return { error: "Unknown brand" };
+      if (String(body.website ?? "").trim()) return { ok: true }; // hidden field: only bots fill it in; pretend success
+      const email = String(body.email ?? "").trim().slice(0, 200);
+      const message = String(body.message ?? "").trim();
+      if (!EMAIL.test(email)) return { error: "Please enter a valid email address." };
+      if (message.length < 3) return { error: "Please tell us what you need." };
+      if (message.length > 4000) return { error: "That message is too long (4,000 characters at most)." };
+      const requestType = REQUEST_TYPES.includes(String(body.requestType)) ? String(body.requestType) : "other";
+      let asset: any = null;
+      if (body.assetSlug) asset = await db().query(A).findOne({ where: { slug: String(body.assetSlug), brands: { id: brand.id } }, select: ["id"] });
+      await db().query(R).create({
+        data: {
+          brand: brand.id, asset: asset?.id ?? null, requestType, email, message,
+          name: String(body.name ?? "").trim().slice(0, 120) || null, company: String(body.company ?? "").trim().slice(0, 160) || null,
+          phone: String(body.phone ?? "").trim().slice(0, 60) || null, pageUrl: String(body.pageUrl ?? "").slice(0, 500) || null, status: "new",
+        },
+      });
+      return { ok: true };
+    },
+
+    async ogHtml(brandSlug: string, slug: string, origin: string): Promise<string> {
+      const esc = (s: string) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
+      const spaUrl = `${process.env.PUBLIC_SITE_URL || origin}/brand/${encodeURIComponent(brandSlug)}/assets/${encodeURIComponent(slug)}`;
+      const r = await (this as any).getAsset(brandSlug, slug);
+      const brand = await brandRow(brandSlug);
+      const title = "unavailable" in r ? "No longer available" : `${r.asset.displayName} | ${brand?.siteTitle || brand?.displayName || "Library"}`;
+      const desc = "unavailable" in r ? "This file is no longer available." : (r.asset.description || `${r.asset.displayName} from ${brand?.displayName}`);
+      const img = "unavailable" in r ? null : r.asset.cover?.url;
+      return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title>
+<meta name="robots" content="noindex"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(spaUrl)}">${img ? `<meta property="og:image" content="${esc(img)}">` : ""}
+<meta name="twitter:card" content="summary_large_image"><meta http-equiv="refresh" content="0;url=${esc(spaUrl)}"></head>
+<body><a href="${esc(spaUrl)}">${esc(title)}</a></body></html>`;
+    },
+  };
+};
+
+// ---------------------------------------------------------------------------------------------------------------
+// Search: exact SKU first, then the asset's own words (name, description, tags, link text), then page text.
+async function runSearch(strapi: any, text: string, rows: any[]) {
+  const hitsByAsset = new Map<number, ApiSearchHit[]>();
+  const scores = new Map<number, number>();
+  const ids = rows.map((a) => a.id);
+  if (!ids.length) return { hitsByAsset, scores };
+  const bump = (id: number, n: number) => scores.set(id, (scores.get(id) ?? 0) + n);
+  const addHit = (id: number, h: ApiSearchHit) => { const l = hitsByAsset.get(id) ?? []; if (l.length < 5 && !l.some((x) => x.page === h.page && x.kind === h.kind)) l.push(h); hitsByAsset.set(id, l); };
+  const knex = strapi.db.connection;
+  const marks = ids.map(() => "?").join(","); // asset id list as explicit placeholders (knex would expand an array binding itself)
+
+  const pg = strapi.config.get("database.connection.client") !== "sqlite";
+  // 1. part numbers (Postgres only)
+  if (pg && looksLikeSku(text)) {
+    const n = normalizeSku(text);
+    const exact = await knex.raw(`SELECT asset_id, page_number FROM lib_sku WHERE normalized = ? AND asset_id IN (${marks}) ORDER BY page_number`, [n, ...ids]);
+    for (const r of exact.rows) { bump(r.asset_id, 1000); addHit(r.asset_id, { page: r.page_number, kind: "sku" }); }
+    if (!exact.rows.length) {
+      const prefix = await knex.raw(`SELECT asset_id, page_number FROM lib_sku WHERE normalized LIKE ? AND asset_id IN (${marks}) ORDER BY page_number LIMIT 100`, [`${n}%`, ...ids]);
+      for (const r of prefix.rows) { bump(r.asset_id, 400); addHit(r.asset_id, { page: r.page_number, kind: "sku" }); }
+    }
+  }
+
+  // 2. the asset's own fields (every word must appear)
+  // Measurements are compared without their spaces, so "4 ft drain hose" finds "4ft drain hose".
+  const words = normalizeText(text).split(" ").filter(Boolean);
+  for (const a of rows) {
+    const own = normalizeText([a.displayName, a.description, ...(a.vendors ?? []).map((v: any) => v.name), ...(a.brands ?? []).map((b: any) => b.displayName), a.assetType?.name, ...(a.tags ?? []).map((t: any) => t.name), ...(a.links ?? []).flatMap((l: any) => [l.label, l.text])].filter(Boolean).join(" "));
+    const kw = normalizeText((Array.isArray(a.keywords) ? a.keywords : []).join(" | "));
+    if (words.every((w) => own.includes(w))) bump(a.id, normalizeText(String(a.displayName)).includes(words[0]) ? 200 : 100);
+    else if (kw && words.every((w) => kw.includes(w))) bump(a.id, 150); // a product phrase pulled from the file ("4ft drain hose")
+  }
+
+  // 3. text inside the PDFs (page level, Postgres only)
+  if (pg) {
+    try {
+      const res = await knex.raw(
+        `SELECT p.asset_id, p.page_number, ts_rank(p.tsv, q) AS rank,
+                ts_headline('english', p.text, q, 'MaxFragments=1, MaxWords=18, MinWords=8, StartSel=[[, StopSel=]]') AS snippet
+           FROM lib_page_text p, websearch_to_tsquery('english', ?) q
+          WHERE p.tsv @@ q AND p.asset_id IN (${marks})
+            AND p.version_number = (SELECT current_version_number FROM assets WHERE id = p.asset_id)
+          ORDER BY rank DESC LIMIT 300`, [text, ...ids]);
+      for (const r of res.rows) { bump(r.asset_id, 10 * Number(r.rank)); addHit(r.asset_id, { page: r.page_number, kind: "text", snippet: r.snippet }); }
+    } catch (err) {
+      strapi.log.warn(`page text search failed: ${(err as Error).message}`);
+    }
+  }
+  return { hitsByAsset, scores };
+}

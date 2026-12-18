@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin: Index Builder</title>
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="../ui/marcone-ui.css">
+  <style>
+    .wrap { max-width: 60rem; padding-block: 2rem 4rem; display: flex; flex-direction: column; gap: 1.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: var(--text-size-paragraph-sm); }
+    th, td { text-align: left; padding: .5rem .625rem; border-bottom: 1px solid var(--border-dim); vertical-align: top; }
+    pre { white-space: pre-wrap; background: var(--bg-surface-dim); padding: .75rem; border-radius: var(--radius-md); font-size: var(--text-size-label-sm); max-height: 20rem; overflow: auto; margin: 0; }
+    .step { border: 1px solid var(--border-default); border-radius: var(--radius-lg); padding: 1.25rem; display: flex; flex-direction: column; gap: .75rem; }
+    .gap { margin-top: .5rem; }
+  </style>
+</head>
+<body>
+  <header class="mu-header"><div class="mu-header__side"></div><span class="cluster" style="gap:.75rem"><img class="mu-header__logo" src="../logo.svg" alt="Marcone Supply" width="153" height="32"><span class="label" style="font-weight:600;opacity:.7">Admin</span></span><div class="mu-header__side mu-header__side--end"><a class="mu-btn mu-btn--ghost mu-btn--sm" href="../index.html">View site</a></div></header>
+
+  <main class="container wrap">
+    <div class="stack" style="--gap:.5rem">
+      <h1 class="heading-lg">Search index builder</h1>
+      <p class="paragraph text-dim">Reads the text out of your PDFs and emails, pulls a list of keywords from each, and saves both so the site can search inside them. Everything runs in this browser tab. Nothing is uploaded anywhere.</p>
+    </div>
+
+    <section class="step" aria-labelledby="s1">
+      <h2 id="s1" class="heading-sm">1. Check the database (data/assets.js)</h2>
+      <div id="validation"></div>
+    </section>
+
+    <section class="step" aria-labelledby="s2">
+      <h2 id="s2" class="heading-sm">2. Choose your PDFs</h2>
+      <p class="paragraph-sm text-dim">Select the PDF files (or the folder that holds them) that your campaigns point to. Each PDF is read once, matched by file name, and its text is searchable from every campaign that lists it. PDFs you do not select keep their existing indexed text. A keyword list is extracted from every PDF as well.</p>
+      <div class="cluster">
+        <label class="mu-btn mu-btn--outline">Choose PDF files<input id="pick-files" type="file" accept="application/pdf,.pdf" multiple hidden></label>
+        <label class="mu-btn mu-btn--outline">Choose a folder<input id="pick-folder" type="file" webkitdirectory hidden></label>
+      </div>
+      <p id="status" class="paragraph-sm" role="status"></p>
+    </section>
+
+    <section class="step" aria-labelledby="s2b">
+      <h2 id="s2b" class="heading-sm">3. Import your emails</h2>
+      <p class="paragraph-sm text-dim">Every email link in <code>data/assets.js</code> is listed here. <strong>Fetch</strong> tries to read the public email page and extract its text and keywords. Some email hosts do not allow a web page to read them; then open the email, save the page as an .html file (Ctrl+S) and use <strong>Choose saved copy</strong>. Links that need a Mailchimp login (admin.mailchimp.com) can only be done with a saved copy.</p>
+      <div class="cluster"><button id="fetch-all" class="mu-btn mu-btn--outline" type="button">Fetch all email pages</button></div>
+      <div id="email-table"></div>
+    </section>
+
+    <section class="step" aria-labelledby="s3" id="results-step" hidden>
+      <h2 id="s3" class="heading-sm">4. Review and save</h2>
+      <div id="report"></div>
+      <div class="cluster"><button id="download" class="mu-btn" type="button">Download search-index.js</button></div>
+      <p class="paragraph-sm text-dim">Save the downloaded file into this site's <code>data</code> folder, replacing the old <code>search-index.js</code>. Then upload the whole site folder to Netlify Drop.</p>
+      <div id="newfiles" hidden>
+        <h3 class="label">PDFs that no campaign lists yet</h3>
+        <p class="paragraph-sm text-dim">Copy a snippet into the <code>"assets": [ ... ]</code> list in <code>data/assets.js</code> and fill in the blanks.</p>
+        <pre id="snippets"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="../data/assets.js"></script>
+  <script src="../data/search-index.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/keywords.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+  (function () {
+    var $ = function (s) { return document.querySelector(s); };
+    var cat = window.MARCONE_CATALOG, old = (window.MARCONE_SEARCH_INDEX && window.MARCONE_SEARCH_INDEX.files) || {};
+    var assets = MUData.normalize(cat), MAX_CHARS = 200000, MAX_EMAIL_CHARS = 100000, result = null, fk = MUData.fileKey, ek = MUData.emailKey;
+    var filesState = JSON.parse(JSON.stringify(old)), emails = JSON.parse(JSON.stringify((window.MARCONE_SEARCH_INDEX && window.MARCONE_SEARCH_INDEX.emails) || {}));
+
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+    // ---------- 1. validate ----------
+    (function () {
+      var v = MUData.validate(cat), box = $("#validation");
+      var pdfCount = assets.reduce(function (n, a) { return n + a.pdfs.length; }, 0), mailCount = assets.reduce(function (n, a) { return n + a.emails.length; }, 0);
+      if (!v.problems.length) box.append(el("div", "mu-alert mu-alert--success", "assets.js looks good: " + assets.length + " campaigns, " + pdfCount + " PDF link(s), " + mailCount + " email link(s)."));
+      v.problems.forEach(function (p) { var d = el("div", "mu-alert mu-alert--error", p); d.className += " gap"; box.append(d); });
+      v.warns.forEach(function (p) { var d = el("div", "mu-alert mu-alert--warning", p); d.className += " gap"; box.append(d); });
+    })();
+
+    // ---------- 2. extract ----------
+    async function setupPdfJs() {
+      if (!window.pdfjsLib) throw new Error("pdf.js did not load. This page needs internet access to cdnjs.cloudflare.com.");
+      var ver = "3.11.174";
+      try { // load the worker through a blob so it also works when this page is opened from disk
+        var code = await (await fetch("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/" + ver + "/pdf.worker.min.js")).text();
+        pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+      } catch (e) { pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/" + ver + "/pdf.worker.min.js"; }
+    }
+    async function extract(file) {
+      var pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise, out = [];
+      for (var p = 1; p <= pdf.numPages; p++) {
+        var tc = await (await pdf.getPage(p)).getTextContent();
+        out.push(tc.items.map(function (i) { return i.str; }).join(" "));
+      }
+      var text = out.join(" ").replace(/\s+/g, " ").trim();
+      return { pages: pdf.numPages, text: text.length > MAX_CHARS ? text.slice(0, MAX_CHARS) : text, truncated: text.length > MAX_CHARS };
+    }
+
+    async function run(fileList) {
+      var picked = Array.prototype.filter.call(fileList, function (f) { return /\.pdf$/i.test(f.name); });
+      if (!picked.length) { $("#status").textContent = "No PDF files found in that selection."; return; }
+      $("#status").textContent = "Starting…";
+      try { await setupPdfJs(); } catch (e) { $("#status").textContent = e.message; return; }
+      var files = JSON.parse(JSON.stringify(old)), rows = [], unmatched = [], seen = {};
+      var usedBy = {}; // file key -> campaign names
+      assets.forEach(function (a) { a.pdfs.forEach(function (p) { var k = fk(p.url); (usedBy[k] = usedBy[k] || []); if (usedBy[k].indexOf(a.name) < 0) usedBy[k].push(a.name); }); });
+      for (var i = 0; i < picked.length; i++) {
+        var f = picked[i], key = f.name.toLowerCase(); if (seen[key]) continue; seen[key] = 1;
+        $("#status").textContent = "Reading " + (i + 1) + " of " + picked.length + ": " + f.name;
+        try {
+          var r = await extract(f);
+          if (!usedBy[key]) { unmatched.push(f.name); continue; }
+          var kws = MUKeywords.extract(r.text);
+          files[key] = { pages: r.pages, text: r.text, keywords: kws };
+          rows.push({ file: f.name, title: usedBy[key].join("; "), pages: r.pages, chars: r.text.length, kws: kws, note: r.text.length < 20 ? "No text found (scanned image?). Cannot be searched by content." : (r.truncated ? "Long document, text trimmed." : "OK"), bad: r.text.length < 20 });
+        } catch (e) { rows.push({ file: f.name, title: (usedBy[key] || ["(no campaign)"]).join("; "), pages: 0, chars: 0, note: "Could not read: " + e.message, bad: true }); }
+      }
+      Object.keys(files).forEach(function (k) { if (!usedBy[k]) delete files[k]; }); // drop text for PDFs no campaign lists any more
+      filesState = files; buildResult();
+      report(rows, unmatched);
+      $("#status").textContent = "Done. " + rows.length + " PDF file(s) indexed.";
+    }
+
+    function report(rows, unmatched) {
+      $("#results-step").hidden = false;
+      var rep = $("#report"); rep.replaceChildren();
+      var t = el("table"), head = el("tr"); ["File", "Used by campaigns", "Pages", "Characters", "Result", "Keywords"].forEach(function (h) { head.append(el("th", null, h)); }); t.append(head);
+      rows.forEach(function (r) { var tr = el("tr"); [r.file, r.title, r.pages, r.chars, r.note, (r.kws || []).join(", ")].forEach(function (c, i) { var td = el("td", null, String(c)); if (i === 4 && r.bad) td.style.color = "var(--text-error)"; tr.append(td); }); t.append(tr); });
+      rep.append(t);
+      var missing = assets.filter(function (a) { return a.pdfs.some(function (p) { var x = result.files[fk(p.url)]; return !(x && x.text); }); });
+      if (missing.length) { var w = el("div", "mu-alert mu-alert--warning", "Some PDFs are not yet searchable by content (file not selected, or no text layer) for: " + missing.map(function (a) { return a.name; }).join("; ")); w.style.marginTop = "1rem"; rep.append(w); }
+      $("#newfiles").hidden = !unmatched.length;
+      var now = new Date().toISOString().slice(0, 19);
+      $("#snippets").textContent = unmatched.map(function (n) {
+        return '{\n  "name": "",\n  "description": "",\n  "startDate": "' + now + '",\n  "isActive": true,\n  "categories": ["Flyer"],\n  "pdfs": [{ "label": "", "url": "assets/' + n + '" }],\n  "emails": []\n},';
+      }).join("\n");
+    }
+
+    // ---------- 3. emails ----------
+    function buildResult() {
+      var used = {}; assets.forEach(function (a) { a.emails.forEach(function (e) { used[ek(e.url)] = 1; }); });
+      Object.keys(emails).forEach(function (k) { if (!used[k]) delete emails[k]; }); // drop text for emails no campaign links any more
+      Object.keys(filesState).forEach(function (k) { /* PDFs are pruned when a PDF run happens */ });
+      result = { version: 4, generated: new Date().toISOString(), files: filesState, emails: emails };
+      $("#results-step").hidden = false;
+    }
+    var mailRows = {}, mailMsg = {};
+    assets.forEach(function (a) { a.emails.forEach(function (e) { var k = ek(e.url); var r = mailRows[k] || (mailRows[k] = { url: e.url, names: [] }); if (r.names.indexOf(a.name) < 0) r.names.push(a.name); }); });
+    function addEmailText(key, text) {
+      text = text.replace(/\s+/g, " ").trim(); if (text.length > MAX_EMAIL_CHARS) text = text.slice(0, MAX_EMAIL_CHARS);
+      if (text.length < 20) { mailMsg[key] = "No readable text found in that page."; renderEmails(); return; }
+      emails[key] = { text: text, keywords: MUKeywords.extract(text) }; delete mailMsg[key]; buildResult(); renderEmails();
+    }
+    async function fetchEmail(key) {
+      mailMsg[key] = "Fetching…"; renderEmails();
+      try {
+        var r = await fetch(mailRows[key].url); if (!r.ok) throw new Error("HTTP " + r.status);
+        addEmailText(key, MUKeywords.htmlToText(await r.text()));
+      } catch (e) { mailMsg[key] = "The browser blocked reading this page (" + e.message + "). Open it, save the page as .html (Ctrl+S), then use Choose saved copy."; renderEmails(); }
+    }
+    function readSaved(key, file) {
+      var rd = new FileReader();
+      rd.onload = function () { var t = String(rd.result || ""); addEmailText(key, /\.html?$/i.test(file.name) || /<html|<body/i.test(t.slice(0, 2000)) ? MUKeywords.htmlToText(t) : t); };
+      rd.readAsText(file);
+    }
+    function renderEmails() {
+      var box = $("#email-table"), keys = Object.keys(mailRows); box.replaceChildren();
+      if (!keys.length) { box.append(el("p", "paragraph-sm text-dim", "No email links in data/assets.js yet.")); return; }
+      var t = el("table"), head = el("tr"); ["Email", "Used by", "Status", "Keywords", ""].forEach(function (h) { head.append(el("th", null, h)); }); t.append(head);
+      keys.forEach(function (k) {
+        var r = mailRows[k], have = emails[k], tr = el("tr");
+        var link = el("a", null, r.url); link.href = r.url; link.target = "_blank"; link.rel = "noopener"; link.style.wordBreak = "break-all";
+        var c1 = el("td"); c1.append(link);
+        var status = mailMsg[k] || (have ? "Indexed: " + have.text.length + " characters" : "Not indexed yet");
+        var c3 = el("td", null, status); if (!have && mailMsg[k] && mailMsg[k] !== "Fetching…") c3.style.color = "var(--text-error)";
+        var c5 = el("td"), fb = el("button", "mu-btn mu-btn--outline mu-btn--sm", "Fetch"); fb.type = "button"; fb.onclick = function () { fetchEmail(k); };
+        var lab = el("label", "mu-btn mu-btn--outline mu-btn--sm", "Choose saved copy"); lab.style.marginLeft = ".5rem";
+        var inp = el("input"); inp.type = "file"; inp.accept = ".html,.htm,.txt,text/html,text/plain"; inp.hidden = true; inp.onchange = function () { if (inp.files[0]) readSaved(k, inp.files[0]); }; lab.append(inp);
+        c5.append(fb, lab);
+        tr.append(c1, el("td", null, r.names.join("; ")), c3, el("td", null, have ? (have.keywords || []).join(", ") : ""), c5); t.append(tr);
+      });
+      box.append(t);
+    }
+    $("#fetch-all").addEventListener("click", async function () { var ks = Object.keys(mailRows); for (var i = 0; i < ks.length; i++) { await fetchEmail(ks[i]); } });
+    renderEmails();
+
+    $("#pick-files").addEventListener("change", function (e) { run(e.target.files); });
+    $("#pick-folder").addEventListener("change", function (e) { run(e.target.files); });
+    $("#download").addEventListener("click", function () {
+      var js = "// GENERATED by admin/index-builder.html. Do not edit by hand. Holds the text and keywords extracted from each PDF file (keyed by file name) and each email link (keyed by its address) so they can be searched.\nwindow.MARCONE_SEARCH_INDEX = " + JSON.stringify(result, null, 1) + ";\n";
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([js], { type: "text/javascript" })); a.download = "search-index.js"; a.click();
+    });
+  })();
+  </script>
+</body>
+</html>

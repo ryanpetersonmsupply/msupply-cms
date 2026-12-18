@@ -1,0 +1,44 @@
+# Admin guide: from upload to published
+
+For admins who manage a brand's library. Everything happens in the Strapi admin at `/admin`. The goal is upload to publish in under 5 minutes.
+
+## Upload a new file
+1. **Content Manager > Asset > Create new entry.**
+2. **Brands**: pick the brand(s) it should appear under (a file can be in more than one).
+3. **Display name** (this becomes the web address and cannot be changed later), **Description**, **Vendor**, **Asset type** and **Tags**. Pick from the lists; add a new one in its own collection if needed.
+4. **Kind**: `pdf` for a file, `link` for an email or web link. For a PDF, drag it into **Pdf**; for links, add rows under **Links** (label, address, and optionally paste the email text so it is searchable).
+5. Leave **Publish status** as `draft` and **Save**. Drafts are never public.
+6. Wait a minute: the system reads the PDF (text, part numbers), renders the pages and makes the cover. Reopen the asset (see **Processing status**): `Page count` fills in and **Cover url** appears. If it fails, the upload is kept; try again or tell the platform owner.
+
+## Review, then publish
+- Check the name, vendor, type and tags. Replace the cover by uploading an image into **Cover image** if page 1 is not right.
+- **Skus** lists the part numbers found; edit the list if something is wrong.
+- Set **Start date** and **End date** if it should appear or disappear on its own (both optional).
+- Set **Publish status** to `published` and **Save**. The live status shows Draft, Scheduled, Live, Expired or Archived.
+
+## Replace a file and keep the link
+Open the asset, upload the new PDF into **Pdf** and Save. The web address stays the same, text, part numbers and cover are rebuilt, and the previous version is kept in storage but not shown.
+
+## Archive or delete
+- **Archive**: tick **Archived** and Save (it leaves the public list; brands that show an Archived view keep it visible there).
+- **Delete**: delete the entry. Its old link then shows "No longer available" with a link back to the library.
+
+## Share a link
+Every file has a clean address: `https://<site>/brand/<brand>/assets/<name>`. In the viewer, "Copy link" copies it including the current page. Pasting it into Teams or email shows the title and cover.
+
+## Brand page, tags and attributes
+Under **Brand** you can edit a brand's tagline, theme options, the **Tags** shown as quick filters on its page, and **Attribute items** (rows of info shown on its page, for example Vendors or Website).
+
+## Visitor requests
+Everything a visitor sends from the request forms (asset request, quote, new asset, other) lands in **User request**. Open it, set the status (new, in progress, done, spam) and add an admin note. You only see requests for your own brands. Requests are stored, not emailed yet.
+
+## Verticals and business units
+Each brand sits under a vertical (Appliance or Plumbing). When you create an asset, pick the **Category** (vertical) and **Brands**; the brand list shows the vertical first, for example `Appliance / Marcone Appliance Parts`. You only see the verticals and brands you were assigned.
+
+## Vendors
+A **Vendor** is a company whose files we carry (GE Plumbing, Whirlpool, Delta). On an asset, add every vendor the file is about: someone searching that vendor then finds all of its files. A vendor can also **own** a file: a flyer for a product that is not ours. Give it the vendor, leave **Brands** empty, and pick the **Category** (vertical). It then shows on the vertical page and the vendor page, not under one of our brands.
+
+Vendors are optionally tied to a vertical and to a brand. That tie is what lets a Plumbing admin see a Plumbing vendor and keeps Appliance out of their way.
+
+## Product phrases (keywords)
+After a PDF is read, the system fills in **Keywords**: phrases it found in the file, such as "4ft drain hose" or "50gal electric water heater". They are searched like the name and description, and you can add or remove your own. A search for "4 ft drain hose" and one for "4ft drain hose" find the same file.

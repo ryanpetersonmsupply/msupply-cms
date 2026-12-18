@@ -1,0 +1,11 @@
+{
+  "kind": "collectionType", "collectionName": "brand_accesses",
+  "info": { "singularName": "brand-access", "pluralName": "brand-accesses", "displayName": "Brand access", "description": "Which verticals (categories) and brands an admin user can see and manage. A vertical brings all its brands. Match is by the admin user's email. Super admins ignore this." },
+  "options": { "draftAndPublish": false }, "pluginOptions": {},
+  "attributes": {
+    "adminEmail": { "type": "email", "required": true, "unique": true },
+    "categories": { "type": "relation", "relation": "manyToMany", "target": "api::category.category" },
+    "brands": { "type": "relation", "relation": "manyToMany", "target": "api::brand.brand" },
+    "note": { "type": "string" }
+  }
+}

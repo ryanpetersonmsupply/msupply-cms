@@ -1,0 +1,164 @@
+/* App-specific layout only. All colour/type/spacing comes from ui/. */
+.page { display: flex; flex-direction: column; gap: 1.5rem; padding-block: 2rem 3rem; flex: 1; }
+.searchbar { flex: 1 1 12rem; max-width: 32rem; min-width: 0; }
+.country-switch { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.country-switch .mu-tab { min-width: 5rem; }
+.switch-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem 2rem; }
+.country-switch > .label { min-width: 0; }
+#region-switch .mu-toggle-group { justify-content: flex-end; }
+/* Tablet and up: country (left) and region (right) always share one row; the pills wrap inside their own block if they must. */
+@media (min-width: 760px) {
+  .switch-row { flex-wrap: nowrap; align-items: flex-start; }
+  #region-switch { flex: 1 1 0; min-width: 0; justify-content: flex-end; }
+  .country-switch { flex-wrap: nowrap; }
+}
+/* Phones: stack, left-aligned. */
+@media (max-width: 759px) { #region-switch .mu-toggle-group { justify-content: flex-start; } }
+/* Tabs (left) and search (right) share one row and one height */
+.results-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem 1rem; margin-bottom: 1rem; }
+@media (max-width: 600px) { .country-switch > .label { min-width: 100%; } }
+.layout { display: grid; grid-template-columns: 1fr; gap: 1.5rem; align-items: start; }
+@media (min-width: 900px) { .layout { grid-template-columns: 16rem 1fr; gap: 2rem; } aside { position: sticky; top: calc(var(--topbar-h, 0px) + 1rem); } }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-bottom: 1rem; }
+.sort { margin-left: auto; } .sort .mu-select { width: auto; border-radius: var(--radius-full); border-color: var(--border-field); padding-left: 1.125rem; color: var(--text-placeholder); } /* fully rounded, same border colour as the search bar */
+.grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+/* The red "View assets" button spans the full width of the card, a little taller than a normal button */
+.card-view.mu-btn { width: 100%; min-height: 3rem; font-size: var(--text-size-paragraph); }
+/* Card picture area is 2:1 (wide banner). A campaign "image" fills it; the icon is the fallback. */
+.mu-card__media { aspect-ratio: 2 / 1; }
+.mu-card__media > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }  /* absolutely positioned so a TALL picture can never stretch the 2:1 box */  /* a tall image (e.g. a flyer's first page) shows its top: the header and logo */
+.is-dim .mu-card__media > img { opacity: .55; }
+/* Popup open: the page behind it does not scroll (see lockScroll in app.js). */
+html.modal-open, html.modal-open body { overflow: hidden; }
+html.modal-open body { padding-right: var(--scrollbar-w, 0px); }
+.viewer { overscroll-behavior: contain; }
+
+/* Icon container corners: heart (favourite) top-left, Active / Archived tag top-right */
+.mu-card__media { position: relative; }
+.card-fav.mu-btn { position: absolute; top: .75rem; left: .75rem; --_bg: var(--bg-surface-default); --_bg-hover: var(--bg-surface-neutral); box-shadow: var(--shadow-toggle); width: 2rem; min-height: 2rem; padding: 0; }
+.card-fav svg { width: 1.1rem; height: 1.1rem; fill: none; }
+/* Favourite button: white -> (hover) darker red -> (click) red, with a pop. Every state has a solid fill and a solid border (nothing see-through). */
+.card-fav.mu-btn { --_red: var(--bg-element-primary); --_red-dark: var(--bg-element-primary-darker); border-color: var(--bg-surface-default); transition: background .18s ease, border-color .18s ease, transform .18s cubic-bezier(.34, 1.56, .64, 1), box-shadow .18s ease; }
+.card-fav.mu-btn:hover { --_bg-hover: var(--_red-dark); border-color: var(--_red-dark); transform: scale(1.12); }
+.card-fav.mu-btn:hover svg { stroke: #fff; }
+.card-fav.mu-btn[aria-pressed="true"] { --_bg: var(--_red); --_bg-hover: var(--_red); border-color: var(--_red); }
+.card-fav[aria-pressed="true"] svg { fill: #fff; stroke: #fff; }
+.card-fav svg { transition: fill .18s ease, stroke .18s ease; }
+/* The pop when a campaign is favourited: white, swells to darker red, settles on red. */
+.card-fav.fav-pop { animation: fav-pop .55s cubic-bezier(.34, 1.56, .64, 1); }
+.card-fav.fav-pop svg { animation: fav-heart .55s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes fav-pop {
+  0%   { transform: scale(1);    background: var(--bg-surface-default); border-color: var(--bg-surface-default); }
+  35%  { transform: scale(1.45); background: var(--bg-element-primary-darker); border-color: var(--bg-element-primary-darker); }
+  70%  { transform: scale(.92);  background: var(--bg-element-primary); border-color: var(--bg-element-primary); }
+  100% { transform: scale(1);    background: var(--bg-element-primary); border-color: var(--bg-element-primary); }
+}
+@keyframes fav-heart { 0% { transform: scale(1) rotate(0); } 35% { transform: scale(1.35) rotate(-14deg); } 70% { transform: scale(.9) rotate(6deg); } 100% { transform: scale(1) rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .card-fav.fav-pop, .card-fav.fav-pop svg { animation: none; } .card-fav.mu-btn:hover { transform: none; } }
+.card-status { position: absolute; top: .75rem; right: .75rem; padding: .25rem .75rem; border-radius: var(--radius-full); font-size: var(--text-size-label-sm); font-weight: 700; line-height: 1.4; color: #fff; box-shadow: var(--shadow-toggle); }
+/* Date and region pills in the bottom corners of the card picture (same look as the status tag). */
+.card-pill { position: absolute; bottom: .75rem; max-width: calc(100% - 1.5rem); padding: .25rem .75rem; border-radius: var(--radius-full); font-size: var(--text-size-label-sm); font-weight: 700; line-height: 1.4; color: #fff; background: hsl(var(--color-slate-600, 215 14% 40%)); box-shadow: var(--shadow-toggle); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-pill--right { left: 50%; transform: translateX(-50%); }
+.card-status.is-active { background: hsl(var(--color-green-600)); }
+.card-status.is-scheduled { background: hsl(var(--color-amber-600, 32 95% 38%)); }
+.card-status.is-archived { background: hsl(var(--color-slate-600, 215 14% 40%)); }
+/* "Filters" heading at the top of the sidebar on larger screens (lines up with the tabs/search row). On small screens the
+   collapsible master header below replaces it. */
+.filters-heading { display: none; margin: 0; }
+@media (min-width: 900px) { .filters-heading { display: flex; align-items: center; gap: .5rem; min-height: var(--control-height); } }
+/* Grey "Clear all" link beside the Filters heading (desktop only; shown when any filter is active). */
+.filters-clear { background: none; border: 0; padding: 0; margin-left: auto; font: inherit; font-size: .8125rem; font-weight: 400; color: hsl(215 10% 50%); cursor: pointer; text-decoration: underline; }
+.filters-clear:hover, .filters-clear:focus-visible { color: hsl(215 14% 30%); }
+.filters-clear[hidden] { display: none; }
+/* Master "Filters" header: only on small screens. Collapsed by default; opens to show every filter group. */
+.filters-toggle { display: none; }
+.filters-chevron { width: 1.1rem; height: 1.1rem; transition: transform var(--motion-cascade-duration-fast); }
+aside.filters-open .filters-chevron { transform: rotate(180deg); }
+@media (max-width: 899px) {
+  .filters-toggle { display: flex; width: 100%; justify-content: space-between; }
+  aside:not(.filters-open) #filters-panel { display: none; }
+  aside.filters-open #filters-panel { margin-top: .5rem; }
+  /* On phones the country toggle and the region pills live INSIDE the Filters panel (moved there by app.js). */
+  .filters-panel > .switch-row { flex-direction: column; align-items: stretch; gap: 1rem; padding: .25rem 0 1.25rem; border-bottom: 1px solid var(--border-dim); }
+  .filters-panel > .switch-row .country-switch { flex-wrap: wrap; }
+}
+.view-tabs { align-self: flex-start; }
+/* Asset viewer popup: asset list on the left, preview frame on the right */
+.viewer { width: min(80rem, calc(100vw - 2rem)); height: min(54rem, calc(100vh - 2rem)); }
+.viewer[open] { display: flex; flex-direction: column; }
+/* Roomier popup: 2rem side padding (1.25rem on phones). The footer buttons sit at the bottom; the form above is full width. */
+.viewer .mu-dialog__head { padding: 1.75rem 2rem .75rem; }
+.viewer .mu-dialog__foot { padding: 1rem 2rem 1.75rem; }
+.viewer__view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.viewer__request { flex: 1; min-height: 0; overflow: auto; width: 100%; padding: .5rem 2rem; }
+.viewer__back { margin-right: auto; }
+.viewer__close { gap: .5rem; padding-inline: 1.25rem; flex-shrink: 0; }
+.viewer__close svg { width: 1rem; height: 1rem; }
+.viewer__actions { display: flex; align-items: center; gap: .5rem; flex-shrink: 0; }
+.viewer__share { gap: .5rem; padding-inline: 1.25rem; }
+.viewer__share svg { width: 1rem; height: 1rem; }
+@media (max-width: 480px) { .viewer__share span { display: none; } .viewer__share { padding-inline: .85rem; } }
+.viewer__body { flex: 1; min-height: 0; display: grid; grid-template-columns: 15rem 1fr; gap: 1.5rem; padding: .5rem 2rem; }
+.viewer__list { display: flex; flex-direction: column; gap: .5rem; overflow-y: auto; }
+/* Every asset button is as tall as a TWO-line one (padding + 2 lines + border), so one-line buttons such as "Email" match; text is centred. */
+.viewer__item { min-height: calc(2 * 1.3 * var(--text-size-label) + 1.25rem + 2px); display: flex; align-items: center; gap: .625rem; width: 100%; text-align: left; padding: .625rem .75rem; border-radius: var(--radius-md);
+  border: 1px solid var(--border-default); font-size: var(--text-size-label); font-weight: 600; line-height: 1.3; background: var(--bg-surface-default); color: var(--text-default); }
+/* Asset buttons: up to two lines of text, then an ellipsis ("...") if it does not fit. The full text is the button's tooltip. */
+.viewer__text { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.viewer__item:hover { background: var(--bg-surface-neutral); }
+.viewer__item[aria-current="true"] { background: var(--bg-surface-primary); border-color: var(--border-primary); border-left-width: 4px; border-left-color: hsl(var(--color-brand-600)); padding-left: calc(.75rem - 3px); /* thicker red edge, text stays put */ color: var(--text-info-strong); }
+.viewer__item > span:first-child { flex: 0 0 1.25rem; width: 1.25rem; height: 1.25rem; display: grid; place-items: center; }  /* the icon never shrinks, even beside two lines of text */
+.viewer__item svg { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+.viewer__stage { display: flex; flex-direction: column; gap: .5rem; min-width: 0; min-height: 0; }
+.viewer__framewrap { position: relative; flex: 1; display: flex; min-height: 0; }
+.viewer__loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; border-radius: var(--radius-md); background: var(--bg-surface-dim); color: var(--text-dim); font-weight: 600; z-index: 1; }
+.viewer__loading[hidden] { display: none; }
+.spinner { width: 2.25rem; height: 2.25rem; border: 3px solid var(--border-default); border-top-color: var(--bg-element-primary); border-radius: 50%; animation: mu-spin .8s linear infinite; }
+@keyframes mu-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+.viewer__frame { flex: 1; width: 100%; min-height: 0; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface-dim); }
+@media (max-width: 600px) {
+  .viewer .mu-dialog__head { padding: 1.25rem 1.25rem .5rem; }
+  .viewer .mu-dialog__foot { padding: .75rem 1.25rem 1.25rem; }
+  .viewer__body, .viewer__request { padding-left: 1.25rem; padding-right: 1.25rem; }
+}
+@media (max-width: 760px) {
+  .viewer__body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .viewer__list { flex-direction: row; overflow-x: auto; overflow-y: hidden; padding-bottom: .25rem; }
+  .viewer__item { width: auto; flex: 0 0 auto; max-width: 15rem; }
+}
+/* Archived cards: mute the content, but keep the Archived tag and the heart at full strength */
+.is-dim .mu-card__body { opacity: .7; }
+.is-dim .mu-card__media > span:not(.card-status):not(.card-pill) { opacity: .45; }
+.empty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-start; gap: .75rem; padding: 2rem; border: 1px dashed var(--border-emphasis); border-radius: var(--radius-lg); }
+.snippet { background: var(--bg-surface-dim); padding: .5rem .625rem; border-radius: var(--radius-md); font-style: italic; }
+.req-body { font-size: var(--text-size-label-sm); line-height: 1.5; resize: vertical; min-height: 12rem; }
+.preview { white-space: pre-wrap; word-break: break-word; font-size: var(--text-size-label-sm); background: var(--bg-surface-dim); padding: .75rem; border-radius: var(--radius-md); max-height: 40vh; overflow: auto; margin: 0; }
+
+/* ---------- optional sign-in gate (see js/gate.js) ---------- */
+html.gated body > *:not(#gate) { display: none !important; }
+.gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; background: var(--bg-surface-dim, #f4f4f5); }
+.gate[hidden] { display: none; }
+.gate__card { width: 100%; max-width: 26rem; background: #fff; border: 1px solid var(--border-default); border-radius: var(--radius-lg, 1rem); padding: 2.5rem 2rem; text-align: center; box-shadow: var(--shadow-pop); display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+.gate__logo { background: var(--bg-header); padding: .75rem 1rem; border-radius: var(--radius-md); box-sizing: content-box; }
+.gate__title { margin: .5rem 0 0; font-size: 1.75rem; line-height: 1.15; }
+.gate__text { margin: 0; color: var(--text-dim); }
+.gate__btn { gap: .6rem; width: 100%; min-height: 3rem; }
+.gate__btn svg { flex-shrink: 0; background: #fff; padding: 2px; border-radius: 2px; box-sizing: content-box; }
+.gate__msg { margin: 0; color: var(--text-danger, #b91c1c); font-size: .9rem; }
+.gate__signout { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+.viewer__foot { justify-content: space-between; align-items: center; gap: .75rem 1.5rem; }
+.viewer__foot .mu-hint { margin: 0; flex: 1 1 14rem; min-width: 0; }
+.viewer__foot-actions { display: flex; gap: .5rem; flex-shrink: 0; margin-left: auto; }
+
+
+.results-bar .searchbar { max-width: none; }
+
+/* Toolbar row: campaign count on the left, All campaigns | Favourites tabs centred in the middle, sort dropdown on the right. */
+.toolbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.toolbar .view-tabs { justify-self: center; }
+.toolbar .sort { margin-left: 0; justify-self: end; }
+.chips-row { margin: -.25rem 0 1rem; }
+.chips-row:empty { display: none; }
+@media (max-width: 1099px) { .toolbar { grid-template-columns: 1fr auto; } .toolbar .view-tabs { grid-column: 1 / -1; grid-row: 1; } }
+

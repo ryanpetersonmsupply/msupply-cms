@@ -1,0 +1,12 @@
+{
+  "kind": "collectionType", "collectionName": "vendors",
+  "info": { "singularName": "vendor", "pluralName": "vendors", "displayName": "Vendor", "description": "A company whose files the library carries (GE Plumbing, Whirlpool, Delta). Can own flyers. Optionally tied to a vertical and/or a brand. Not a brand itself." },
+  "options": { "draftAndPublish": false }, "pluginOptions": {},
+  "attributes": {
+    "name": { "type": "string", "required": true },
+    "slug": { "type": "uid", "targetField": "name", "required": true },
+    "category": { "type": "relation", "relation": "manyToOne", "target": "api::category.category" },
+    "brand": { "type": "relation", "relation": "manyToOne", "target": "api::brand.brand", "inversedBy": "vendors" },
+    "assets": { "type": "relation", "relation": "manyToMany", "target": "api::asset.asset", "mappedBy": "vendors" }
+  }
+}

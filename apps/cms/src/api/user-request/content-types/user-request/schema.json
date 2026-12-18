@@ -1,0 +1,18 @@
+{
+  "kind": "collectionType", "collectionName": "user_requests",
+  "info": { "singularName": "user-request", "pluralName": "user-requests", "displayName": "User request", "description": "Every request a visitor sends from a brand page or an asset page: a copy of an asset, a quote, a new asset, or anything else." },
+  "options": { "draftAndPublish": false }, "pluginOptions": {},
+  "attributes": {
+    "brand": { "type": "relation", "relation": "manyToOne", "target": "api::brand.brand" },
+    "asset": { "type": "relation", "relation": "manyToOne", "target": "api::asset.asset" },
+    "requestType": { "type": "enumeration", "enum": ["asset_request", "quote", "new_asset", "other"], "default": "other", "required": true },
+    "name": { "type": "string" },
+    "email": { "type": "email", "required": true },
+    "company": { "type": "string" },
+    "phone": { "type": "string" },
+    "message": { "type": "text", "required": true },
+    "pageUrl": { "type": "string" },
+    "status": { "type": "enumeration", "enum": ["new", "in_progress", "done", "spam"], "default": "new" },
+    "adminNote": { "type": "text" }
+  }
+}

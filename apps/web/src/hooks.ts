@@ -1,0 +1,74 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+
+export interface AsyncState<T> { data: T | null; error: Error | null; loading: boolean }
+
+/** Runs `fn` whenever `deps` change; ignores results from superseded calls. */
+export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]): AsyncState<T> {
+  const [state, setState] = useState<AsyncState<T>>({ data: null, error: null, loading: true });
+  const run = useRef(0);
+  useEffect(() => {
+    const id = ++run.current;
+    setState((s) => ({ ...s, loading: true, error: null }));
+    fn().then(
+      (data) => { if (id === run.current) setState({ data, error: null, loading: false }); },
+      (error: Error) => { if (id === run.current) setState({ data: null, error, loading: false }); },
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+  return state;
+}
+
+/** Filters live in the URL so a filtered view can be shared:  ?q=&vendor=a,b&type=&tag=&status=active,archived&page= */
+export interface Filters { q: string; vendor: string[]; type: string[]; tag: string[]; brand: string[]; status: string[]; page: number }
+
+const csv = (v: string | null) => (v ? v.split(",").map((s) => s.trim()).filter(Boolean) : []);
+
+export function useFilters() {
+  const [params, setParams] = useSearchParams();
+  const filters = useMemo<Filters>(() => ({
+    q: params.get("q") ?? "",
+    vendor: csv(params.get("vendor")),
+    type: csv(params.get("type")),
+    tag: csv(params.get("tag")),
+    brand: csv(params.get("brand")), // only used on a vertical or vendor page, where files of several brands are listed
+    status: params.has("status") ? csv(params.get("status")) : ["active"],
+    page: Math.max(1, Number(params.get("page")) || 1),
+  }), [params]);
+
+  const update = useCallback((patch: Partial<Filters>, opts?: { keepPage?: boolean }) => {
+    const next = { ...filters, ...patch };
+    if (!opts?.keepPage && !("page" in patch)) next.page = 1;
+    const p = new URLSearchParams();
+    if (next.q) p.set("q", next.q);
+    if (next.vendor.length) p.set("vendor", next.vendor.join(","));
+    if (next.type.length) p.set("type", next.type.join(","));
+    if (next.tag.length) p.set("tag", next.tag.join(","));
+    if (next.brand.length) p.set("brand", next.brand.join(","));
+    // "active" alone is the default, so it is left out of the URL
+    if (!(next.status.length === 1 && next.status[0] === "active")) p.set("status", next.status.join(","));
+    if (next.page > 1) p.set("page", String(next.page));
+    setParams(p, { replace: false });
+  }, [filters, setParams]);
+
+  const clear = useCallback(() => setParams(new URLSearchParams()), [setParams]);
+  return { filters, update, clear };
+}
+
+export function useMediaQuery(query: string): boolean {
+  const [m, setM] = useState(() => (typeof window !== "undefined" ? window.matchMedia(query).matches : false));
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setM(mq.matches);
+    mq.addEventListener("change", on);
+    on();
+    return () => mq.removeEventListener("change", on);
+  }, [query]);
+  return m;
+}
+
+export function useDebounced<T>(value: T, ms = 250): T {
+  const [v, setV] = useState(value);
+  useEffect(() => { const t = setTimeout(() => setV(value), ms); return () => clearTimeout(t); }, [value, ms]);
+  return v;
+}
