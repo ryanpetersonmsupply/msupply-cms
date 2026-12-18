@@ -4,10 +4,14 @@ Every file can be reached three ways. They are all the same library, filtered di
 
 | Page | URL | Shows |
 |---|---|---|
-| Home | `/` | the verticals, the business units under each, and the vendors with files |
+| Home | `/` | a light header with the full-colour msupply logo, a hero image, and one card per brand (its light logo, name and vertical) overlaid on the hero; one line each links to the verticals and the vendors |
 | Vertical | `/category/appliance`, `/category/plumbing` | everything in that vertical: every brand under it plus the vendor-owned files |
 | Business unit | `/brand/marcone-plumbing`, `/brand/plumbmaster` | that brand's own files, its theme and logo, its countries, and its Archived view |
 | Vendor | `/vendor/ge-plumbing` | every file that carries that vendor, whoever it belongs to |
+
+The hero image is `apps/web/public/home-hero.svg`, a placeholder in the mSupply colours. To use a photo, put it in
+`apps/web/public/` and change the `url(...)` in `.home-hero` in `apps/web/src/app.css`; keep it dark enough that the white
+heading stays readable (the cards themselves are white, so any image works behind them).
 
 A file that names several vendors appears on each of their vendor pages, so searching for one vendor brings back all of
 its files.

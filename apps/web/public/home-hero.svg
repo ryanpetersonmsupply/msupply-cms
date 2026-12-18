@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMid slice">
+  <!-- Placeholder home hero in the mSupply palette (navy #1B355E, steel blue #4A7196, red #D9272F).
+       Replace this file (or point .home-hero at a photo) to change the image. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1B355E"/>
+      <stop offset="1" stop-color="#0F1D34"/>
+    </linearGradient>
+    <pattern id="hex" width="56" height="97" patternUnits="userSpaceOnUse" patternTransform="scale(1.2)">
+      <path d="M28 0 56 16.2v32.3L28 64.7 0 48.5V16.2z M28 64.7v32.3" fill="none" stroke="#4A7196" stroke-width="1.2" opacity=".35"/>
+    </pattern>
+    <radialGradient id="glow" cx=".78" cy=".2" r=".6">
+      <stop offset="0" stop-color="#4A7196" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#4A7196" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".55" stop-color="#fff" stop-opacity="1"/>
+    </linearGradient>
+    <mask id="m"><rect width="1600" height="560" fill="url(#fade)"/></mask>
+  </defs>
+  <rect width="1600" height="560" fill="url(#bg)"/>
+  <rect width="1600" height="560" fill="url(#glow)"/>
+  <rect width="1600" height="560" fill="url(#hex)" mask="url(#m)"/>
+  <path d="M0 520 L1600 430 L1600 446 L0 536 Z" fill="#D9272F" opacity=".9"/>
+  <path d="M0 548 L1600 458 L1600 462 L0 552 Z" fill="#C8A14B" opacity=".7"/>
+</svg>

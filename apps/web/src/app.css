@@ -89,10 +89,35 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 .hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; }
 .ask-more { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin: 1.5rem 0 1rem; }
 .ask-more p { margin: 0; }
-.category-group { display: flex; flex-direction: column; gap: .75rem; margin-top: 1rem; }
-/* brand logo on the home page cards, and the vendor row under each vertical */
-.card-logo { max-height: 2.5rem; max-width: 70%; width: auto; object-fit: contain; margin-bottom: .5rem; }
-.vendor-label { margin-top: 1rem; }
+/* ---- home page: hero image, brand logo cards overlaid on its lower edge ---------------------------------------- */
+.home-hero {
+  background: #1B355E url("/home-hero.svg") center / cover no-repeat; color: #fff;
+  padding: 3.5rem 0 7.5rem;   /* the bottom padding is the room the cards overlap */
+}
+.home-hero__title { margin: 0; font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 800; letter-spacing: -.02em; color: #fff; }
+.home-hero__copy { margin: .5rem 0 0; font-size: 1.1rem; color: rgb(255 255 255 / .85); max-width: 36rem; }
+.home-page { position: relative; margin-top: -5.5rem; padding-top: 0; }
+
+.logo-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.logo-card {
+  box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: .35rem; height: 100%; padding: 1.5rem 1.25rem 1.25rem;
+  background: var(--bg-surface-default, #fff); border: 1px solid var(--border-default); border-radius: var(--radius-lg, .75rem);
+  box-shadow: 0 8px 24px rgb(15 29 52 / .18); color: var(--text-default); text-align: center; text-decoration: none;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.logo-card:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgb(15 29 52 / .24); }
+.logo-card:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 3px; }
+/* every logo gets the same box, so marks of different shapes line up */
+.logo-card__logo { display: grid; place-items: center; width: 100%; height: 4.5rem; margin-bottom: .5rem; }
+.logo-card__logo img { max-height: 100%; max-width: 85%; width: auto; height: auto; object-fit: contain; }
+.logo-card__initial { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--bg-surface-dim); font-weight: 800; font-size: 1.5rem; }
+.logo-card__name { margin: 0; }
+.logo-card__vertical { text-transform: uppercase; letter-spacing: .06em; }
+.home-more { margin-top: 2rem; display: grid; gap: .25rem; }
+.home-more p { margin: 0; }
+.home-more a { color: var(--text-info, #1B355E); font-weight: 700; }
+.home-more a:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .logo-card, .logo-card:hover { transition: none; transform: none; } }
 .mu-header__logo { max-height: 2.25rem; width: auto; object-fit: contain; }
 
 /* ---- brand masthead: a back arrow, then the brand logo drawn for dark backgrounds (no white patch behind it) ----- */

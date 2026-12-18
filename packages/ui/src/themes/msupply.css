@@ -50,3 +50,10 @@
   --text-on-header: #FFFFFF;
   --accent-header: #D9272F;
 }
+
+/* Light header for the home page: white bar, the full-colour logo (navy 12:1 and red 4.9:1 on white), navy text. */
+[data-theme="msupply"] .mu-header--light {
+  --bg-header: #FFFFFF;
+  --text-on-header: #1B355E;
+  border-bottom: 1px solid var(--border-default);
+}
