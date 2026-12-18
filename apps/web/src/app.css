@@ -82,3 +82,56 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 .card-logo { max-height: 2.5rem; max-width: 70%; width: auto; object-fit: contain; margin-bottom: .5rem; }
 .vendor-label { margin-top: 1rem; }
 .mu-header__logo { max-height: 2.25rem; width: auto; object-fit: contain; }
+
+/* ---- brand masthead: logo chip (the brand logos are drawn for light backgrounds) and the platform mark ---------- */
+.brand-logo-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #fff; border-radius: var(--radius-md, .5rem); padding: .4rem .75rem; line-height: 0;
+}
+.brand-logo-chip img { height: 2rem; width: auto; max-width: 13rem; object-fit: contain; display: block; }
+
+.platform-mark { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; opacity: .9; }
+.platform-mark:hover { opacity: 1; }
+.platform-mark__label { font-size: .75rem; color: var(--text-on-header, #fff); opacity: .75; white-space: nowrap; }
+.platform-mark img { height: 1.5rem; width: auto; object-fit: contain; display: block; }
+@media (max-width: 640px) { .platform-mark__label { display: none; } }
+
+/* ---- filters: the sidebar stays put, only the results scroll ---------------------------------------------------- */
+@media (min-width: 900px) {
+  .layout > aside {
+    position: sticky; top: 1rem; align-self: start;
+    max-height: calc(100vh - 2rem); overflow-y: auto; overscroll-behavior: contain;
+    padding-right: .25rem;
+  }
+  .layout > aside::-webkit-scrollbar { width: 8px; }
+  .layout > aside::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: 4px; }
+}
+.filters-contact { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-dim); display: grid; gap: .5rem; }
+
+/* ---- "Cannot find what you need?" dialog ------------------------------------------------------------------------ */
+.modal {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 1rem;
+  background: rgb(0 0 0 / .55); backdrop-filter: blur(2px);
+}
+.modal__panel {
+  position: relative; width: min(42rem, 100%); max-height: calc(100vh - 2rem); overflow-y: auto;
+  background: var(--bg-surface-default, #fff); color: var(--text-default); border-radius: var(--radius-lg, .75rem);
+  padding: 2rem; box-shadow: var(--shadow-pop, 0 10px 30px rgb(0 0 0 / .3));
+}
+.modal__close {
+  position: absolute; top: .5rem; right: .75rem; border: 0; background: none; cursor: pointer;
+  font-size: 1.75rem; line-height: 1; color: var(--text-dim);
+}
+.modal__close:hover { color: var(--text-default); }
+.modal__form { margin-top: 1rem; }
+.modal__row { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; }
+.modal__actions { display: flex; gap: .75rem; align-items: center; margin-top: 1.5rem; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .modal { padding: 0; }
+  .modal__panel { width: 100%; height: 100%; max-height: 100%; border-radius: 0; padding: 1.5rem 1.25rem 2.5rem; }
+  .modal__row { grid-template-columns: 1fr; }
+}
+
+.contact-card { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; padding: .75rem; background: var(--bg-surface-dim); border-radius: var(--radius-md, .5rem); }
+.contact-card__photo { width: 3.5rem; height: 3.5rem; border-radius: 50%; object-fit: cover; }
+.contact-card__name { margin: 0; }

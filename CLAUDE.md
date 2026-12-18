@@ -8,6 +8,7 @@ Multi-brand asset library. Monorepo (pnpm workspaces): `apps/web` (React), `apps
 - Three ways to browse: `/category/:vertical`, `/brand/:brand`, `/vendor/:vendor` (see `docs/browse.md`).
 - Themes: `msupply` (navy/red) is the root theme off the brand pages; each brand has its own (`marcone`, plus token overrides for Plumbmaster blue and Wolverine Brass orange). Brands today: `marcone-appliance-parts`, `marcone-plumbing`, `plumbmaster`, `wolverine-brass`.
 - The seed is the development reset: `docker compose run --rm reset` wipes the content and seeds `seed/` again. The ingest script (`docs/ingest.md`) turns a folder of PDFs into seed entries.
+- "Cannot find what you need?" opens a modal that builds a `mailto:`. The address is the **Contact** on the vertical (seeded from `seed/admins.json`, which also creates the admin users), falling back to `CONTACT_EMAIL`.
 - Public API is brand-scoped and lives in `apps/cms/src/api/library`. The public rule is in `packages/shared/src/live-status.ts`.
 - Page text and SKUs are plain tables (`lib_page_text`, `lib_sku`), not Strapi types.
 - The machine this was first written on has no Node, Docker or Git: code may not have been run. When asked to fix something, ask for the error text or CI log.

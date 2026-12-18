@@ -1,16 +1,13 @@
-import { useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { useFilters } from "../hooks";
 import { AssetList } from "../components/AssetList";
 import { AttributesBlock } from "../components/AttributesBlock";
-import { RequestForm } from "../components/RequestForm";
 import type { BrandContext } from "./BrandLayout";
 
 /** domain.com/brand/<slug>: the brand's header block (tagline, attributes, tag chips), filters and its files. */
 export function BrandPage() {
   const { brand } = useOutletContext<BrandContext>();
   const { filters, update } = useFilters();
-  const [askOpen, setAskOpen] = useState(false);
 
   return (
     <>
@@ -43,14 +40,10 @@ export function BrandPage() {
         scope={{ kind: "brand", slug: brand.slug }}
         basePath={`/brand/${brand.slug}`}
         brand={brand}
+        contact={brand.contact}
+        about={brand.displayName}
         emptyText={`${brand.displayName} has no published files right now.`}
-      >
-        <div className="ask-more">
-          <p className="paragraph-sm text-dim">Cannot find what you need?</p>
-          <button type="button" className="mu-btn mu-btn--outline" aria-expanded={askOpen} onClick={() => setAskOpen((o) => !o)}>Send us a request</button>
-        </div>
-        {askOpen && <RequestForm brand={brand.slug} defaultType="new_asset" title={`Request something from ${brand.displayName}`} />}
-      </AssetList>
+      />
     </>
   );
 }

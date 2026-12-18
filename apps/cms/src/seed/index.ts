@@ -16,6 +16,8 @@ const TAG = "api::tag.tag";
 const CATEGORY = "api::category.category";
 const VENDOR = "api::vendor.vendor";
 const TYPE = "api::asset-type.asset-type";
+const CONTACT = "api::contact.contact";
+const ACCESS = "api::brand-access.brand-access";
 
 const MIME: Record<string, string> = { ".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".ico": "image/x-icon" };
 
@@ -118,6 +120,7 @@ export async function resetContent(strapi: any): Promise<void> {
   const order: [string, string][] = [
     [A, "assets"], ["api::user-request.user-request", "user requests"], [TAG, "tags"], [VENDOR, "vendors"],
     [TYPE, "asset types"], ["api::brand-access.brand-access", "brand access rows"], [B, "brands"], [CATEGORY, "verticals"],
+    ["api::contact.contact", "contacts"],
   ];
   for (const [uid, label] of order) {
     await step(strapi, `reset: ${label}`, async () => {
@@ -132,6 +135,75 @@ export async function resetContent(strapi: any): Promise<void> {
     await strapi.db.connection.raw("DELETE FROM lib_sku").catch(() => undefined);
   });
   strapi.log.info("seed: reset done, reseeding from the bundle");
+}
+/**
+ * The named admin users from seed/admins.json, and the **Contact** row that mirrors each one. A contact is who the
+ * "Cannot find what you need" form emails; a vertical points at one. An admin marked `allAccess` gets the super admin
+ * role and a Brand access row covering every vertical and brand, so they see the whole library.
+ *
+ * The password is the demo one (SEED_ADMIN_PASSWORD, default Password123). Change it in the admin after the first
+ * login, and never set these variables in production.
+ */
+async function seedAdminsAndContacts(strapi: any, dir: string, categoryIds: Record<string, number>): Promise<void> {
+  const file = path.join(dir, "admins.json");
+  if (!fs.existsSync(file)) return;
+  const admins: any[] = JSON.parse(fs.readFileSync(file, "utf8")).admins ?? [];
+  if (!admins.length) return;
+  const password = String(process.env.SEED_ADMIN_PASSWORD || "Password123");
+  const users = strapi.db.query("admin::user");
+
+  for (const a of admins) {
+    const email = String(a.email || "").trim().toLowerCase();
+    if (!email) continue;
+
+    // the admin user itself
+    await step(strapi, `admin user ${email}`, async () => {
+      const hash = await strapi.service("admin::auth").hashPassword(password); // hashed once, written directly
+      const role = a.superAdmin === false ? null : await strapi.service("admin::role").getSuperAdmin();
+      const existing = await users.findOne({ where: { email } });
+      if (existing) {
+        await users.update({ where: { id: existing.id }, data: { firstname: a.firstName, lastname: a.lastName ?? null, isActive: true, blocked: false, ...(role ? { roles: [role.id] } : {}) } });
+        strapi.log.info(`seed: admin user ${email} kept (password unchanged)`);
+        return;
+      }
+      await users.create({ data: { email, firstname: a.firstName, lastname: a.lastName ?? null, password: hash, isActive: true, blocked: false, ...(role ? { roles: [role.id] } : {}) } });
+      strapi.log.info(`seed: admin user ${email} created`);
+    });
+
+    // the contact row that mirrors it (title and photo are optional)
+    let contactId: number | undefined;
+    await step(strapi, `contact ${email}`, async () => {
+      let row = await strapi.db.query(CONTACT).findOne({ where: { email }, populate: { photo: { select: ["id"] } } });
+      if (!row) row = await strapi.db.query(CONTACT).create({ data: { email, firstName: a.firstName, lastName: a.lastName ?? null, title: a.title ?? null, isActive: true } });
+      contactId = row.id;
+      if (a.photo && !row.photo) {
+        const p = path.join(dir, a.photo);
+        if (fs.existsSync(p)) { const up = await upload(strapi, p); await setRelations(strapi, CONTACT, row.id, { photo: up.id }); }
+        else strapi.log.warn(`seed: contact photo ${a.photo} not found`);
+      }
+    });
+
+    // which verticals send their requests to this person
+    if (contactId) {
+      for (const slug of a.contactFor ?? []) {
+        const id = categoryIds[slug];
+        if (!id) continue;
+        await step(strapi, `vertical ${slug}: contact`, () => setRelations(strapi, CATEGORY, id, { contact: contactId }));
+      }
+    }
+
+    // access: everything, or nothing extra (a restricted user gets their own Brand access row in the admin)
+    if (a.allAccess) {
+      await step(strapi, `brand access ${email}`, async () => {
+        const brands = await strapi.db.query(B).findMany({ select: ["id"] });
+        const cats = Object.values(categoryIds);
+        const existing = await strapi.db.query(ACCESS).findOne({ where: { adminEmail: email } });
+        const data = { adminEmail: email, categories: cats, brands: brands.map((b: any) => b.id), note: "Seeded: every vertical and brand" };
+        if (existing) await strapi.db.query(ACCESS).update({ where: { id: existing.id }, data });
+        else await strapi.db.query(ACCESS).create({ data });
+      });
+    }
+  }
 }
 export async function runSeed(strapi: any): Promise<void> {
   if (String(process.env.SEED_RESET || "").toLowerCase() === "true") {
@@ -209,6 +281,9 @@ export async function runSeed(strapi: any): Promise<void> {
       strapi.log.error(`seed: brand ${def.slug} failed: ${(err as Error).stack || (err as Error).message}`);
     }
   }
+
+  // ---- admin users, their contact rows, and who each vertical writes to ----
+  await seedAdminsAndContacts(strapi, dir, categoryIds);
 
   // ---- vendors (GE Plumbing, Whirlpool ...): own flyers, tied to a vertical and optionally a brand ----
   const vendorDefs: any[] = fs.existsSync(brandsFile) ? JSON.parse(fs.readFileSync(brandsFile, "utf8")).vendors ?? [] : [];

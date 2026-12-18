@@ -22,23 +22,23 @@
 
   /* ---- semantic layer -------------------------------------------------- */
   --text-default: hsl(var(--color-ink));
-  --text-primary: #1B355E;
+  --text-primary: #D9272F;          /* red: links and primary text accents */
   --text-info: #1B355E;
   --text-info-strong: #0F1D34;
 
-  --border-focus: hsl(var(--color-brand-600) / .75);
+  --border-focus: #D9272F;
   --border-primary: hsl(var(--color-brand-700) / .2);
   --border-info: hsl(var(--color-brand-600) / .2);
 
   --bg-surface-primary: hsl(var(--color-brand-200) / .3);
   --bg-surface-info: hsl(var(--color-brand-200) / .3);
 
-  --bg-element-primary: #1B355E;
-  --bg-element-primary-lighter: #27497C;
-  --bg-element-primary-darker: #122540;
+  /* buttons and other primary elements are mSupply RED; navy is the page chrome */
+  --bg-element-primary: #D9272F;
+  --bg-element-primary-lighter: #E5454C;
+  --bg-element-primary-darker: #B81F26;
   --bg-element-dark: #0F1D34;
 
-  /* mSupply red stays the accent, not the button colour */
   --accent-1: #D9272F;        /* red */
   --accent-2: #4A7196;        /* steel blue */
   --accent-4: #C8A14B;        /* gold */

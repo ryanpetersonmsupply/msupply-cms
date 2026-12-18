@@ -9,6 +9,7 @@
       "slug": "marcone-appliance-parts",
       "category": "appliance",
       "displayName": "Marcone Appliance Parts",
+      "logo": "shared/marcone-logo-light.png",
       "tagline": "Flyers, price lists and customer emails for appliance parts",
       "description": "Campaigns, flyers and emails for Marcone Appliance Parts customers and sales reps.",
       "siteTitle": "Marcone Appliance Parts Library",
@@ -19,9 +20,7 @@
       "sortOrder": 1,
       "tags": ["US", "Canada", "Southwest", "Northwest", "Digital", "Sales"],
       "attributes": [
-        { "key": "audience", "label": "Audience", "value": "Customers and sales reps", "kind": "text" },
-        { "key": "regions", "label": "Regions", "value": "US, Canada", "kind": "list" },
-        { "key": "site", "label": "Website", "value": "https://my.marcone.com", "kind": "link" }
+        { "key": "regions", "label": "Regions", "value": "US, Canada", "kind": "list" }
       ]
     },
     {
@@ -29,6 +28,7 @@
       "slug": "marcone-plumbing",
       "category": "plumbing",
       "displayName": "Marcone Plumbing",
+      "logo": "shared/marcone-logo-light.png",
       "tagline": "Plumbing catalogs and flyers",
       "description": "Catalogs and flyers for Marcone Plumbing. Content is added as files become available.",
       "siteTitle": "Marcone Plumbing Library",
@@ -66,7 +66,6 @@
       "aliases": ["Plumb Master"],
       "tags": ["US", "National"],
       "attributes": [
-        { "key": "audience", "label": "Audience", "value": "Customers and sales reps", "kind": "text" },
         { "key": "regions", "label": "Regions", "value": "US", "kind": "list" }
       ]
     },
@@ -94,7 +93,6 @@
       "aliases": ["WB"],
       "tags": ["US", "National"],
       "attributes": [
-        { "key": "audience", "label": "Audience", "value": "Customers and sales reps", "kind": "text" },
         { "key": "regions", "label": "Regions", "value": "US", "kind": "list" }
       ]
     }

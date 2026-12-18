@@ -3,14 +3,15 @@ import { Link, useOutletContext, useParams, useSearchParams } from "react-router
 import { api } from "../api/client";
 import { useAsync } from "../hooks";
 import { Viewer } from "../components/Viewer";
-import { RequestForm } from "../components/RequestForm";
+import { ContactModal } from "../components/ContactModal";
 import { Unavailable } from "./Unavailable";
 import type { BrandContext } from "./BrandLayout";
 
 /**
  * One file. Reached from a brand page (/brand/:brand/assets/:slug), a vertical page (/category/:category/assets/:slug)
  * or a vendor page (/vendor/:vendor/assets/:slug). A PDF opens in the flip-through viewer (?page=n); link files list
- * their links. Outside a brand there is no brand to request from, so the request form is only shown on a brand page.
+ * their links. "Ask about this file" opens the contact modal, which emails the contact for the brand's vertical
+ * (or the vertical or vendor itself when the page was not reached through a brand).
  */
 export function AssetPage() {
   const ctx = useOutletContext<BrandContext | null>();
@@ -23,6 +24,13 @@ export function AssetPage() {
   const brandSlug = brand?.slug ?? null;
   const backTo = brand ? `/brand/${brand.slug}` : category ? `/category/${category}` : vendor ? `/vendor/${vendor}` : "/";
   const backLabel = brand ? brand.displayName : category ? "Back to the vertical" : vendor ? "Back to the vendor" : "All brands";
+
+  // who to write to: the brand carries its vertical's contact; off a brand page we ask the vertical or vendor itself
+  const scopeAside = useAsync(
+    () => (brand ? Promise.resolve(null) : category ? api.getScope({ kind: "category", slug: category }) : vendor ? api.getScope({ kind: "vendor", slug: vendor }) : Promise.resolve(null)),
+    [brandSlug, category, vendor],
+  );
+  const contact = brand?.contact ?? scopeAside.data?.contact ?? null;
 
   const asset = useAsync(() => api.getAsset(brandSlug, slug), [brandSlug, slug]);
   const detail = asset.data && !("unavailable" in asset.data) ? asset.data : null;
@@ -63,10 +71,10 @@ export function AssetPage() {
       <div className="asset-actions cluster">
         {detail.kind === "pdf" && <a className="mu-btn" href={api.downloadUrl(brandSlug, slug)}>Download PDF</a>}
         <button type="button" className="mu-btn mu-btn--outline" onClick={copyLink}>Copy link</button>
-        {brand && <button type="button" className="mu-btn mu-btn--outline" aria-expanded={askOpen} onClick={() => setAskOpen((o) => !o)}>Request this or ask a question</button>}
+        <button type="button" className="mu-btn mu-btn--outline" onClick={() => setAskOpen(true)}>Ask about this file</button>
       </div>
-      {askOpen && brand && (
-        <RequestForm brand={brand.slug} assetSlug={slug} defaultType="asset_request" title={`Request: ${detail.displayName}`} onDone={() => undefined} />
+      {askOpen && (
+        <ContactModal contact={contact} about={brand?.displayName ?? detail.displayName} assetName={detail.displayName} onClose={() => setAskOpen(false)} />
       )}
 
       {detail.links.length > 0 && (

@@ -25,10 +25,22 @@ export interface ApiBrand {
   tags: ApiTag[];
   /** the master category the brand sits under (Appliance, Plumbing ...) */
   category?: { slug: string; name: string; sortOrder?: number } | null;
+  /** who requests from this brand go to (the vertical's contact) */
+  contact?: ApiContact | null;
   attributes: BrandAttribute[];
   noindex: boolean;
   /** when true the brand page offers an Archived view (expired / archived assets stay listed and openable) */
   showArchived: boolean;
+}
+
+/** Who a vertical's requests go to. Mirrors an admin user in Strapi. */
+export interface ApiContact {
+  email: string;
+  firstName: string;
+  lastName?: string | null;
+  /** job title, shown under the name */
+  title?: string | null;
+  photo?: ApiMedia | null;
 }
 
 export interface ApiFacet { value: string; label: string; count: number }
@@ -55,6 +67,8 @@ export interface ApiScope {
   description?: string | null;
   category?: { slug: string; name: string } | null;
   brands: { slug: string; displayName: string }[];
+  /** who requests from this page go to */
+  contact?: ApiContact | null;
 }
 
 export interface ApiLink { label?: string | null; url: string }
@@ -141,4 +155,5 @@ export interface ApiCategory {
   sortOrder?: number;
   brands: { slug: string; displayName: string }[];
   vendors?: { slug: string; name: string }[];
+  contact?: ApiContact | null;
 }

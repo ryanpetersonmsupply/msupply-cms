@@ -10,7 +10,7 @@ export function ScopeAssetPage() {
       <header className="mu-header">
         <div className="mu-header__brand">
           <Link to="/" aria-label="msupply.cms home">
-            <img className="mu-header__logo" src="/msupply-logo.png" alt="msupply.cms" width={153} height={32} draggable={false} />
+            <img className="mu-header__logo" src="/msupply-logo-white.png" alt="msupply.cms" width={153} height={32} draggable={false} />
           </Link>
         </div>
       </header>

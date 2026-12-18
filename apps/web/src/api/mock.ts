@@ -3,7 +3,10 @@
 import { liveStatus, normalizeText, type ApiAssetCard, type ApiAssetDetail, type ApiBrand, type ApiCategory, type ApiFacet, type ApiList, type ApiPageManifest, type ApiScope, type ApiUnavailable, type ApiVendor } from "@msupply/shared";
 import type { ListParams, Scope } from "./client";
 
-const logo = { url: "/marcone-logo.svg" };
+const logo = { url: "/marcone-logo-light.png" };
+
+// the contact behind "Cannot find what you need?" (seeded from seed/admins.json in the real stack)
+const contact = { email: "ryan.peterson@marcone.com", firstName: "Ryan", lastName: "Peterson", title: "Senior Marketing Coordinator", photo: null };
 
 const brands: ApiBrand[] = [
   {
@@ -11,33 +14,29 @@ const brands: ApiBrand[] = [
     tagline: "Literature, flyers and campaigns for appliance parts", description: "Flyers, price lists and customer emails for Marcone Appliance Parts.",
     siteTitle: "Marcone Appliance Parts Library", logo, favicon: { url: "/favicon.ico" }, themePreset: "marcone", themeTokens: {},
     tags: ["US", "Canada", "Southwest", "Northwest", "Digital", "Sales"].map((n) => ({ name: n, slug: n.toLowerCase() })),
-    attributes: [
-      { key: "audience", label: "Audience", value: "Customers and sales reps", kind: "text" },
-      { key: "regions", label: "Regions", value: "US, Canada", kind: "list" },
-      { key: "site", label: "Website", value: "https://my.marcone.com", kind: "link" },
-    ],
-    noindex: true, showArchived: true,
+    attributes: [{ key: "regions", label: "Regions", value: "US, Canada", kind: "list" }],
+    noindex: true, showArchived: true, contact,
   },
   {
     slug: "marcone-plumbing", name: "Marcone Plumbing", displayName: "Marcone Plumbing", category: { slug: "plumbing", name: "Plumbing", sortOrder: 2 },
     tagline: "Plumbing catalogs and flyers", description: "Catalogs and flyers for Marcone Plumbing.",
     siteTitle: "Marcone Plumbing Library", logo, favicon: { url: "/favicon.ico" }, themePreset: "marcone", themeTokens: {},
     tags: [], attributes: [{ key: "vendors", label: "Vendors", value: "GE Plumbing, Delta, Novo", kind: "list" }],
-    noindex: true, showArchived: false,
+    noindex: true, showArchived: false, contact,
   },
   {
     slug: "plumbmaster", name: "Plumbmaster", displayName: "Plumbmaster", category: { slug: "plumbing", name: "Plumbing", sortOrder: 2 },
     tagline: "Plumbmaster brochures and flyers", description: "National brochures and flyers for Plumbmaster.",
     siteTitle: "Plumbmaster Library", logo: { url: "/plumbmaster-logo.png" }, favicon: { url: "/favicon.ico" }, themePreset: "marcone",
     themeTokens: { primary: "#1C7CC1", primaryHover: "#15639B", accent: "#3FA9E0", headerBg: "#10344F", headerText: "#FFFFFF", text: "#28313A" },
-    tags: ["US", "National"].map((n) => ({ name: n, slug: n.toLowerCase() })), attributes: [], noindex: true, showArchived: false,
+    tags: ["US", "National"].map((n) => ({ name: n, slug: n.toLowerCase() })), attributes: [], noindex: true, showArchived: false, contact,
   },
   {
     slug: "wolverine-brass", name: "Wolverine Brass", displayName: "Wolverine Brass", category: { slug: "plumbing", name: "Plumbing", sortOrder: 2 },
     tagline: "Wolverine Brass brochures and flyers", description: "National brochures and flyers for Wolverine Brass.",
     siteTitle: "Wolverine Brass Library", logo: { url: "/wolverine-brass-logo.png" }, favicon: { url: "/favicon.ico" }, themePreset: "marcone",
     themeTokens: { primary: "#F26522", primaryHover: "#D4531A", accent: "#F26522", headerBg: "#3F3F3F", headerText: "#FFFFFF", text: "#3F3F3F" },
-    tags: ["US", "National"].map((n) => ({ name: n, slug: n.toLowerCase() })), attributes: [], noindex: true, showArchived: false,
+    tags: ["US", "National"].map((n) => ({ name: n, slug: n.toLowerCase() })), attributes: [], noindex: true, showArchived: false, contact,
   },
 ];
 
@@ -73,8 +72,8 @@ const assets: MockAsset[] = [
 ].map((a) => ({ ...a, liveStatus: liveStatus({ status: "published", startDate: a.startDate, endDate: a.endDate, archived: a._archived }) }));
 
 const categories: ApiCategory[] = [
-  { slug: "appliance", name: "Appliance", description: "Appliance parts and related businesses", sortOrder: 1, brands: brands.filter((b) => b.category?.slug === "appliance").map((b) => ({ slug: b.slug, displayName: b.displayName })), vendors: vendors.filter((v) => v.category?.slug === "appliance").map((v) => ({ slug: v.slug, name: v.name })) },
-  { slug: "plumbing", name: "Plumbing", description: "Plumbing products and related businesses", sortOrder: 2, brands: brands.filter((b) => b.category?.slug === "plumbing").map((b) => ({ slug: b.slug, displayName: b.displayName })), vendors: vendors.filter((v) => v.category?.slug === "plumbing").map((v) => ({ slug: v.slug, name: v.name })) },
+  { slug: "appliance", name: "Appliance", description: "Appliance parts and related businesses", sortOrder: 1, contact, brands: brands.filter((b) => b.category?.slug === "appliance").map((b) => ({ slug: b.slug, displayName: b.displayName })), vendors: vendors.filter((v) => v.category?.slug === "appliance").map((v) => ({ slug: v.slug, name: v.name })) },
+  { slug: "plumbing", name: "Plumbing", description: "Plumbing products and related businesses", sortOrder: 2, contact, brands: brands.filter((b) => b.category?.slug === "plumbing").map((b) => ({ slug: b.slug, displayName: b.displayName })), vendors: vendors.filter((v) => v.category?.slug === "plumbing").map((v) => ({ slug: v.slug, name: v.name })) },
 ];
 
 const delay = <T,>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 60));
@@ -99,14 +98,14 @@ export const mockApi = {
   getScope(scope: Scope): Promise<ApiScope | null> {
     if (scope.kind === "brand") {
       const b = brands.find((x) => x.slug === scope.slug);
-      return delay(b ? { kind: "brand", slug: b.slug, name: b.displayName, description: b.description, category: b.category ? { slug: b.category.slug, name: b.category.name } : null, brands: [] } : null);
+      return delay(b ? { kind: "brand", slug: b.slug, name: b.displayName, description: b.description, category: b.category ? { slug: b.category.slug, name: b.category.name } : null, brands: [], contact: b.contact ?? null } : null);
     }
     if (scope.kind === "category") {
       const c = categories.find((x) => x.slug === scope.slug);
-      return delay(c ? { kind: "category", slug: c.slug, name: c.name, description: c.description, category: { slug: c.slug, name: c.name }, brands: c.brands } : null);
+      return delay(c ? { kind: "category", slug: c.slug, name: c.name, description: c.description, category: { slug: c.slug, name: c.name }, brands: c.brands, contact } : null);
     }
     const v = vendors.find((x) => x.slug === scope.slug);
-    return delay(v ? { kind: "vendor", slug: v.slug, name: v.name, description: null, category: v.category, brands: v.brand ? [v.brand] : [] } : null);
+    return delay(v ? { kind: "vendor", slug: v.slug, name: v.name, description: null, category: v.category, brands: v.brand ? [v.brand] : [], contact } : null);
   },
 
   listScope(scope: Scope, p: ListParams): Promise<ApiList<ApiAssetCard>> {

@@ -7,6 +7,7 @@
     "slug": { "type": "uid", "targetField": "name", "required": true },
     "description": { "type": "text" },
     "sortOrder": { "type": "integer", "default": 0 },
+    "contact": { "type": "relation", "relation": "manyToOne", "target": "api::contact.contact", "inversedBy": "categories" },
     "brands": { "type": "relation", "relation": "oneToMany", "target": "api::brand.brand", "mappedBy": "category" }
   }
 }

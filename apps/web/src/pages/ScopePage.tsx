@@ -28,7 +28,7 @@ export function ScopePage({ kind }: { kind: "category" | "vendor" }) {
       <header className="mu-header">
         <div className="mu-header__brand">
           <Link to="/" aria-label="msupply.cms home">
-            <img className="mu-header__logo" src="/msupply-logo.png" alt="msupply.cms" width={153} height={32} draggable={false} />
+            <img className="mu-header__logo" src="/msupply-logo-white.png" alt="msupply.cms" width={153} height={32} draggable={false} />
           </Link>
         </div>
       </header>
@@ -50,7 +50,7 @@ export function ScopePage({ kind }: { kind: "category" | "vendor" }) {
           )}
         </section>
 
-        <AssetList scope={scope} basePath={base} emptyText={`${scopeData.name} has no published files right now.`} />
+        <AssetList scope={scope} basePath={base} contact={scopeData.contact} about={scopeData.name} emptyText={`${scopeData.name} has no published files right now.`} />
       </main>
       <Footer />
     </ThemeProvider>

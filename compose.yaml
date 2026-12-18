@@ -47,6 +47,8 @@ x-cms-env: &cms-env
   SEED_DIR: /seed
   SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL-test@msupply.com}
   SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD-Password123}
+  # who "Cannot find what you need?" writes to when a vertical has no contact set
+  CONTACT_EMAIL: ${CONTACT_EMAIL:-ryan.peterson@marcone.com}
 
 services:
   postgres:

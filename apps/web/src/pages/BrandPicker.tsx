@@ -27,7 +27,7 @@ export function BrandPicker() {
 
   return (
     <ThemeProvider theme={{ preset: "msupply", siteTitle: "msupply.cms", noindex: true }}>
-      <header className="mu-header"><div className="mu-header__brand"><img className="mu-header__logo" src="/msupply-logo.png" alt="msupply.cms" width={170} height={36} /></div></header>
+      <header className="mu-header"><div className="mu-header__brand"><img className="mu-header__logo" src="/msupply-logo-white.png" alt="msupply.cms" width={170} height={36} /></div></header>
       <main className="container page">
         <h1 className="heading-lg">msupply.cms</h1>
         <p className="paragraph text-dim">Browse by vertical, by brand or by vendor.</p>

@@ -10,6 +10,8 @@ interface Props {
   statusCounts?: { active: number; archived: number };
   onChange: (patch: Partial<Filters>) => void;
   onClear: () => void;
+  /** opens the "Cannot find what you need?" dialog; sits at the bottom of the sidebar */
+  onContact?: () => void;
 }
 
 function Group({ title, name, items, selected, onToggle }: { title: string; name: string; items: ApiFacet[]; selected: string[]; onToggle: (v: string, on: boolean) => void }) {
@@ -32,7 +34,7 @@ function Group({ title, name, items, selected, onToggle }: { title: string; name
 
 const toggle = (list: string[], v: string, on: boolean) => (on ? [...new Set([...list, v])] : list.filter((x) => x !== v));
 
-export function FilterPanel({ brand, filters, facets, statusCounts, onChange, onClear }: Props) {
+export function FilterPanel({ brand, filters, facets, statusCounts, onChange, onClear, onContact }: Props) {
   const [open, setOpen] = useState(false); // phones: collapsed under one "Filters" header
   const activeCount = filters.vendor.length + filters.type.length + filters.tag.length + filters.brand.length + (filters.status.length === 1 && filters.status[0] === "active" ? 0 : 1);
   return (
@@ -55,6 +57,12 @@ export function FilterPanel({ brand, filters, facets, statusCounts, onChange, on
         <Group title="Type" name="type" items={facets?.types ?? []} selected={filters.type} onToggle={(v, on) => onChange({ type: toggle(filters.type, v, on) })} />
         <Group title="Vendor" name="vendor" items={facets?.vendors ?? []} selected={filters.vendor} onToggle={(v, on) => onChange({ vendor: toggle(filters.vendor, v, on) })} />
         <Group title="Tags" name="tag" items={facets?.tags ?? []} selected={filters.tag} onToggle={(v, on) => onChange({ tag: toggle(filters.tag, v, on) })} />
+        {onContact && (
+          <div className="filters-contact">
+            <p className="paragraph-sm text-dim">Cannot find what you need?</p>
+            <button type="button" className="mu-btn mu-btn--sm" onClick={onContact}>Ask us for it</button>
+          </div>
+        )}
       </div>
     </aside>
   );

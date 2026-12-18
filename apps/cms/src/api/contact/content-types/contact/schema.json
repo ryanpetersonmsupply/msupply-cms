@@ -1,0 +1,14 @@
+{
+  "kind": "collectionType", "collectionName": "contacts",
+  "info": { "singularName": "contact", "pluralName": "contacts", "displayName": "Contact", "description": "The person a vertical's requests go to. Mirrors the admin users in Strapi: the seed creates one contact per admin user (matched by email), and you can add a title and a photo. A vertical points at one contact; the Cannot-find-it form on the site opens an email to them." },
+  "options": { "draftAndPublish": false }, "pluginOptions": {},
+  "attributes": {
+    "email": { "type": "email", "required": true, "unique": true },
+    "firstName": { "type": "string", "required": true },
+    "lastName": { "type": "string" },
+    "title": { "type": "string" },
+    "photo": { "type": "media", "multiple": false, "allowedTypes": ["images"] },
+    "isActive": { "type": "boolean", "default": true },
+    "categories": { "type": "relation", "relation": "oneToMany", "target": "api::category.category", "mappedBy": "contact" }
+  }
+}

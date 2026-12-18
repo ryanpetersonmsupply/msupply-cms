@@ -1,25 +1,31 @@
 import { useEffect, useState, type ReactNode } from "react";
-import type { ApiBrand } from "@msupply/shared";
+import type { ApiBrand, ApiContact } from "@msupply/shared";
 import { api, type Scope } from "../api/client";
 import { useAsync, useDebounced, useFilters } from "../hooks";
 import { AssetCard } from "./AssetCard";
 import { FilterPanel } from "./FilterPanel";
+import { ContactModal } from "./ContactModal";
 
 /**
  * The search box, filters, cards and pager for one scope: a brand page, a vertical page (Appliance, Plumbing) or a
  * vendor page (GE Plumbing). `basePath` is where a card links to, so a file opened from a vertical or vendor page keeps
  * that page in its URL.
  */
-export function AssetList({ scope, basePath, brand, emptyText, children }: {
+export function AssetList({ scope, basePath, brand, contact, about, emptyText, children }: {
   scope: Scope;
   basePath: string;
   /** only on a brand page: used for the Archived filter and the brand's own tag chips */
   brand?: ApiBrand;
+  /** who the "Cannot find what you need?" dialog writes to (the vertical's contact) */
+  contact?: ApiContact | null;
+  /** what the visitor is looking at; used in the email subject */
+  about: string;
   emptyText: string;
-  /** extra block shown under the results (the request form on a brand page) */
+  /** extra block shown under the results */
   children?: ReactNode;
 }) {
   const { filters, update, clear } = useFilters();
+  const [askOpen, setAskOpen] = useState(false);
 
   const [text, setText] = useState(filters.q);
   const debounced = useDebounced(text, 250);
@@ -38,7 +44,8 @@ export function AssetList({ scope, basePath, brand, emptyText, children }: {
 
   return (
     <div className="layout">
-      <FilterPanel brand={brand} filters={filters} facets={list.data?.meta.facets} statusCounts={list.data?.meta.statusCounts} onChange={update} onClear={clear} />
+      <FilterPanel brand={brand} filters={filters} facets={list.data?.meta.facets} statusCounts={list.data?.meta.statusCounts} onChange={update} onClear={clear} onContact={() => setAskOpen(true)} />
+      {askOpen && <ContactModal contact={contact} about={about} onClose={() => setAskOpen(false)} />}
 
       <section aria-live="polite">
         <div className="results-bar">

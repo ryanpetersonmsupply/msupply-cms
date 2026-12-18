@@ -1,6 +1,6 @@
 import {
   liveStatus, looksLikeSku, normalizeSku, normalizeText, validateThemeTokens,
-  type ApiAssetCard, type ApiAssetDetail, type ApiBrand, type ApiFacet, type ApiFacets, type ApiMedia, type ApiPageManifest, type ApiScope, type ApiSearchHit, type ApiVendor, type LiveStatus,
+  type ApiAssetCard, type ApiAssetDetail, type ApiBrand, type ApiFacet, type ApiFacets, type ApiMedia, type ApiPageManifest, type ApiContact, type ApiScope, type ApiSearchHit, type ApiVendor, type LiveStatus,
 } from "@msupply/shared";
 
 const A = "api::asset.asset";
@@ -8,6 +8,14 @@ const B = "api::brand.brand";
 const C = "api::category.category";
 const R = "api::user-request.user-request";
 const V = "api::vendor.vendor";
+/** Falls back to CONTACT_EMAIL (compose default) when a vertical has no contact set, so the form always has somewhere to go. */
+function toContact(c: any): ApiContact | null {
+  if (!c?.email) {
+    const fallback = String(process.env.CONTACT_EMAIL || "").trim();
+    return fallback ? { email: fallback, firstName: "the team", lastName: null, title: null, photo: null } : null;
+  }
+  return { email: c.email, firstName: c.firstName, lastName: c.lastName ?? null, title: c.title ?? null, photo: media(c.photo) };
+}
 
 /** What a list is about: one brand, one vertical (Appliance, Plumbing ...) or one vendor (GE Plumbing, Whirlpool ...). */
 export type ScopeRef = { kind: "brand" | "category" | "vendor"; slug: string };
@@ -28,6 +36,7 @@ function toApiBrand(b: any): ApiBrand {
     slug: b.slug, name: b.name, displayName: b.displayName || b.name, tagline: b.tagline ?? null, description: b.description ?? null,
     siteTitle: b.siteTitle ?? null, logo: media(b.logo), favicon: media(b.favicon),
     category: b.category ? { slug: b.category.slug, name: b.category.name, sortOrder: b.category.sortOrder ?? 0 } : null,
+    contact: toContact(b.category?.contact), // requests go to the vertical's contact
     themePreset: b.themePreset || "marcone", themeTokens: validateThemeTokens(b.themeTokens).tokens,
     tags: (b.tags ?? []).map((t: any) => ({ name: t.name, slug: t.slug })), // the tags this brand owns
     attributes: (b.attributeItems ?? []).map((a: any) => ({ key: a.key, label: a.label, value: a.value, kind: a.kind, sortOrder: a.sortOrder ?? 0 })),
@@ -35,7 +44,8 @@ function toApiBrand(b: any): ApiBrand {
   };
 }
 
-const BRAND_POPULATE = { logo: true, favicon: true, tags: true, attributeItems: true, category: true };
+const CONTACT_POPULATE = { contact: { populate: { photo: true } } };
+const BRAND_POPULATE = { logo: true, favicon: true, tags: true, attributeItems: true, category: { populate: CONTACT_POPULATE } };
 // tags come with their owning brand so an asset only ever shows the tags of the brand it is viewed under
 const ASSET_POPULATE = { vendors: true, assetType: true, tags: { populate: { brand: { select: ["id"] } } }, links: true, coverImage: true, pdf: true, brands: { select: ["id", "slug", "displayName"] } };
 
@@ -140,8 +150,8 @@ export default ({ strapi }: { strapi: any }) => {
 
     /** Master categories (Appliance, Plumbing ...) with the brands under each. */
     async listCategories() {
-      const rows = await db().query(C).findMany({ orderBy: { sortOrder: "asc" }, populate: { brands: { where: { isActive: true }, select: ["slug", "displayName"] } } });
-      return rows.map((c: any) => ({ slug: c.slug, name: c.name, description: c.description ?? null, sortOrder: c.sortOrder ?? 0, brands: (c.brands ?? []).map((b: any) => ({ slug: b.slug, displayName: b.displayName })) }));
+      const rows = await db().query(C).findMany({ orderBy: { sortOrder: "asc" }, populate: { brands: { where: { isActive: true }, select: ["slug", "displayName"] }, ...CONTACT_POPULATE } });
+      return rows.map((c: any) => ({ slug: c.slug, name: c.name, description: c.description ?? null, sortOrder: c.sortOrder ?? 0, contact: toContact(c.contact), brands: (c.brands ?? []).map((b: any) => ({ slug: b.slug, displayName: b.displayName })) }));
     },
 
     /** Plain list (search = false) or ranked search (search = true, needs ?q) of one brand, vertical or vendor. Returns null when it does not exist. */
@@ -187,15 +197,15 @@ export default ({ strapi }: { strapi: any }) => {
     /** The heading block of a vertical or vendor page. */
     async getScope(scope: ScopeRef): Promise<ApiScope | null> {
       if (scope.kind === "category") {
-        const c = await db().query(C).findOne({ where: { slug: scope.slug }, populate: { brands: { where: { isActive: true }, select: ["slug", "displayName"] } } });
-        return c ? { kind: "category", slug: c.slug, name: c.name, description: c.description ?? null, category: { slug: c.slug, name: c.name }, brands: (c.brands ?? []).map((b: any) => ({ slug: b.slug, displayName: b.displayName })) } : null;
+        const c = await db().query(C).findOne({ where: { slug: scope.slug }, populate: { brands: { where: { isActive: true }, select: ["slug", "displayName"] }, ...CONTACT_POPULATE } });
+        return c ? { kind: "category", slug: c.slug, name: c.name, description: c.description ?? null, category: { slug: c.slug, name: c.name }, contact: toContact(c.contact), brands: (c.brands ?? []).map((b: any) => ({ slug: b.slug, displayName: b.displayName })) } : null;
       }
       if (scope.kind === "vendor") {
-        const v = await db().query(V).findOne({ where: { slug: scope.slug }, populate: { category: true, brand: { select: ["slug", "displayName"] } } });
-        return v ? { kind: "vendor", slug: v.slug, name: v.name, description: null, category: v.category ? { slug: v.category.slug, name: v.category.name } : null, brands: v.brand ? [{ slug: v.brand.slug, displayName: v.brand.displayName }] : [] } : null;
+        const v = await db().query(V).findOne({ where: { slug: scope.slug }, populate: { category: { populate: CONTACT_POPULATE }, brand: { select: ["slug", "displayName"] } } });
+        return v ? { kind: "vendor", slug: v.slug, name: v.name, description: null, category: v.category ? { slug: v.category.slug, name: v.category.name } : null, contact: toContact(v.category?.contact), brands: v.brand ? [{ slug: v.brand.slug, displayName: v.brand.displayName }] : [] } : null;
       }
       const b = await brandRow(scope.slug);
-      return b ? { kind: "brand", slug: b.slug, name: b.displayName || b.name, description: b.description ?? null, category: b.category ? { slug: b.category.slug, name: b.category.name } : null, brands: [] } : null;
+      return b ? { kind: "brand", slug: b.slug, name: b.displayName || b.name, description: b.description ?? null, category: b.category ? { slug: b.category.slug, name: b.category.name } : null, contact: toContact(b.category?.contact), brands: [] } : null;
     },
 
     /** Every vendor with the number of live files it has, for the vendor index. */

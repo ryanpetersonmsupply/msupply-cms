@@ -1,11 +1,12 @@
 # Demo content and seeding
 
-`seed/` is a bundle the cms can load on start when `SEED_DEMO=true`. It is the MVP test environment and demo; production runs with `SEED_DEMO=false`.
+`seed/` is a bundle you load on demand with `./seed.sh` (`docker compose run --rm seed`). It is the MVP test environment and demo; `docker compose up` never seeds, and production runs with `SEED_DEMO=false`.
 
 ```
 seed/
   brands.json                        verticals, brands (theme, logo, tags, attribute rows) and vendors
-  shared/                            logos: mSupply, Marcone, Plumbmaster, Wolverine Brass
+  admins.json                        admin users, and the contact row each one becomes
+  shared/                            logos: mSupply, Marcone, Plumbmaster, Wolverine Brass, and contact photos
   marcone-appliance-parts/           10 campaigns from the old static library
     manifest.json                    one item per file: slug, name, description, type, tags, dates, links, pdf, cover, keywords
     pdfs/  covers/
@@ -23,24 +24,53 @@ Every item may carry:
 
 `seed/` is mounted into the cms and seed containers, so files added there are picked up without rebuilding the images. The ingest script writes these entries for you (`docs/ingest.md`).
 
+## Admin users and contacts
+
+`seed/admins.json` is the list of people who run the library:
+
+```json
+[
+  {
+    "email": "ryan.peterson@marcone.com",
+    "firstName": "Ryan",
+    "lastName": "Peterson",
+    "title": "Senior Marketing Coordinator",
+    "photo": "shared/ryan-peterson.png",
+    "superAdmin": true,
+    "allAccess": true,
+    "contactFor": ["appliance", "plumbing"]
+  }
+]
+```
+
+Each entry becomes two things:
+- a **Strapi admin user** (password from `SEED_ADMIN_PASSWORD`, `Password123` by default; a user that already exists keeps the password it has), and
+- a **Contact** row with the same details, which is who "Cannot find what you need?" writes to.
+
+`contactFor` lists the verticals whose contact this person is. `allAccess` writes a brand access row covering every vertical and brand, so they can see all of it in the admin. `photo` is optional.
+
+Set `CONTACT_EMAIL` to catch verticals that have no contact yet; without both, the modal says no contact is set.
+
+The seeded passwords are for demo and review only. Change them before anything real.
+
 ## How it behaves
-- Runs automatically as the one-shot `seed` service in `compose.yaml` once the cms is healthy (`apps/cms/scripts/seed.js` -> `apps/cms/src/seed/index.ts`). `SEED_DEMO=false` turns it into a no-op (production overlay).
+- Runs as the one-shot `seed` service when you ask for it: `./seed.sh`, or `docker compose run --rm seed` (`apps/cms/scripts/seed.js` -> `apps/cms/src/seed/index.ts`). Nothing is loaded by `docker compose up`.
 - **Idempotent**: an asset whose slug already exists is skipped (or, if the manifest lists an extra brand, linked to it). Brands that exist are left alone. Running twice creates nothing new.
 - PDFs and covers are uploaded through Strapi's normal upload path, so the worker then extracts text, part numbers and page images exactly as for real uploads. Appliance Parts fills in over a minute or two.
 - Old campaign ids are kept as slugs, so old share links keep their ids (`/brand/marcone-appliance-parts/assets/2026-install-flyer`).
 - Mapping from the old data: first category becomes the **type**, other categories plus countries and regions become **tags**, start/end dates become the schedule, email links become **links** (with their pasted text so they are searchable). Campaigns with a PDF are `pdf` assets (any email link sits beside the PDF), the rest are `link` assets. Ended campaigns show under Archived because the Appliance Parts brand has `showArchived`.
 
 ## Adding Plumbing content
-See `seed/marcone-plumbing/README.md`. Add PDFs and manifest items, then restart the cms with `SEED_DEMO=true`. An item can belong to several brands (`"brands": ["marcone-plumbing", "marcone-appliance-parts"]`).
+See `seed/marcone-plumbing/README.md`. Add PDFs and manifest items, then run `./seed.sh` again. An item can belong to several brands (`"brands": ["marcone-plumbing", "marcone-appliance-parts"]`).
 
 ## Regenerating the Appliance Parts bundle
 It was generated from `legacy/campaign-library/data/assets.js` and its `assets/` folder by a one-off script (not kept). To add a campaign later, either add an item to `manifest.json` or create it in the Strapi admin (production does not use the seed at all).
 
 ## Starting over in development
 ```
-docker compose run --rm reset
+./reset.sh          # or: docker compose run --rm reset
 ```
-Deletes every asset, user request, tag, vendor, asset type, brand access row, brand and vertical, clears the search tables, then seeds again from `seed/`. The database, the admin user and the uploaded files stay. It only runs with `SEED_RESET=true`, which that service sets, so it cannot fire in production.
+Deletes every asset, user request, tag, vendor, asset type, brand access row, brand, vertical and contact, clears the search tables, then seeds again from `seed/`. The database, the admin user and the uploaded files stay. It only runs with `SEED_RESET=true`, which that service sets, so it cannot fire in production.
 
 Use `docker compose down -v` instead when the database schema itself changed (new fields or collections): that removes the volumes, and the next `up` builds and seeds from scratch.
 
@@ -48,4 +78,4 @@ Use `docker compose down -v` instead when the database schema itself changed (ne
 `pnpm --filter @msupply/cms seed` loads Strapi, runs the seed and exits (see `docs/run-on-laptop.md`). Set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` to also create a demo super admin when none exists (reviews only).
 
 ## Seeding inside the Docker container
-`docker compose exec -e SEED_DEMO=false cms node scripts/seed.js` loads Strapi in the running container, runs the seed and exits (prints the real error on failure). `docker compose restart cms` also re-runs it (the bootstrap starts the seed when `SEED_DEMO` is true).
+`docker compose exec -e SEED_DEMO=true cms node scripts/seed.js` loads Strapi in the running container, runs the seed and exits (prints the real error on failure). `./seed.sh` does the same in a throwaway container.
