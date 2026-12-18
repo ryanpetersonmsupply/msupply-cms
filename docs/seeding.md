@@ -6,7 +6,7 @@
 seed/
   brands.json                        verticals, brands (theme, logo, tags, attribute rows) and vendors
   admins.json                        admin users, and the contact row each one becomes
-  shared/                            logos: mSupply, Marcone, Plumbmaster, Wolverine Brass, and contact photos
+  shared/                            logos (a light and a dark version per brand, plus mSupply) and contact photos
   marcone-appliance-parts/           10 campaigns from the old static library
     manifest.json                    one item per file: slug, name, description, type, tags, dates, links, pdf, cover, keywords
     pdfs/  covers/
@@ -16,8 +16,15 @@ seed/
   ge-plumbing/                       vendor-owned: the GE water heater guide (no brand)
 ```
 
+A brand in `brands.json` carries:
+- `countries`: **required**, `["US"]`, `["CA"]` or both. The seeder creates the Country rows (US, Canada) first and links them.
+- `logo`: the logo for light backgrounds (page hero).
+- `logoOnDark`: the light-ink logo for the dark header bar. Leave it out and the header shows the brand name instead.
+- `tags`: the tags the brand owns. Country names are ignored here, since country is its own field now.
+
 Every item may carry:
 - `brands`: brand slugs it belongs to. **Leave it empty and give `vendors` instead for a vendor-owned file.**
+- `countries`: where the file applies. Left out, the seeder reads "US" or "Canada" off the item's tags; with neither, the file applies to every country its brands operate in.
 - `vendors`: vendor names on the file. Several are allowed, so one search for a vendor finds all of its files.
 - `category`: the vertical, when no brand settles it (a vendor-owned file).
 - `keywords`: product phrases ("4ft drain hose"). The worker adds what it finds in the PDF to whatever is listed here.

@@ -12,7 +12,7 @@ const brands: ApiBrand[] = [
   {
     slug: "marcone-appliance-parts", name: "Marcone Appliance Parts", displayName: "Marcone Appliance Parts", category: { slug: "appliance", name: "Appliance", sortOrder: 1 },
     tagline: "Literature, flyers and campaigns for appliance parts", description: "Flyers, price lists and customer emails for Marcone Appliance Parts.",
-    siteTitle: "Marcone Appliance Parts Library", logo, favicon: { url: "/favicon.ico" }, themePreset: "marcone", themeTokens: {},
+    siteTitle: "Marcone Appliance Parts Library", logo, logoOnDark, favicon: { url: "/favicon.ico" }, themePreset: "marcone", themeTokens: {}, countries: [US, CA],
     tags: ["US", "Canada", "Southwest", "Northwest", "Digital", "Sales"].map((n) => ({ name: n, slug: n.toLowerCase() })),
     attributes: [{ key: "regions", label: "Regions", value: "US, Canada", kind: "list" }],
     noindex: true, showArchived: true, contact,
@@ -20,21 +20,21 @@ const brands: ApiBrand[] = [
   {
     slug: "marcone-plumbing", name: "Marcone Plumbing", displayName: "Marcone Plumbing", category: { slug: "plumbing", name: "Plumbing", sortOrder: 2 },
     tagline: "Plumbing catalogs and flyers", description: "Catalogs and flyers for Marcone Plumbing.",
-    siteTitle: "Marcone Plumbing Library", logo, favicon: { url: "/favicon.ico" }, themePreset: "marcone", themeTokens: {},
+    siteTitle: "Marcone Plumbing Library", logo, logoOnDark, favicon: { url: "/favicon.ico" }, themePreset: "marcone", themeTokens: {}, countries: [US],
     tags: [], attributes: [{ key: "vendors", label: "Vendors", value: "GE Plumbing, Delta, Novo", kind: "list" }],
     noindex: true, showArchived: false, contact,
   },
   {
     slug: "plumbmaster", name: "Plumbmaster", displayName: "Plumbmaster", category: { slug: "plumbing", name: "Plumbing", sortOrder: 2 },
     tagline: "Plumbmaster brochures and flyers", description: "National brochures and flyers for Plumbmaster.",
-    siteTitle: "Plumbmaster Library", logo: { url: "/plumbmaster-logo.png" }, favicon: { url: "/favicon.ico" }, themePreset: "marcone",
+    siteTitle: "Plumbmaster Library", logo: { url: "/plumbmaster-logo.png" }, logoOnDark: { url: "/plumbmaster-logo-on-dark.png" }, favicon: { url: "/favicon.ico" }, themePreset: "marcone", countries: [US],
     themeTokens: { primary: "#1C7CC1", primaryHover: "#15639B", accent: "#3FA9E0", headerBg: "#10344F", headerText: "#FFFFFF", text: "#28313A" },
     tags: ["US", "National"].map((n) => ({ name: n, slug: n.toLowerCase() })), attributes: [], noindex: true, showArchived: false, contact,
   },
   {
     slug: "wolverine-brass", name: "Wolverine Brass", displayName: "Wolverine Brass", category: { slug: "plumbing", name: "Plumbing", sortOrder: 2 },
     tagline: "Wolverine Brass brochures and flyers", description: "National brochures and flyers for Wolverine Brass.",
-    siteTitle: "Wolverine Brass Library", logo: { url: "/wolverine-brass-logo.png" }, favicon: { url: "/favicon.ico" }, themePreset: "marcone",
+    siteTitle: "Wolverine Brass Library", logo: { url: "/wolverine-brass-logo.png" }, logoOnDark: { url: "/wolverine-brass-logo-on-dark.png" }, favicon: { url: "/favicon.ico" }, themePreset: "marcone", countries: [US],
     themeTokens: { primary: "#F26522", primaryHover: "#D4531A", accent: "#F26522", headerBg: "#3F3F3F", headerText: "#FFFFFF", text: "#3F3F3F" },
     tags: ["US", "National"].map((n) => ({ name: n, slug: n.toLowerCase() })), attributes: [], noindex: true, showArchived: false, contact,
   },
@@ -52,21 +52,27 @@ function pageSvg(title: string, n: number): string {
 
 const ref = (slug: string) => ({ slug, name: brands.find((b) => b.slug === slug)?.displayName ?? slug });
 
+/** Every country covered by the given brands, in a fixed order. */
+const allCountries = (slugs: string[]) => {
+  const codes = new Set(slugs.flatMap((s) => brands.find((b) => b.slug === s)?.countries ?? []).map((c) => c.code));
+  return [US, CA].filter((c) => codes.has(c.code));
+};
+
 interface MockAsset extends ApiAssetDetail { _pages: number; _archived: boolean; _category: string }
 const mk = (slug: string, name: string, over: Partial<MockAsset>): MockAsset => ({
-  slug, displayName: name, description: "", kind: "pdf", vendors: [], brands: [ref("marcone-appliance-parts")], keywords: [], type: "Flyer", tags: ["US"],
+  slug, displayName: name, description: "", kind: "pdf", vendors: [], brands: [ref("marcone-appliance-parts")], keywords: [], type: "Flyer", tags: [], countries: ["US"],
   cover: { url: pageSvg(name, 1) }, pageCount: 6, startDate: null, endDate: null, liveStatus: "live", links: [], pdfUrl: "#",
   _pages: 6, _archived: false, _category: "appliance", ...over,
 });
 
 const assets: MockAsset[] = [
-  mk("2026-install-flyer", "2026 Install Flyer", { description: "Install parts price list, good through December 31, 2026.", tags: ["US", "Sales"], startDate: "2026-06-01", endDate: "2026-12-31", _pages: 4 }),
-  mk("r600a-in-stock", "R600a In Stock", { description: "ChemPenn R-600a refrigerant is in stock and ready to ship.", tags: ["US", "Sales"], startDate: "2026-08-13", _pages: 1 }),
+  mk("2026-install-flyer", "2026 Install Flyer", { description: "Install parts price list, good through December 31, 2026.", tags: ["Sales"], startDate: "2026-06-01", endDate: "2026-12-31", _pages: 4 }),
+  mk("r600a-in-stock", "R600a In Stock", { description: "ChemPenn R-600a refrigerant is in stock and ready to ship.", tags: ["Sales"], startDate: "2026-08-13", _pages: 1 }),
   mk("holiday-shipping-update", "Holiday Shipping Update", { description: "Holiday shipping schedule and cutoff reminders.", type: "Operations", startDate: "2026-11-01", endDate: "2027-01-07", _pages: 1 }),
-  mk("houston-ship-out-branch", "Houston Ship Out Branch", { description: "Marcone Houston-Vantage is now a full ship-out location.", type: "Branch", tags: ["US", "Southwest", "Operations"], startDate: "2026-11-30", endDate: "2026-12-14", links: [{ url: "https://example.com/email", label: "Email" }] }),
-  mk("mymarcone-next-customer-beta-launch", "myMarcone NEXT Customer Beta Launch", { description: "Customers are invited to join the myMarcone NEXT beta.", kind: "link", type: "Industry", tags: ["US", "Digital"], startDate: "2026-11-06", links: [{ url: "https://example.com/beta", label: "Email" }], pageCount: null, _pages: 0 }),
-  mk("plumbmaster-facility-brochure", "Plumbmaster Facility Brochure", { description: "National brochure for the Plumbmaster brand.", type: "Brochure", tags: ["US", "National"], brands: [ref("plumbmaster")], _category: "plumbing", keywords: ["facility brochure"], _pages: 16 }),
-  mk("wb-press-fittings-brochure", "WB Press Fittings Brochure", { description: "National brochure for Wolverine Brass press fittings.", type: "Brochure", tags: ["US", "National"], brands: [ref("wolverine-brass")], _category: "plumbing", keywords: ["press fittings", "4ft drain hose"], _pages: 12 }),
+  mk("houston-ship-out-branch", "Houston Ship Out Branch", { description: "Marcone Houston-Vantage is now a full ship-out location.", type: "Branch", tags: ["Southwest", "Operations"], startDate: "2026-11-30", endDate: "2026-12-14", links: [{ url: "https://example.com/email", label: "Email" }] }),
+  mk("mymarcone-next-customer-beta-launch", "myMarcone NEXT Customer Beta Launch", { description: "Customers are invited to join the myMarcone NEXT beta.", kind: "link", type: "Industry", tags: ["Digital"], startDate: "2026-11-06", links: [{ url: "https://example.com/beta", label: "Email" }], pageCount: null, _pages: 0 }),
+  mk("plumbmaster-facility-brochure", "Plumbmaster Facility Brochure", { description: "National brochure for the Plumbmaster brand.", type: "Brochure", tags: ["National"], brands: [ref("plumbmaster")], _category: "plumbing", keywords: ["facility brochure"], _pages: 16 }),
+  mk("wb-press-fittings-brochure", "WB Press Fittings Brochure", { description: "National brochure for Wolverine Brass press fittings.", type: "Brochure", tags: ["National"], brands: [ref("wolverine-brass")], _category: "plumbing", keywords: ["press fittings", "4ft drain hose"], _pages: 12 }),
   // vendor-owned: no brand at all, shown on the Plumbing vertical page and the GE Plumbing vendor page
   mk("2026-ge-electric-water-heater-product-guide", "2026 GE Electric Water Heater Product Guide", { description: "GE 2026 electric water heater product guide.", type: "Product Guide", tags: [], brands: [], vendors: [{ name: "GE Plumbing", slug: "ge-plumbing" }], _category: "plumbing", keywords: ["electric water heater", "50gal electric water heater"], _pages: 11 }),
 ].map((a) => ({ ...a, liveStatus: liveStatus({ status: "published", startDate: a.startDate, endDate: a.endDate, archived: a._archived }) }));
@@ -98,14 +104,14 @@ export const mockApi = {
   getScope(scope: Scope): Promise<ApiScope | null> {
     if (scope.kind === "brand") {
       const b = brands.find((x) => x.slug === scope.slug);
-      return delay(b ? { kind: "brand", slug: b.slug, name: b.displayName, description: b.description, category: b.category ? { slug: b.category.slug, name: b.category.name } : null, brands: [], contact: b.contact ?? null } : null);
+      return delay(b ? { kind: "brand", slug: b.slug, name: b.displayName, description: b.description, category: b.category ? { slug: b.category.slug, name: b.category.name } : null, brands: [], contact: b.contact ?? null, countries: b.countries } : null);
     }
     if (scope.kind === "category") {
       const c = categories.find((x) => x.slug === scope.slug);
-      return delay(c ? { kind: "category", slug: c.slug, name: c.name, description: c.description, category: { slug: c.slug, name: c.name }, brands: c.brands, contact } : null);
+      return delay(c ? { kind: "category", slug: c.slug, name: c.name, description: c.description, category: { slug: c.slug, name: c.name }, brands: c.brands, contact, countries: allCountries(c.brands.map((x) => x.slug)) } : null);
     }
     const v = vendors.find((x) => x.slug === scope.slug);
-    return delay(v ? { kind: "vendor", slug: v.slug, name: v.name, description: null, category: v.category, brands: v.brand ? [v.brand] : [], contact } : null);
+    return delay(v ? { kind: "vendor", slug: v.slug, name: v.name, description: null, category: v.category, brands: v.brand ? [v.brand] : [], contact, countries: v.brand ? allCountries([v.brand.slug]) : [US, CA] } : null);
   },
 
   listScope(scope: Scope, p: ListParams): Promise<ApiList<ApiAssetCard>> {
@@ -114,12 +120,12 @@ export const mockApi = {
     const wantActive = !p.status?.length || p.status.includes("active");
     const wantArchived = !!b?.showArchived && !!p.status?.includes("archived");
     const q = p.q?.trim() ? normalizeText(p.q) : "";
-    const pass = (a: MockAsset, skip?: "vendor" | "type" | "tag" | "brand") =>
+    const country = (p.country ?? "").toUpperCase();
       (!q || normalizeText([a.displayName, a.description, a.type, ...a.tags, ...a.keywords, ...a.vendors.map((v) => v.name), ...a.brands.map((x) => x.name)].join(" ")).includes(q)) &&
       (skip === "vendor" || !p.vendor?.length || a.vendors.some((v) => p.vendor!.includes(v.name))) &&
       (skip === "brand" || !p.brand?.length || a.brands.some((x) => p.brand!.includes(x.name))) &&
       (skip === "type" || !p.type?.length || (a.type != null && p.type.includes(a.type))) &&
-      (skip === "tag" || !p.tag?.length || a.tags.some((t) => p.tag!.includes(t)));
+      (skip === "country" || !country || !a.countries.length || a.countries.includes(country)) &&
     const live = (a: MockAsset) => a.liveStatus === "live";
     const rows = mine.filter((a) => pass(a) && ((wantActive && live(a)) || (wantArchived && !live(a))));
     const base = mine.filter((a) => pass(a));

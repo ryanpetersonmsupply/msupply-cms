@@ -1,0 +1,12 @@
+{
+  "kind": "collectionType", "collectionName": "countries",
+  "info": { "singularName": "country", "pluralName": "countries", "displayName": "Country", "description": "A country the library operates in (US, Canada). Every brand must have at least one. It is the high-level selector on the public pages, above the regions." },
+  "options": { "draftAndPublish": false }, "pluginOptions": {},
+  "attributes": {
+    "code": { "type": "string", "required": true, "unique": true },
+    "name": { "type": "string", "required": true },
+    "sortOrder": { "type": "integer", "default": 0 },
+    "brands": { "type": "relation", "relation": "manyToMany", "target": "api::brand.brand", "mappedBy": "countries" },
+    "assets": { "type": "relation", "relation": "manyToMany", "target": "api::asset.asset", "mappedBy": "countries" }
+  }
+}

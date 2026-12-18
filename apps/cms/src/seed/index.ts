@@ -9,8 +9,10 @@
 // library empty and the log says exactly which part failed.
 import fs from "node:fs";
 import path from "node:path";
+import { COUNTRIES, countryCode } from "@msupply/shared";
 
 const A = "api::asset.asset";
+const COUNTRY = "api::country.country";
 const B = "api::brand.brand";
 const TAG = "api::tag.tag";
 const CATEGORY = "api::category.category";
@@ -120,7 +122,7 @@ export async function resetContent(strapi: any): Promise<void> {
   const order: [string, string][] = [
     [A, "assets"], ["api::user-request.user-request", "user requests"], [TAG, "tags"], [VENDOR, "vendors"],
     [TYPE, "asset types"], ["api::brand-access.brand-access", "brand access rows"], [B, "brands"], [CATEGORY, "verticals"],
-    ["api::contact.contact", "contacts"],
+    ["api::contact.contact", "contacts"], [COUNTRY, "countries"],
   ];
   for (const [uid, label] of order) {
     await step(strapi, `reset: ${label}`, async () => {
@@ -217,6 +219,26 @@ export async function runSeed(strapi: any): Promise<void> {
   // ---- brands ----
   const brandsFile = path.join(dir, "brands.json");
   const brandDefs: any[] = fs.existsSync(brandsFile) ? JSON.parse(fs.readFileSync(brandsFile, "utf8")).brands ?? [] : [];
+  // ---- countries (US, Canada): the high-level selector. Every brand must name at least one. ----
+  const countryIds: Record<string, number> = {};
+  for (const c of COUNTRIES) {
+    await step(strapi, `country ${c.code}`, async () => {
+      let row = await strapi.db.query(COUNTRY).findOne({ where: { code: c.code } });
+      if (!row) row = await strapi.db.query(COUNTRY).create({ data: { code: c.code, name: c.name, sortOrder: COUNTRIES.indexOf(c) } });
+      countryIds[c.code] = row.id;
+    });
+  }
+  /** "US", "us", "Canada" -> the country row id. Unknown names are dropped with a warning. */
+  const countryIdsFor = (list: any, label: string): number[] => {
+    const ids: number[] = [];
+    for (const raw of list ?? []) {
+      const code = countryCode(String(raw));
+      if (code && countryIds[code]) ids.push(countryIds[code]);
+      else strapi.log.warn(`seed: ${label}: unknown country "${raw}"`);
+    }
+    return [...new Set(ids)];
+  };
+
   // master categories (Appliance, Plumbing); each brand sits under one
   const categoryIds: Record<string, number> = {};
   for (const cat of (fs.existsSync(brandsFile) ? JSON.parse(fs.readFileSync(brandsFile, "utf8")).categories ?? [] : [])) {
@@ -228,10 +250,12 @@ export async function runSeed(strapi: any): Promise<void> {
   }
   // each brand may name its own logo file ("logo": "shared/plumbmaster-logo.png"); the rest fall back to the Marcone logo
   const uploadedLogos = new Map<string, any>();
-  async function logoFor(def: any) {
-    const rel = def.logo || path.join("shared", "marcone-logo.svg");
+  /** Uploads a logo once and reuses it. `which` picks the variant: "logo" for light backgrounds, "logoOnDark" for dark ones. */
+  async function logoFor(def: any, which: "logo" | "logoOnDark") {
+    const rel = which === "logo" ? (def.logo || path.join("shared", "marcone-logo.svg")) : def.logoOnDark;
+    if (!rel) return null; // no dark-background logo: the header shows the brand name instead
     const file = path.join(dir, rel);
-    if (!fs.existsSync(file)) return null;
+    if (!fs.existsSync(file)) { strapi.log.warn(`seed: ${def.slug}: ${which} file ${rel} not found`); return null; }
     if (!uploadedLogos.has(rel)) {
       let up: any = null;
       await step(strapi, `upload logo ${rel}`, async () => { up = await upload(strapi, file); });
@@ -239,17 +263,18 @@ export async function runSeed(strapi: any): Promise<void> {
     }
     return uploadedLogos.get(rel) ?? null;
   }
-  const BRAND_POP = { tags: { select: ["id"] }, attributeItems: true, logo: { select: ["id"] }, category: { select: ["id"] } };
+  const BRAND_POP = { tags: { select: ["id"] }, attributeItems: true, logo: { select: ["id"] }, logoOnDark: { select: ["id"] }, countries: { select: ["id"] }, category: { select: ["id"] } };
   for (const def of brandDefs) {
     try {
       let brand = await strapi.db.query(B).findOne({ where: { slug: def.slug } });
       if (!brand) {
-        // 1. the row itself, plain fields only
+        // 1. the row itself: plain fields, plus the countries the brand lifecycle insists on
         const made = await strapi.documents(B).create({
           data: {
             name: def.name, slug: def.slug, displayName: def.displayName ?? def.name, tagline: def.tagline ?? null, description: def.description ?? null,
             siteTitle: def.siteTitle ?? null, themePreset: def.themePreset ?? "marcone", themeTokens: def.themeTokens ?? {},
             showArchived: !!def.showArchived, noindex: def.noindex !== false, isActive: true, sortOrder: def.sortOrder ?? 0, hostnames: def.hostnames ?? null,
+            countries: countryIdsFor(def.countries?.length ? def.countries : ["US"], `brand ${def.slug}`),
           },
         });
         strapi.log.info(`seed: brand ${def.slug} created`);
@@ -261,7 +286,7 @@ export async function runSeed(strapi: any): Promise<void> {
       if ((def.tags ?? []).length && !(brand.tags ?? []).length) {
         await step(strapi, `${def.slug}: tags`, async () => {
           const ids: number[] = [];
-          for (const t of def.tags) { const row = await findOrCreateTag(strapi, t, brand.id); if (row) ids.push(row.id); } // each tag is created under this brand
+          for (const t of def.tags.filter((x: string) => !countryCode(x))) { const row = await findOrCreateTag(strapi, t, brand.id); if (row) ids.push(row.id); } // each tag is created under this brand; countries are not tags
         });
       }
       if (def.category && categoryIds[def.category] && !brand.category) {
@@ -273,9 +298,19 @@ export async function runSeed(strapi: any): Promise<void> {
           await setComponents(strapi, B, brand.documentId, { attributeItems: items });
         });
       }
+      // every brand names at least one country; without one the public pages have no selector and the admin refuses edits
+      if (!(brand.countries ?? []).length) {
+        const ids = countryIdsFor(def.countries, `brand ${def.slug}`);
+        if (!ids.length) strapi.log.warn(`seed: brand ${def.slug} has no countries; add "countries": ["US"] to brands.json`);
+        else await step(strapi, `${def.slug}: countries`, () => setRelations(strapi, B, brand.id, { countries: ids }));
+      }
       if (!brand.logo) {
-        const file = await logoFor(def);
+        const file = await logoFor(def, "logo");
         if (file) await step(strapi, `${def.slug}: logo`, () => setRelations(strapi, B, brand.id, { logo: file.id }));
+      }
+      if (!brand.logoOnDark) {
+        const file = await logoFor(def, "logoOnDark");
+        if (file) await step(strapi, `${def.slug}: logo for dark backgrounds`, () => setRelations(strapi, B, brand.id, { logoOnDark: file.id }));
       }
     } catch (err) {
       strapi.log.error(`seed: brand ${def.slug} failed: ${(err as Error).stack || (err as Error).message}`);
@@ -295,7 +330,7 @@ export async function runSeed(strapi: any): Promise<void> {
   }
 
   // ---- assets, per brand folder ----
-  const ASSET_POP = { category: { select: ["id"] }, brands: { select: ["id"] }, links: true, coverImage: { select: ["id"] }, pdf: { select: ["id"] }, vendors: { select: ["id"] }, assetType: { select: ["id"] }, tags: { select: ["id"] } };
+  const ASSET_POP = { category: { select: ["id"] }, brands: { select: ["id"] }, links: true, coverImage: { select: ["id"] }, pdf: { select: ["id"] }, vendors: { select: ["id"] }, assetType: { select: ["id"] }, tags: { select: ["id"] }, countries: { select: ["id"] } };
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
     const manifestPath = path.join(dir, entry.name, "manifest.json");
@@ -343,10 +378,17 @@ export async function runSeed(strapi: any): Promise<void> {
             if (ids.length) rel.vendors = ids;
           }
           if ((item.keywords ?? []).length && !(Array.isArray(asset.keywords) && asset.keywords.length)) rel.keywords = item.keywords;
+          // countries: stated on the item, else read off its tags ("US", "Canada"). None means it applies everywhere its brands do.
+          if (!(asset.countries ?? []).length) {
+            const named = item.countries?.length ? item.countries : (item.tags ?? []).filter((t: string) => countryCode(t));
+            const ids = countryIdsFor(named, `asset ${item.slug}`);
+            if (ids.length) rel.countries = ids;
+          }
           if (item.type && !asset.assetType) rel.assetType = (await findOrCreateIn(strapi, TYPE, item.type, verticalId))?.id;
           if ((item.tags ?? []).length && !(asset.tags ?? []).length) {
             const tagIds: number[] = [];
-            for (const t of item.tags) for (const b of brands) { const row = await findOrCreateTag(strapi, t, b.id); if (row) tagIds.push(row.id); } // each brand owns its own copy of the tag
+            // country names are not tags any more: they are the country selector
+            for (const t of item.tags.filter((x: string) => !countryCode(x))) for (const b of brands) { const row = await findOrCreateTag(strapi, t, b.id); if (row) tagIds.push(row.id); } // each brand owns its own copy of the tag
             if (tagIds.length) rel.tags = tagIds;
           }
         });

@@ -18,11 +18,16 @@ export interface ApiBrand {
   tagline?: string | null;
   description?: string | null;
   siteTitle?: string | null;
+  /** the logo for light backgrounds (dark ink) */
   logo?: ApiMedia | null;
+  /** the logo for dark backgrounds (light ink). Absent means no logo is shown there. */
+  logoOnDark?: ApiMedia | null;
   favicon?: ApiMedia | null;
   themePreset: ThemePreset;
   themeTokens: BrandThemeTokens;
   tags: ApiTag[];
+  /** countries the brand operates in, at least one. Drives the high-level country selector. */
+  countries: ApiCountryRef[];
   /** the master category the brand sits under (Appliance, Plumbing ...) */
   category?: { slug: string; name: string; sortOrder?: number } | null;
   /** who requests from this brand go to (the vertical's contact) */
@@ -43,8 +48,11 @@ export interface ApiContact {
   photo?: ApiMedia | null;
 }
 
+/** A country as it travels through the API ("US" / "United States"). */
+export interface ApiCountryRef { code: string; name: string }
+
 export interface ApiFacet { value: string; label: string; count: number }
-export interface ApiFacets { vendors: ApiFacet[]; types: ApiFacet[]; tags: ApiFacet[]; brands: ApiFacet[] }
+export interface ApiFacets { vendors: ApiFacet[]; types: ApiFacet[]; tags: ApiFacet[]; brands: ApiFacet[]; countries: ApiFacet[] }
 
 export interface ApiVendorRef { name: string; slug: string }
 export interface ApiBrandRef { name: string; slug: string }
@@ -69,6 +77,8 @@ export interface ApiScope {
   brands: { slug: string; displayName: string }[];
   /** who requests from this page go to */
   contact?: ApiContact | null;
+  /** countries covered by this page's files, for the country selector */
+  countries: ApiCountryRef[];
 }
 
 export interface ApiLink { label?: string | null; url: string }
@@ -86,6 +96,8 @@ export interface ApiAssetCard {
   keywords: string[];
   type?: string | null;
   tags: string[];
+  /** countries the file applies to. Empty means every country the brand operates in. */
+  countries: string[];
   cover?: ApiMedia | null;
   pageCount?: number | null;
   startDate?: string | null;

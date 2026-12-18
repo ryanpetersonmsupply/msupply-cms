@@ -26,8 +26,14 @@ Open the asset, upload the new PDF into **Pdf** and Save. The web address stays 
 ## Share a link
 Every file has a clean address: `https://<site>/brand/<brand>/assets/<name>`. In the viewer, "Copy link" copies it including the current page. Pasting it into Teams or email shows the title and cover.
 
-## Brand page, tags and attributes
-Under **Brand** you can edit a brand's tagline, theme options, the **Tags** shown as quick filters on its page, and **Attribute items** (rows of info shown on its page, for example Vendors or Website).
+## Brand page, logos and countries
+Under **Brand** you can edit a brand's tagline, theme options and the **Tags** it owns (tags appear in the filters on its page).
+
+**Two logos.** **Logo** is the one for light backgrounds, used in the page hero. **Logo on dark** is the light-ink version, used in the dark header bar. A brand with no dark version shows its name in the header instead; nothing is ever put on a white patch to force a logo to work.
+
+**Countries** is required: pick United States, Canada, or both. It drives the selector above the results on the public page, and the regions offered under it. A brand with no country cannot be saved.
+
+**Regions** are not a field. A region is a tag on a file (Southwest, Quebec and so on); the public page lists the selected country's regions and ticks the matching tag.
 
 ## Cannot find what you need: contacts
 Every page has a "Cannot find what you need?" button at the bottom of the filters, and every file page has "Ask about this file". Both open a full-screen form, and the Open email button hands the visitor's own mail app a message that is already filled in. Nothing is stored: the reply thread lives in the contact's inbox.
@@ -39,6 +45,8 @@ Who it is addressed to comes from **Contact**, under each **Category** (vertical
 
 ## Verticals and business units
 Each brand sits under a vertical (Appliance or Plumbing). When you create an asset, pick the **Category** (vertical) and **Brands**; the brand list shows the vertical first, for example `Appliance / Marcone Appliance Parts`. You only see the verticals and brands you were assigned.
+
+On an asset, **Countries** says where that file applies. Leave it empty and it applies everywhere its brands operate, which is usually what you want for a national flyer.
 
 ## Vendors
 A **Vendor** is a company whose files we carry (GE Plumbing, Whirlpool, Delta). On an asset, add every vendor the file is about: someone searching that vendor then finds all of its files. A vendor can also **own** a file: a flyer for a product that is not ours. Give it the vendor, leave **Brands** empty, and pick the **Category** (vertical). It then shows on the vertical page and the vendor page, not under one of our brands.

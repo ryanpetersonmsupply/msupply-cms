@@ -10,6 +10,8 @@ export const USE_MOCK = (import.meta.env.VITE_USE_MOCK as string | undefined) ==
 
 export interface ListParams {
   q?: string;
+  /** country code from the high-level selector ("US", "CA"). Empty means every country. */
+  country?: string;
   vendor?: string[];
   type?: string[];
   tag?: string[];
@@ -77,7 +79,7 @@ export const api = {
     const path = p.q?.trim() ? "search" : "assets";
     return getJson<ApiList<ApiAssetCard>>(
       `${scopePath(scope)}/${path}${qs({
-        q: p.q?.trim(), vendor: p.vendor, type: p.type, tag: p.tag, brand: p.brand, status: p.status, page: p.page, pageSize: p.pageSize,
+        q: p.q?.trim(), country: p.country || undefined, vendor: p.vendor, type: p.type, tag: p.tag, brand: p.brand, status: p.status, page: p.page, pageSize: p.pageSize,
       })}`,
     );
   },

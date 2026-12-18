@@ -19,8 +19,18 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]): AsyncState<T
   return state;
 }
 
-/** Filters live in the URL so a filtered view can be shared:  ?q=&vendor=a,b&type=&tag=&status=active,archived&page= */
-export interface Filters { q: string; vendor: string[]; type: string[]; tag: string[]; brand: string[]; status: string[]; page: number }
+/** Filters live in the URL so a filtered view can be shared:  ?country=US&q=&vendor=a,b&type=&tag=&status=active,archived&page= */
+export interface Filters {
+  q: string;
+  /** the high-level country selector: "US", "CA", or "" for every country. Regions sit under it. */
+  country: string;
+  vendor: string[];
+  type: string[];
+  tag: string[];
+  brand: string[];
+  status: string[];
+  page: number;
+}
 
 const csv = (v: string | null) => (v ? v.split(",").map((s) => s.trim()).filter(Boolean) : []);
 
@@ -28,6 +38,7 @@ export function useFilters() {
   const [params, setParams] = useSearchParams();
   const filters = useMemo<Filters>(() => ({
     q: params.get("q") ?? "",
+    country: (params.get("country") ?? "").toUpperCase(),
     vendor: csv(params.get("vendor")),
     type: csv(params.get("type")),
     tag: csv(params.get("tag")),
@@ -41,6 +52,7 @@ export function useFilters() {
     if (!opts?.keepPage && !("page" in patch)) next.page = 1;
     const p = new URLSearchParams();
     if (next.q) p.set("q", next.q);
+    if (next.country) p.set("country", next.country);
     if (next.vendor.length) p.set("vendor", next.vendor.join(","));
     if (next.type.length) p.set("type", next.type.join(","));
     if (next.tag.length) p.set("tag", next.tag.join(","));

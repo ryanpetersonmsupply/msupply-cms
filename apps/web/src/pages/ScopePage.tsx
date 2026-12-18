@@ -27,13 +27,17 @@ export function ScopePage({ kind }: { kind: "category" | "vendor" }) {
     <ThemeProvider theme={{ preset: "msupply", siteTitle: `${scopeData.name} | msupply.cms`, noindex: true }}>
       <header className="mu-header">
         <div className="mu-header__brand">
+          <Link className="back-link" to="/" aria-label="All brands">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M19 12H5" /><path d="m12 19-7-7 7-7" />
+            </svg>
+          </Link>
           <Link to="/" aria-label="msupply.cms home">
             <img className="mu-header__logo" src="/msupply-logo-white.png" alt="msupply.cms" width={153} height={32} draggable={false} />
           </Link>
         </div>
       </header>
       <main className="container page">
-        <p><Link to="/">&larr; All brands</Link></p>
         <section className="brand-hero">
           <h1 className="display">{scopeData.name}</h1>
           <p className="paragraph text-dim">
@@ -50,7 +54,7 @@ export function ScopePage({ kind }: { kind: "category" | "vendor" }) {
           )}
         </section>
 
-        <AssetList scope={scope} basePath={base} contact={scopeData.contact} about={scopeData.name} emptyText={`${scopeData.name} has no published files right now.`} />
+        <AssetList scope={scope} basePath={base} countries={scopeData.countries} contact={scopeData.contact} about={scopeData.name} emptyText={`${scopeData.name} has no published files right now.`} />
       </main>
       <Footer />
     </ThemeProvider>

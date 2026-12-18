@@ -83,18 +83,31 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 .vendor-label { margin-top: 1rem; }
 .mu-header__logo { max-height: 2.25rem; width: auto; object-fit: contain; }
 
-/* ---- brand masthead: logo chip (the brand logos are drawn for light backgrounds) and the platform mark ---------- */
-.brand-logo-chip {
-  display: inline-flex; align-items: center; justify-content: center;
-  background: #fff; border-radius: var(--radius-md, .5rem); padding: .4rem .75rem; line-height: 0;
+/* ---- brand masthead: a back arrow, then the brand logo drawn for dark backgrounds (no white patch behind it) ----- */
+.back-link {
+  display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem;
+  margin-right: .25rem; border-radius: var(--radius-md, .5rem); color: var(--text-on-header, #fff);
+  text-decoration: none; opacity: .85;
 }
-.brand-logo-chip img { height: 2rem; width: auto; max-width: 13rem; object-fit: contain; display: block; }
+.back-link:hover { opacity: 1; background: rgba(255, 255, 255, .12); }
+.back-link svg { width: 1.25rem; height: 1.25rem; }
 
-.platform-mark { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; opacity: .9; }
-.platform-mark:hover { opacity: 1; }
-.platform-mark__label { font-size: .75rem; color: var(--text-on-header, #fff); opacity: .75; white-space: nowrap; }
-.platform-mark img { height: 1.5rem; width: auto; object-fit: contain; display: block; }
-@media (max-width: 640px) { .platform-mark__label { display: none; } }
+.header-brand { display: inline-flex; align-items: center; text-decoration: none; line-height: 0; }
+.header-brand__logo { height: 2rem; width: auto; max-width: 13rem; object-fit: contain; display: block; }
+.header-brand__name { line-height: 1.2; font-weight: 700; font-size: 1.05rem; color: var(--text-on-header, #fff); }
+
+/* the hero sits on the page background, which is light, so it uses the light-background logo */
+.brand-hero__logo { height: 2.75rem; width: auto; max-width: 16rem; object-fit: contain; display: block; margin-bottom: .75rem; }
+
+/* ---- country selector: above the results, not a filter chip ----------------------------------------------------- */
+.country-bar { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.country-bar--single { margin-bottom: .75rem; }
+.country-bar__btn {
+  padding: .35rem .9rem; border: 1px solid var(--border-dim); border-radius: 999px; background: transparent;
+  color: inherit; font: inherit; font-size: .875rem; cursor: pointer;
+}
+.country-bar__btn:hover { border-color: var(--border-default, var(--border-dim)); }
+.country-bar__btn[aria-pressed="true"] { background: var(--bg-element-primary); color: #fff; border-color: var(--bg-element-primary); }
 
 /* ---- filters: the sidebar stays put, only the results scroll ---------------------------------------------------- */
 @media (min-width: 900px) {

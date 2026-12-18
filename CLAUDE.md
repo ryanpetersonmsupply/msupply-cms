@@ -6,6 +6,8 @@ Multi-brand asset library. Monorepo (pnpm workspaces): `apps/web` (React), `apps
 
 - The platform is called **msupply.cms**; the repository and folder are `msupply-cms`. Hierarchy: **Category** (vertical: Appliance, Plumbing) > **Brand** (business unit) > **Asset**. An asset may instead be owned by a **Vendor** (a company whose files we carry: GE Plumbing, Whirlpool) and have no brand. A vendor is never a brand.
 - Three ways to browse: `/category/:vertical`, `/brand/:brand`, `/vendor/:vendor` (see `docs/browse.md`).
+- **Country** (US, Canada) is a collection of its own. Every brand must have at least one (enforced in the brand lifecycle); an asset may have its own, and none means "everywhere its brands are". It is the high-level selector above the results; **regions** sit under it in the filters and are stored as tags. Lists live in `packages/shared/src/geo.ts`.
+- Each brand has two logos: `logo` for light backgrounds, `logoOnDark` for the dark header. No logo is ever shown on a white patch; a brand without the dark version shows its name.
 - Themes: `msupply` (navy/red) is the root theme off the brand pages; each brand has its own (`marcone`, plus token overrides for Plumbmaster blue and Wolverine Brass orange). Brands today: `marcone-appliance-parts`, `marcone-plumbing`, `plumbmaster`, `wolverine-brass`.
 - The seed is the development reset: `docker compose run --rm reset` wipes the content and seeds `seed/` again. The ingest script (`docs/ingest.md`) turns a folder of PDFs into seed entries.
 - "Cannot find what you need?" opens a modal that builds a `mailto:`. The address is the **Contact** on the vertical (seeded from `seed/admins.json`, which also creates the admin users), falling back to `CONTACT_EMAIL`.

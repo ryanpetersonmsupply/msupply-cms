@@ -15,6 +15,7 @@
     "keywords": { "type": "json" },
     "assetType": { "type": "relation", "relation": "manyToOne", "target": "api::asset-type.asset-type", "inversedBy": "assets" },
     "tags": { "type": "relation", "relation": "manyToMany", "target": "api::tag.tag", "inversedBy": "assets" },
+    "countries": { "type": "relation", "relation": "manyToMany", "target": "api::country.country", "inversedBy": "assets" },
     "links": { "type": "component", "repeatable": true, "component": "asset.link" },
     "publishStatus": { "type": "enumeration", "enum": ["draft", "published"], "default": "draft", "required": true },
     "startDate": { "type": "datetime" },

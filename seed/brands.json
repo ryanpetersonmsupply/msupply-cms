@@ -10,6 +10,8 @@
       "category": "appliance",
       "displayName": "Marcone Appliance Parts",
       "logo": "shared/marcone-logo-light.png",
+      "logoOnDark": "shared/marcone-logo-on-dark.png",
+      "countries": ["US", "CA"],
       "tagline": "Flyers, price lists and customer emails for appliance parts",
       "description": "Campaigns, flyers and emails for Marcone Appliance Parts customers and sales reps.",
       "siteTitle": "Marcone Appliance Parts Library",
@@ -18,10 +20,7 @@
       "showArchived": true,
       "noindex": true,
       "sortOrder": 1,
-      "tags": ["US", "Canada", "Southwest", "Northwest", "Digital", "Sales"],
-      "attributes": [
-        { "key": "regions", "label": "Regions", "value": "US, Canada", "kind": "list" }
-      ]
+      "tags": ["Southwest", "Northwest", "Quebec", "Ontario", "Digital", "Sales", "Operations"]
     },
     {
       "name": "Marcone Plumbing",
@@ -29,6 +28,8 @@
       "category": "plumbing",
       "displayName": "Marcone Plumbing",
       "logo": "shared/marcone-logo-light.png",
+      "logoOnDark": "shared/marcone-logo-on-dark.png",
+      "countries": ["US"],
       "tagline": "Plumbing catalogs and flyers",
       "description": "Catalogs and flyers for Marcone Plumbing. Content is added as files become available.",
       "siteTitle": "Marcone Plumbing Library",
@@ -37,10 +38,7 @@
       "showArchived": false,
       "noindex": true,
       "sortOrder": 2,
-      "tags": [],
-      "attributes": [
-        { "key": "vendors", "label": "Vendors", "value": "GE Plumbing, Delta, Novo", "kind": "list" }
-      ]
+      "tags": []
     },
     {
       "name": "Plumbmaster",
@@ -48,6 +46,8 @@
       "category": "plumbing",
       "displayName": "Plumbmaster",
       "logo": "shared/plumbmaster-logo.png",
+      "logoOnDark": "shared/plumbmaster-logo-on-dark.png",
+      "countries": ["US"],
       "tagline": "Plumbmaster brochures and flyers",
       "description": "National brochures and flyers for the Plumbmaster brand.",
       "siteTitle": "Plumbmaster Library",
@@ -64,10 +64,7 @@
       "noindex": true,
       "sortOrder": 3,
       "aliases": ["Plumb Master"],
-      "tags": ["US", "National"],
-      "attributes": [
-        { "key": "regions", "label": "Regions", "value": "US", "kind": "list" }
-      ]
+      "tags": ["National"]
     },
     {
       "name": "Wolverine Brass",
@@ -75,6 +72,8 @@
       "category": "plumbing",
       "displayName": "Wolverine Brass",
       "logo": "shared/wolverine-brass-logo.png",
+      "logoOnDark": "shared/wolverine-brass-logo-on-dark.png",
+      "countries": ["US"],
       "tagline": "Wolverine Brass brochures and flyers",
       "description": "National brochures and flyers for the Wolverine Brass brand.",
       "siteTitle": "Wolverine Brass Library",
@@ -91,10 +90,7 @@
       "noindex": true,
       "sortOrder": 4,
       "aliases": ["WB"],
-      "tags": ["US", "National"],
-      "attributes": [
-        { "key": "regions", "label": "Regions", "value": "US", "kind": "list" }
-      ]
+      "tags": ["National"]
     }
   ],
   "vendors": [

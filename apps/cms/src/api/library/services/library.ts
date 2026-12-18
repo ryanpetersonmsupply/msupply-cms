@@ -1,6 +1,7 @@
 import {
   liveStatus, looksLikeSku, normalizeSku, normalizeText, validateThemeTokens,
-  type ApiAssetCard, type ApiAssetDetail, type ApiBrand, type ApiFacet, type ApiFacets, type ApiMedia, type ApiPageManifest, type ApiContact, type ApiScope, type ApiSearchHit, type ApiVendor, type LiveStatus,
+  COUNTRIES,
+  type ApiAssetCard, type ApiAssetDetail, type ApiBrand, type ApiCountryRef, type ApiFacet, type ApiFacets, type ApiMedia, type ApiPageManifest, type ApiContact, type ApiScope, type ApiSearchHit, type ApiVendor, type LiveStatus,
 } from "@msupply/shared";
 
 const A = "api::asset.asset";
@@ -31,10 +32,22 @@ function media(m: any): ApiMedia | null {
   return { url: m.url, width: m.width ?? null, height: m.height ?? null, alt: m.alternativeText ?? null };
 }
 
+/** Country rows to the API shape, in the order of COUNTRIES so the selector always reads the same way. */
+function toCountries(list: any): ApiCountryRef[] {
+  const codes = new Set((list ?? []).map((c: any) => String(c.code || "").toUpperCase()).filter(Boolean));
+  return COUNTRIES.filter((c) => codes.has(c.code)).map((c) => ({ code: c.code, name: c.name }));
+}
+
+/** Every country covered by a list of brands, de-duplicated. */
+function unionCountries(brands: any[]): ApiCountryRef[] {
+  return toCountries((brands ?? []).flatMap((b: any) => b.countries ?? []));
+}
+
 function toApiBrand(b: any): ApiBrand {
   return {
     slug: b.slug, name: b.name, displayName: b.displayName || b.name, tagline: b.tagline ?? null, description: b.description ?? null,
-    siteTitle: b.siteTitle ?? null, logo: media(b.logo), favicon: media(b.favicon),
+    siteTitle: b.siteTitle ?? null, logo: media(b.logo), logoOnDark: media(b.logoOnDark), favicon: media(b.favicon),
+    countries: toCountries(b.countries),
     category: b.category ? { slug: b.category.slug, name: b.category.name, sortOrder: b.category.sortOrder ?? 0 } : null,
     contact: toContact(b.category?.contact), // requests go to the vertical's contact
     themePreset: b.themePreset || "marcone", themeTokens: validateThemeTokens(b.themeTokens).tokens,
@@ -45,9 +58,9 @@ function toApiBrand(b: any): ApiBrand {
 }
 
 const CONTACT_POPULATE = { contact: { populate: { photo: true } } };
-const BRAND_POPULATE = { logo: true, favicon: true, tags: true, attributeItems: true, category: { populate: CONTACT_POPULATE } };
+const BRAND_POPULATE = { logo: true, logoOnDark: true, favicon: true, tags: true, attributeItems: true, countries: true, category: { populate: CONTACT_POPULATE } };
 // tags come with their owning brand so an asset only ever shows the tags of the brand it is viewed under
-const ASSET_POPULATE = { vendors: true, assetType: true, tags: { populate: { brand: { select: ["id"] } } }, links: true, coverImage: true, pdf: true, brands: { select: ["id", "slug", "displayName"] } };
+const ASSET_POPULATE = { vendors: true, assetType: true, tags: { populate: { brand: { select: ["id"] } } }, links: true, coverImage: true, pdf: true, countries: true, brands: { select: ["id", "slug", "displayName"] } };
 
 const ownTags = (a: any, brand: any) => (a.tags ?? []).filter((t: any) => t.brand && t.brand.id === brand.id);
 
@@ -59,6 +72,7 @@ function toCard(a: any): ApiAssetCard {
     brands: (a.brands ?? []).map((b: any) => ({ name: b.displayName || b.name || b.slug, slug: b.slug })),
     keywords: Array.isArray(a.keywords) ? a.keywords.map(String) : [],
     type: a.assetType?.name ?? null, tags: (a.tags ?? []).map((t: any) => t.name),
+    countries: toCountries(a.countries).map((c) => c.code),
     cover, pageCount: a.pageCount ?? null, startDate: a.startDate ?? null, endDate: a.endDate ?? null,
     liveStatus: a._status as LiveStatus,
     links: (a.links ?? []).map((l: any) => ({ label: l.label ?? null, url: l.url })),
@@ -125,15 +139,24 @@ export default ({ strapi }: { strapi: any }) => {
       types: count((a) => [a.assetType?.name]),
       tags: count((a) => (a.tags ?? []).map((t: any) => t.name)),
       brands: count((a) => (a.brands ?? []).map((b: any) => b.displayName || b.slug)),
+      // a file with no country applies everywhere, so it is counted under every country
+      countries: COUNTRIES
+        .map((c) => ({ value: c.code, label: c.name, count: rows.filter((a) => countriesOf(a).length === 0 || countriesOf(a).includes(c.code)).length }))
+        .filter((f) => f.count > 0),
     };
   }
 
-  function applyFilters(rows: any[], q: Record<string, any>, skip?: "vendor" | "type" | "tag" | "brand") {
+  const countriesOf = (a: any): string[] => (a.countries ?? []).map((c: any) => String(c.code || "").toUpperCase()).filter(Boolean);
+
+  function applyFilters(rows: any[], q: Record<string, any>, skip?: "vendor" | "type" | "tag" | "brand" | "country") {
     const vendor = csv(q.vendor), type = csv(q.type), tag = csv(q.tag), brand = csv(q.brand);
+    const country = csv(q.country).map((c) => c.toUpperCase());
     return rows.filter((a) =>
       (skip === "vendor" || !vendor.length || (a.vendors ?? []).some((v: any) => vendor.includes(v.name))) &&
       (skip === "brand" || !brand.length || (a.brands ?? []).some((b: any) => brand.includes(b.displayName || b.slug))) &&
       (skip === "type" || !type.length || (a.assetType && type.includes(a.assetType.name))) &&
+      // no country on a file means it applies to every country
+      (skip === "country" || !country.length || countriesOf(a).length === 0 || countriesOf(a).some((c) => country.includes(c))) &&
       (skip === "tag" || !tag.length || (a.tags ?? []).some((t: any) => tag.includes(t.name))));
   }
 
@@ -171,6 +194,7 @@ export default ({ strapi }: { strapi: any }) => {
         types: facetsOf(byStatus(applyFilters(rows, q, "type"))).types,
         tags: facetsOf(byStatus(applyFilters(rows, q, "tag"))).tags,
         brands: showBrandFacet ? facetsOf(byStatus(applyFilters(rows, q, "brand"))).brands : [],
+        countries: facetsOf(byStatus(applyFilters(rows, q, "country"))).countries,
       };
       const statusCounts = { active: filtered.filter(isLive).length, archived: filtered.filter((a) => !isLive(a)).length };
       let scoped = byStatus(filtered);
@@ -197,15 +221,16 @@ export default ({ strapi }: { strapi: any }) => {
     /** The heading block of a vertical or vendor page. */
     async getScope(scope: ScopeRef): Promise<ApiScope | null> {
       if (scope.kind === "category") {
-        const c = await db().query(C).findOne({ where: { slug: scope.slug }, populate: { brands: { where: { isActive: true }, select: ["slug", "displayName"] }, ...CONTACT_POPULATE } });
-        return c ? { kind: "category", slug: c.slug, name: c.name, description: c.description ?? null, category: { slug: c.slug, name: c.name }, contact: toContact(c.contact), brands: (c.brands ?? []).map((b: any) => ({ slug: b.slug, displayName: b.displayName })) } : null;
+        const c = await db().query(C).findOne({ where: { slug: scope.slug }, populate: { brands: { where: { isActive: true }, select: ["slug", "displayName"], populate: { countries: true } }, ...CONTACT_POPULATE } });
+        return c ? { kind: "category", slug: c.slug, name: c.name, description: c.description ?? null, category: { slug: c.slug, name: c.name }, contact: toContact(c.contact), countries: unionCountries(c.brands), brands: (c.brands ?? []).map((b: any) => ({ slug: b.slug, displayName: b.displayName })) } : null;
       }
       if (scope.kind === "vendor") {
-        const v = await db().query(V).findOne({ where: { slug: scope.slug }, populate: { category: { populate: CONTACT_POPULATE }, brand: { select: ["slug", "displayName"] } } });
-        return v ? { kind: "vendor", slug: v.slug, name: v.name, description: null, category: v.category ? { slug: v.category.slug, name: v.category.name } : null, contact: toContact(v.category?.contact), brands: v.brand ? [{ slug: v.brand.slug, displayName: v.brand.displayName }] : [] } : null;
+        const v = await db().query(V).findOne({ where: { slug: scope.slug }, populate: { category: { populate: CONTACT_POPULATE }, brand: { select: ["slug", "displayName"], populate: { countries: true } } } });
+        // a vendor tied to a brand covers that brand's countries; otherwise every country the library serves
+        return v ? { kind: "vendor", slug: v.slug, name: v.name, description: null, category: v.category ? { slug: v.category.slug, name: v.category.name } : null, contact: toContact(v.category?.contact), countries: v.brand ? unionCountries([v.brand]) : COUNTRIES.map((c) => ({ code: c.code, name: c.name })), brands: v.brand ? [{ slug: v.brand.slug, displayName: v.brand.displayName }] : [] } : null;
       }
       const b = await brandRow(scope.slug);
-      return b ? { kind: "brand", slug: b.slug, name: b.displayName || b.name, description: b.description ?? null, category: b.category ? { slug: b.category.slug, name: b.category.name } : null, contact: toContact(b.category?.contact), brands: [] } : null;
+      return b ? { kind: "brand", slug: b.slug, name: b.displayName || b.name, description: b.description ?? null, category: b.category ? { slug: b.category.slug, name: b.category.name } : null, contact: toContact(b.category?.contact), countries: toCountries(b.countries), brands: [] } : null;
     },
 
     /** Every vendor with the number of live files it has, for the vendor index. */

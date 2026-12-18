@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
-import type { ApiBrand, ApiContact } from "@msupply/shared";
+import { countryOfRegion, type ApiBrand, type ApiContact, type ApiCountryRef } from "@msupply/shared";
 import { api, type Scope } from "../api/client";
 import { useAsync, useDebounced, useFilters } from "../hooks";
 import { AssetCard } from "./AssetCard";
 import { FilterPanel } from "./FilterPanel";
+import { CountryBar } from "./CountryBar";
 import { ContactModal } from "./ContactModal";
 
 /**
@@ -11,11 +12,13 @@ import { ContactModal } from "./ContactModal";
  * vendor page (GE Plumbing). `basePath` is where a card links to, so a file opened from a vertical or vendor page keeps
  * that page in its URL.
  */
-export function AssetList({ scope, basePath, brand, contact, about, emptyText, children }: {
+export function AssetList({ scope, basePath, brand, countries, contact, about, emptyText, children }: {
   scope: Scope;
   basePath: string;
   /** only on a brand page: used for the Archived filter and the brand's own tag chips */
   brand?: ApiBrand;
+  /** countries this page covers; the brand's own when it is a brand page */
+  countries?: ApiCountryRef[];
   /** who the "Cannot find what you need?" dialog writes to (the vertical's contact) */
   contact?: ApiContact | null;
   /** what the visitor is looking at; used in the email subject */
@@ -34,13 +37,18 @@ export function AssetList({ scope, basePath, brand, contact, about, emptyText, c
 
   const list = useAsync(
     () => api.listScope(scope, { ...filters, pageSize: 24 }),
-    [scope.kind, scope.slug, filters.q, filters.vendor.join(), filters.type.join(), filters.tag.join(), filters.brand.join(), filters.status.join(), filters.page],
+    [scope.kind, scope.slug, filters.q, filters.country, filters.vendor.join(), filters.type.join(), filters.tag.join(), filters.brand.join(), filters.status.join(), filters.page],
   );
+
+  const options = countries ?? brand?.countries ?? [];
+  // switching country drops any region picked in the country you just left
+  const pickCountry = (code: string) =>
+    update({ country: code, tag: filters.tag.filter((t) => { const c = countryOfRegion(t); return !c || !code || c === code; }) });
 
   const rows = list.data?.data ?? [];
   const total = list.data?.meta.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / 24));
-  const anyFilter = !!(filters.q || filters.vendor.length || filters.type.length || filters.tag.length || filters.brand.length);
+  const anyFilter = !!(filters.q || filters.country || filters.vendor.length || filters.type.length || filters.tag.length || filters.brand.length);
 
   return (
     <div className="layout">
@@ -48,6 +56,7 @@ export function AssetList({ scope, basePath, brand, contact, about, emptyText, c
       {askOpen && <ContactModal contact={contact} about={about} onClose={() => setAskOpen(false)} />}
 
       <section aria-live="polite">
+        <CountryBar countries={options} value={filters.country} onChange={pickCountry} />
         <div className="results-bar">
           <div className="mu-search searchbar">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
