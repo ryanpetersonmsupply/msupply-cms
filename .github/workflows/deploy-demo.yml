@@ -1,0 +1,58 @@
+# Deploy the online demo (https://msupply.ryanjpeterson.dev) from GitHub, so it works from Codespaces or a laptop
+# with no SSH access of its own. See docs/demo-site.md.
+#
+# Run it from the Actions tab (Deploy demo > Run workflow), or:  gh workflow run deploy-demo.yml -f action=deploy
+#
+# Needs one repository secret, DEMO_SSH_KEY: a private key whose public half sits in the VPS's ~/.ssh/authorized_keys
+# with a forced command, so it can only run infra/deploy-demo.sh.
+name: Deploy demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "deploy = pull main and rebuild, seed = load seed/, reset = wipe content and seed again"
+        type: choice
+        options: [deploy, status, seed, reset, logs]
+        default: deploy
+
+concurrency:
+  group: deploy-demo
+  cancel-in-progress: false
+
+jobs:
+  run:
+    name: ${{ inputs.action }} on jimbo-vps
+    runs-on: ubuntu-latest
+    environment:
+      name: demo
+      url: https://msupply.ryanjpeterson.dev
+    env:
+      HOST: 148.113.174.158
+      PORT: "33395"
+      USER: jimbo
+      # the VPS's SSH host key, so the job connects only to that machine
+      KNOWN_HOST: "[148.113.174.158]:33395 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPmm6BSnZfq6yCfqyruk5ZC5PHvMsgt9Kz14N7mX5nGc"
+    steps:
+      - name: Set up the SSH key
+        env:
+          DEMO_SSH_KEY: ${{ secrets.DEMO_SSH_KEY }}
+        run: |
+          if [ -z "$DEMO_SSH_KEY" ]; then echo "::error::The DEMO_SSH_KEY repository secret is not set (see docs/demo-site.md)"; exit 1; fi
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEMO_SSH_KEY" > ~/.ssh/demo && chmod 600 ~/.ssh/demo
+          printf '%s\n' "$KNOWN_HOST" > ~/.ssh/known_hosts
+
+      - name: Run ${{ inputs.action }}
+        timeout-minutes: 40
+        run: ssh -i ~/.ssh/demo -p "$PORT" -o BatchMode=yes -o ServerAliveInterval=30 "$USER@$HOST" "${{ inputs.action }}"
+
+      - name: Check the site
+        if: inputs.action != 'status' && inputs.action != 'logs'
+        run: |
+          for i in $(seq 1 30); do
+            n=$(curl -fsS https://msupply.ryanjpeterson.dev/api/brands | jq '.data | length' 2>/dev/null || echo 0)
+            [ "$n" -ge 1 ] && break; sleep 5
+          done
+          curl -fsS -o /dev/null https://msupply.ryanjpeterson.dev/ || { echo "::error::home page did not load"; exit 1; }
+          echo "Site is up: $n brands"
