@@ -1,13 +1,19 @@
 # Deploy the online demo (https://msupply.ryanjpeterson.dev) from GitHub, so it works from Codespaces or a laptop
 # with no SSH access of its own. See docs/demo-site.md.
 #
-# Run it from the Actions tab (Deploy demo > Run workflow), or:  gh workflow run deploy-demo.yml -f action=deploy
+# Deploys on its own after CI passes on a push to main. Run other actions (status, seed, reset, logs) from the Actions
+# tab (Deploy demo > Run workflow), or:  gh workflow run deploy-demo.yml -f action=status
 #
 # Needs one repository secret, DEMO_SSH_KEY: a private key whose public half sits in the VPS's ~/.ssh/authorized_keys
 # with a forced command, so it can only run infra/deploy-demo.sh.
 name: Deploy demo
 
 on:
+  # every push to main that passes CI
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       action:
@@ -22,7 +28,11 @@ concurrency:
 
 jobs:
   run:
-    name: ${{ inputs.action }} on jimbo-vps
+    name: ${{ inputs.action || 'deploy' }} on jimbo-vps
+    # after CI: only a successful run for a push to main (not a pull request from a branch named main)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     environment:
       name: demo
@@ -31,6 +41,7 @@ jobs:
       HOST: 148.113.174.158
       PORT: "33395"
       USER: jimbo
+      ACTION: ${{ inputs.action || 'deploy' }}
       # the VPS's SSH host key, so the job connects only to that machine
       KNOWN_HOST: "[148.113.174.158]:33395 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPmm6BSnZfq6yCfqyruk5ZC5PHvMsgt9Kz14N7mX5nGc"
     steps:
@@ -43,12 +54,12 @@ jobs:
           printf '%s\n' "$DEMO_SSH_KEY" > ~/.ssh/demo && chmod 600 ~/.ssh/demo
           printf '%s\n' "$KNOWN_HOST" > ~/.ssh/known_hosts
 
-      - name: Run ${{ inputs.action }}
+      - name: Run ${{ inputs.action || 'deploy' }}
         timeout-minutes: 40
-        run: ssh -i ~/.ssh/demo -p "$PORT" -o BatchMode=yes -o ServerAliveInterval=30 "$USER@$HOST" "${{ inputs.action }}"
+        run: ssh -i ~/.ssh/demo -p "$PORT" -o BatchMode=yes -o ServerAliveInterval=30 "$USER@$HOST" "$ACTION"
 
       - name: Check the site
-        if: inputs.action != 'status' && inputs.action != 'logs'
+        if: env.ACTION != 'status' && env.ACTION != 'logs'
         run: |
           for i in $(seq 1 30); do
             n=$(curl -fsS https://msupply.ryanjpeterson.dev/api/brands | jq '.data | length' 2>/dev/null || echo 0)

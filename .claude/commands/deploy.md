@@ -12,6 +12,10 @@ to the VPS from here.
 
 Action: `$ARGUMENTS` (empty means `deploy`). Valid: deploy, status, seed, reset, logs.
 
+Pushes to `main` already deploy on their own after CI passes, so `deploy` is only needed to redeploy by hand. For a
+push that is deploying now, find and follow that run (`gh run list --workflow deploy-demo.yml -L 3`) instead of
+starting another.
+
 1. For `deploy`: run `git fetch origin main` and `git status`. The workflow deploys `origin/main`, not this checkout.
    If there are unpushed commits or uncommitted changes, say so and ask whether to push first. Do not push without a yes.
 2. For `reset`: it deletes everything coworkers added in the admin. Ask for a clear yes before running it, unless

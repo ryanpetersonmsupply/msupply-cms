@@ -21,8 +21,11 @@
 
 ## Deploying
 
-Merge or push to `main`, then run the **Deploy demo** workflow. It works from anywhere that can reach GitHub,
-including Codespaces and the browser:
+**Every push to `main` deploys on its own** once CI passes: the **Deploy demo** workflow runs `deploy` after a
+successful CI run for that push. If CI fails, nothing is deployed. Pull requests never deploy.
+
+Everything else (and a manual deploy) is the same workflow, started by hand. It works from anywhere that can reach
+GitHub, including Codespaces and the browser:
 
 - **Browser:** GitHub > Actions > Deploy demo > Run workflow, pick the action.
 - **Claude Code:** `/deploy` (or `/deploy seed`, `/deploy reset`, `/deploy status`).
@@ -39,7 +42,7 @@ including Codespaces and the browser:
 | `reset` | deletes all library content and loads `seed/` again. Anything coworkers added in the admin is lost |
 | `logs` | the last 100 lines from `cms` and `worker` |
 
-A deploy keeps the content. Run `seed` after a deploy that adds files to `seed/`. New PDFs render in the
+A deploy keeps the content. Run `seed` by hand after a deploy that adds files to `seed/`. New PDFs render in the
 background for a minute or two after seeding.
 
 Deploys rebuild the images on the VPS, so a deploy takes a few minutes. The workflow fails (and changes nothing) if

@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: pnpm
+          # no cache: pnpm here, it needs a committed pnpm-lock.yaml and the repo has none yet
       - run: pnpm install --frozen-lockfile=false
       - name: Shared package (build + unit tests)
         run: |
