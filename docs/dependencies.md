@@ -8,7 +8,7 @@ Everything the project needs, where it is declared, and where Docker installs it
 | Node | 20 (Strapi 5 supports 20 to 22) | `.nvmrc`, `engines`, Dockerfile base images (`node:20-bookworm-slim`, `node:20-alpine` for web) |
 | pnpm | 9.12.3 | root `package.json` `packageManager`, enabled with `corepack enable` |
 | PostgreSQL | 16 (needs `pg_trgm`, included in the image) | `infra/compose*.yml` (`postgres:16-alpine`) |
-| MinIO | `minio/minio:latest` (pin a RELEASE tag for production) and `minio/mc:latest` | `infra/compose*.yml` |
+| MinIO | `cgr.dev/chainguard/minio:latest` (pin a digest for production) and `mc` from `cgr.dev/chainguard/minio-client`, built into `infra/minio-init.Dockerfile` (MinIO no longer publishes `minio/minio` or `minio/mc` on Docker Hub) | `infra/compose*.yml` |
 | Caddy | 2 (`caddy:2-alpine`) | `compose.yaml` |
 | nginx | 1.27 (`nginx:1.27-alpine`) | `apps/web/Dockerfile` |
 | poppler-utils | from Debian bookworm (`pdfinfo`, `pdftotext`, `pdftoppm`) | `apps/worker/Dockerfile` |

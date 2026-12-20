@@ -67,7 +67,7 @@ services:
       retries: 20
 
   minio:
-    image: minio/minio:latest   # pin a RELEASE tag for production
+    image: cgr.dev/chainguard/minio:latest   # minio/minio left Docker Hub; pin a digest for production
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
@@ -77,7 +77,8 @@ services:
       - miniodata:/data
 
   minio-init:
-    image: minio/mc:latest
+    build: { context: ., dockerfile: infra/minio-init.Dockerfile }
+    image: msupply-cms-minio-init
     depends_on:
       minio: { condition: service_started }
     environment:

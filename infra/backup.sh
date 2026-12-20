@@ -14,7 +14,7 @@ echo "== bucket (PDFs, page images, covers)"
 [ -f .env ] && { set -a; . ./.env; set +a; }
 MINIO_ROOT_USER="${MINIO_ROOT_USER:-demominio}"; MINIO_ROOT_PASSWORD="${MINIO_ROOT_PASSWORD:-demo-minio-password-123}"
 NETWORK="$(docker inspect "$("${COMPOSE[@]}" ps -q minio)" --format '{{range $k,$v := .NetworkSettings.Networks}}{{$k}}{{end}}')"
-docker run --rm --network "$NETWORK" -v "$(cd "$OUT/bucket" && pwd)":/backup --entrypoint /bin/sh minio/mc:latest -c \
+docker run --rm --network "$NETWORK" -v "$(cd "$OUT/bucket" && pwd)":/backup --entrypoint /bin/sh msupply-cms-minio-init -c \
   "mc alias set src http://minio:9000 '$MINIO_ROOT_USER' '$MINIO_ROOT_PASSWORD' >/dev/null && mc mirror --overwrite src/${S3_BUCKET:-library} /backup"
 
 echo "backup written to $OUT"
