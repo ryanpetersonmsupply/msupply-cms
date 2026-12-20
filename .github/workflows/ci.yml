@@ -53,6 +53,8 @@ jobs:
         run: cp .env.example .env
       - name: Build and start the stack
         run: docker compose up -d --build
+      - name: Load the demo content
+        run: ./seed.sh
       - name: Smoke test
         run: bash infra/smoke-test.sh http://localhost:8080
       - name: Logs on failure

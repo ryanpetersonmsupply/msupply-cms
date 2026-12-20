@@ -31,7 +31,7 @@ export type BrandThemeTokens = Partial<Record<ThemeTokenKey, string>>;
 
 // Only plain colour / length / font-stack values are accepted.
 const COLOR = /^(#[0-9a-fA-F]{3,8}|(?:rgb|rgba|hsl|hsla)\(\s*[-0-9.,%\s/]+\))$/;
-const LENGTH = /^\d+(\.\d+)?(px|rem|em|%)$/;
+const LENGTH = /^(\d+(\.\d+)?|\.\d+)(px|rem|em|%)$/;
 const FONT = /^[A-Za-z0-9 ,'"_-]{1,200}$/;
 
 const VALIDATORS: Record<ThemeTokenKey, RegExp> = {
