@@ -85,6 +85,7 @@
       { "key": "dates.until", "text": "Until {end}", "note": "A file with only an end date" },
       { "key": "card.view.one", "text": "View asset", "note": "Card button, one PDF or email" },
       { "key": "card.view.other", "text": "View assets", "note": "Card button, several in one file" },
+      { "key": "card.moreVendors", "text": "+{count} more", "note": "Card badge, when a file has more vendors than fit" },
       { "key": "card.openEmail", "text": "Open email", "note": "Card button" },
       { "key": "card.hitSku", "text": "Part number on page {page}", "note": "Search result on a card" },
       { "key": "card.hitText", "text": "Text on page {page}", "note": "Search result on a card" },

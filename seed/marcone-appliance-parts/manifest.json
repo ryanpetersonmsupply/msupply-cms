@@ -99,7 +99,7 @@
                       "brands":  [
                                      "marcone-appliance-parts"
                                  ],
-                      "vendor":  "",
+                      "vendors":  ["Whirlpool", "Frigidaire"],
                       "tags":  [
                                   "Flyer",
                                    "US",
@@ -120,7 +120,7 @@
                       "brands":  [
                                      "marcone-appliance-parts"
                                  ],
-                      "vendor":  "",
+                      "vendors":  ["ChemPenn"],
                       "tags":  [
                                   "Flyer",
                                    "US",

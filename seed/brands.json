@@ -430,7 +430,19 @@
     }
   ],
   "vendors": [
-    { "name": "GE Plumbing", "category": "plumbing", "aliases": ["GE", "General Electric", "GE Appliances"], "note": "A vendor owns its own flyers. Tie it to a vertical, and optionally to a brand." },
-    { "name": "Whirlpool", "category": "appliance", "aliases": [] }
+    {"name": "GE Plumbing", "category": "plumbing", "aliases": ["GE", "General Electric", "GE Appliances"], "note": "A vendor owns its own flyers. Tie it to a vertical, and optionally to a brand."},
+    {"name": "Whirlpool", "category": "appliance", "aliases": []},
+    {"name": "Frigidaire", "category": "appliance", "aliases": []},
+    {"name": "ChemPenn", "category": "appliance", "aliases": ["Chem Penn"]},
+    {"name": "Sloan", "category": "plumbing", "aliases": []},
+    {"name": "Speakman", "category": "plumbing", "aliases": []},
+    {"name": "Chicago Faucets", "category": "plumbing", "aliases": []},
+    {"name": "Delta", "category": "plumbing", "aliases": []},
+    {"name": "American Standard", "category": "plumbing", "aliases": []},
+    {"name": "Zurn", "category": "plumbing", "aliases": []},
+    {"name": "T&S Brass", "category": "plumbing", "aliases": ["T&S"]},
+    {"name": "Moen", "category": "plumbing", "aliases": []},
+    {"name": "Symmons", "category": "plumbing", "aliases": []},
+    {"name": "Oasis", "category": "plumbing", "aliases": []}
   ]
 }

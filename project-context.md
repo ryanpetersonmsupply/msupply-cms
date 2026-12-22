@@ -9,7 +9,7 @@ A **multi-brand asset library**: PDF catalogs, flyers and links, browsable by th
 
 **Brands** (business units) are the unit of identity and data. Launch brands, both on the Marcone look (the only theme for now):
 - **Marcone Appliance Parts**: `/brand/marcone-appliance-parts`, seeded with the existing campaigns (10 items, with PDFs, covers, email links).
-- **Marcone Plumbing**: `/brand/marcone-plumbing`, empty until its PDFs and links are dropped in `seed/marcone-plumbing/`.
+- **Marcone Plumbing**: `/brand/marcone-plumbing`, shares the Plumbmaster facility brochure; its own files come when its PDFs and links are dropped in `seed/marcone-plumbing/`.
 
 An **asset** belongs to one or many brands. A **vendor** (Wolverine Brass, Delta, Novo) is only a label on assets, never a brand or masthead.
 

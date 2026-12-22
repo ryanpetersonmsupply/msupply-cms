@@ -13,7 +13,7 @@ seed/
   marcone-appliance-parts/           10 campaigns from the old static library
     manifest.json                    one item per file: slug, name, description, tags, dates, links, pdf, cover, keywords
     pdfs/  covers/
-  marcone-plumbing/                  drop-in: starts empty
+  marcone-plumbing/                  drop-in: no files of its own yet; it shares the Plumbmaster brochure
   plumbmaster/                       the Plumbmaster facility brochure
   wolverine-brass/                   the WB press fittings brochure
   ge-plumbing/                       vendor-owned: the GE water heater guide (no brand)
@@ -30,6 +30,7 @@ Every item may carry:
 - `countries`: where the file applies. Left out, the seeder reads "US" or "Canada" off the item's tags; with neither, the file applies to every country its brands operate in.
 - `regions`: region names (`["Southwest"]`), from `regions.json`. Leave it out when the file covers the whole country; there is no "National" tag.
 - `vendors`: vendor names on the file. Several are allowed, so one search for a vendor finds all of its files.
+- `was`: the earlier `description` and `tags` of an entry that changed. The next seed replaces them on a file that still has exactly those; anything an admin edited stays.
 - `category`: the vertical, when no brand settles it (a vendor-owned file).
 - `keywords`: product phrases ("4ft drain hose"). The worker adds what it finds in the PDF to whatever is listed here.
 

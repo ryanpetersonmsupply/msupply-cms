@@ -33,6 +33,8 @@ export function AssetCard({ asset, basePath, showBrands = false, onOpen }: {
   // a file can hold several things: its PDF and each of its emails
   const view = tn("card.view", (asset.kind === "pdf" ? 1 : 0) + asset.links.length || 1);
   const labels = [...asset.regions.map((r) => r.name), ...asset.tags];
+  // a catalog can carry many vendors: the card names the first few, the opened file lists them all
+  const vendors = asset.vendors.length > 4 ? asset.vendors.slice(0, 3) : asset.vendors;
   const status = statusGroup(asset.liveStatus);
   const to = `${basePath}/assets/${asset.slug}`;
   const href = asset.kind === "link" && asset.links.length === 1 ? asset.links[0].url : null;
@@ -49,7 +51,8 @@ export function AssetCard({ asset, basePath, showBrands = false, onOpen }: {
           <span className="mu-badge mu-badge--primary">{asset.kind === "pdf" ? t("kind.pdf") : asset.links.length > 1 ? t("kind.emails", { count: asset.links.length }) : t("kind.email")}</span>
           {asset.links.length > 0 && asset.kind === "pdf" && <span className="mu-badge mu-badge--primary">{asset.links.length > 1 ? t("kind.emails", { count: asset.links.length }) : t("kind.email")}</span>}
           {asset.departments.map((d) => <span className="mu-badge" key={d}>{d}</span>)}
-          {asset.vendors.map((v) => <span className="mu-badge mu-badge--outline" key={v.slug}>{v.name}</span>)}
+          {vendors.map((v) => <span className="mu-badge mu-badge--outline" key={v.slug}>{v.name}</span>)}
+          {vendors.length < asset.vendors.length && <span className="mu-badge mu-badge--outline">{t("card.moreVendors", { count: asset.vendors.length - vendors.length })}</span>}
           {showBrands && asset.brands.map((b) => <span className="mu-badge" key={b.slug}>{b.name}</span>)}
         </div>
         <h3 className="heading-sm">

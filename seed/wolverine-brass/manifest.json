@@ -4,17 +4,36 @@
     {
       "slug": "wb-press-fittings-brochure",
       "displayName": "WB Press Fittings Brochure",
-      "description": "National brochure for Wolverine Brass press fittings.",
+      "description": "Wolverine Brass press fittings for copper plumbing lines, available only from Plumbmaster. Works with Milwaukee M12 and M18 press tools and carries a 50-year warranty.",
       "kind": "pdf",
       "category": "plumbing",
-      "brands": ["wolverine-brass"],
+      "brands": [
+        "wolverine-brass",
+        "plumbmaster"
+      ],
       "vendors": [],
-      "tags": ["Brochure", "US"],
+      "tags": [
+        "Brochure",
+        "Sales",
+        "US"
+      ],
       "startDate": null,
       "endDate": null,
       "archived": false,
       "pdf": "pdfs/wb-press-fittings-brochure.pdf",
-      "keywords": ["press fittings", "wolverine brass", "wb"]
+      "keywords": [
+        "press fittings",
+        "wolverine brass",
+        "wb",
+        "copper press fittings",
+        "press tool"
+      ],
+      "was": {
+        "description": "National brochure for Wolverine Brass press fittings.",
+        "tags": [
+          "Brochure"
+        ]
+      }
     }
   ]
 }

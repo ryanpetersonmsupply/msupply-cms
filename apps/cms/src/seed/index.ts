@@ -340,7 +340,7 @@ export async function runSeed(strapi: any): Promise<void> {
   }
 
   // ---- assets, per brand folder ----
-  const ASSET_POP = { category: { select: ["id"] }, brands: { select: ["id"] }, links: true, coverImage: { select: ["id"] }, pdf: { select: ["id"] }, vendors: { select: ["id"] }, tags: { select: ["id"] }, countries: { select: ["id"] }, regions: { select: ["id"] } };
+  const ASSET_POP = { category: { select: ["id"] }, brands: { select: ["id"] }, links: true, coverImage: { select: ["id"] }, pdf: { select: ["id"] }, vendors: { select: ["id"] }, tags: { select: ["id", "name"] }, countries: { select: ["id"] }, regions: { select: ["id"] } };
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
     const manifestPath = path.join(dir, entry.name, "manifest.json");
@@ -383,6 +383,20 @@ export async function runSeed(strapi: any): Promise<void> {
           if (right && asset[field] && new Date(asset[field]).getTime() === Date.parse(`${item[field]}Z`)) dates[field] = right;
         }
         if (Object.keys(dates).length) { touched = true; await step(strapi, `${item.slug}: dates`, () => setRelations(strapi, A, asset.id, dates)); }
+
+        // an entry that was reworded ("was"): its new text and tags replace the old ones only where nobody has changed them
+        if (item.was && !isNew) {
+          const now: Record<string, unknown> = {};
+          if (item.was.description && item.was.description !== item.description && asset.description === item.was.description) now.description = item.description;
+          const names = (list: string[]) => list.map((x) => x.toLowerCase()).sort().join("|");
+          const wanted: string[] = (item.tags ?? []).filter((x: string) => !countryCode(x));
+          if (item.was.tags && names(item.was.tags) !== names(wanted) && names((asset.tags ?? []).map((x: any) => x.name)) === names(item.was.tags)) {
+            const ids: number[] = [];
+            for (const x of wanted) { const row = await findOrCreateTag(strapi, x); if (row) ids.push(row.id); }
+            now.tags = ids;
+          }
+          if (Object.keys(now).length) { touched = true; await step(strapi, `${item.slug}: reworded`, () => setRelations(strapi, A, asset.id, now)); }
+        }
 
         // 2. brands, vendor, tags (only what is missing)
         const haveBrands = new Set((asset.brands ?? []).map((b: any) => b.id));

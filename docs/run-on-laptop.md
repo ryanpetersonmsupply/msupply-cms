@@ -22,7 +22,7 @@ It creates `.env` from the demo example, builds and starts everything, waits for
 | What | Where |
 |---|---|
 | Appliance Parts | http://localhost:8080/brand/marcone-appliance-parts |
-| Plumbing (empty) | http://localhost:8080/brand/marcone-plumbing |
+| Plumbing | http://localhost:8080/brand/marcone-plumbing |
 | Admin | http://localhost:8080/admin, login `test@msupply.com` / `Password123` |
 
 The seed runs inside the Strapi container on first start (`SEED_DEMO=true`). PDF page images are made by the worker in the background, so the flip-through viewer fills in over a minute or two.

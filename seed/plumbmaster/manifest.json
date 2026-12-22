@@ -4,17 +4,50 @@
     {
       "slug": "plumbmaster-facility-brochure",
       "displayName": "Plumbmaster Facility Brochure",
-      "description": "National brochure for the Plumbmaster brand and its facility.",
+      "description": "Facility maintenance essentials: faucets, flush valves, cartridges, stems, drains and repair parts. Includes Wolverine Brass products and parts from Sloan, Speakman, Chicago Faucets, Delta and more.",
       "kind": "pdf",
       "category": "plumbing",
-      "brands": ["plumbmaster"],
-      "vendors": [],
-      "tags": ["Brochure", "US"],
+      "brands": [
+        "plumbmaster",
+        "marcone-plumbing",
+        "wolverine-brass"
+      ],
+      "vendors": [
+        "Sloan",
+        "Speakman",
+        "Chicago Faucets",
+        "Delta",
+        "American Standard",
+        "Zurn",
+        "T&S Brass",
+        "Moen",
+        "Symmons",
+        "Oasis"
+      ],
+      "tags": [
+        "Brochure",
+        "Sales",
+        "US"
+      ],
       "startDate": null,
       "endDate": null,
       "archived": false,
       "pdf": "pdfs/plumbmaster-facility-brochure.pdf",
-      "keywords": ["facility brochure", "plumbmaster"]
+      "keywords": [
+        "facility brochure",
+        "plumbmaster",
+        "facility maintenance",
+        "wolverine brass",
+        "flush valve",
+        "faucet repair parts",
+        "cartridges and stems"
+      ],
+      "was": {
+        "description": "National brochure for the Plumbmaster brand and its facility.",
+        "tags": [
+          "Brochure"
+        ]
+      }
     }
   ]
 }
