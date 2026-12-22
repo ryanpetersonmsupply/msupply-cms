@@ -59,7 +59,6 @@ export function BrandPicker() {
             <div>
               <h1 className="home-hero__title">{t("home.title")}</h1>
               <p className="home-hero__copy">{t("home.copy")}</p>
-              <p className="home-hero__view">{t(TEXT[view].copy)}</p>
             </div>
             <div className="home-hero__tools">
               <div className="mu-tabs" role="group" aria-label={t("home.browseBy")}>
@@ -68,6 +67,7 @@ export function BrandPicker() {
                     onClick={() => setParams(v === "brand" ? {} : { by: v })}>{t(TEXT[v].tab)}</button>
                 ))}
               </div>
+              <p className="home-hero__view">{t(TEXT[view].copy)}</p>
               {view === "vendor" && data && (
                 <VendorFilter vendors={data[2].filter((v) => v.count > 0)} categories={data[0]} vertical={vertical} brand={brand}
                   onChange={(pick) => setParams({ by: "vendor", ...pick })} />

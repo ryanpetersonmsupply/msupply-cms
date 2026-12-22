@@ -106,13 +106,12 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
   background: linear-gradient(90deg, rgb(15 31 60 / .93), rgb(20 40 74 / .8) 65%, rgb(20 40 74 / .76)), url("/home-hero.webp") center / cover no-repeat;
 }
 @supports (height: 100svh) { .home-hero::before { --hero-height: calc(100svh - var(--header-min-height, 5.625rem)); } }
-/* kept short so the cards start high: the text on the left, the toggle (and the vendor menu under it) at the top right */
+/* kept short so the cards start high: the title on the left; the toggle, what it lists and the vendor menu at the top right */
 :root:has(.home-hero) { --header-min-height: 4rem; }
 .mu-header--light { padding-block: .75rem; }
 .home-hero__inner { padding-block: 1.25rem 2rem; }
 .home-hero__head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem 2rem; margin-bottom: 1.25rem; }
-.home-hero__tools { display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; flex: none; }
-@media (max-width: 47.99rem) { .home-hero__head { flex-direction: column-reverse; } .home-hero__tools { align-self: stretch; } }
+.home-hero__tools { display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; min-width: 0; }
 .home-hero__filter { width: auto; min-width: 14rem; max-width: 100%; border-radius: var(--radius-full); }
 /* the toggle on the dark hero: light labels until picked */
 .home-hero .mu-tabs { background: rgb(255 255 255 / .16); }
@@ -121,8 +120,21 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 .home-hero__title { margin: 0; font-size: 2rem; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; color: #fff; }
 .home-hero__copy { margin: .25rem 0 0; font-size: 1rem; color: rgb(255 255 255 / .85); max-width: 36rem; }
 
-/* what the picked view lists */
-.home-hero__view { margin: .25rem 0 0; font-weight: 600; color: #fff; }
+/* what the picked view lists, under the toggle */
+.home-hero__view { margin: 0; padding-inline: .25rem; font-weight: 600; color: #fff; text-align: right; }
+/* side by side, the title is as tall as the toggle, so the copy and the line under the toggle share a line */
+@media (min-width: 48rem) {
+  .home-hero__head > :first-child { flex: none; }   /* a long line under the toggle wraps instead of pushing the row wide */
+  .home-hero__title { line-height: var(--control-height); }
+  .home-hero__copy { margin-top: .5rem; }
+  .home-hero__copy, .home-hero__view { line-height: 1.5; }
+}
+/* on a phone: the title, then the toggle and what it lists, all from the left */
+@media (max-width: 47.99rem) {
+  .home-hero__head { flex-direction: column; }
+  .home-hero__tools { align-items: flex-start; }
+  .home-hero__view { padding-inline: 0; text-align: left; }
+}
 
 .logo-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(11.25rem, 1fr)); }
 .logo-card {
