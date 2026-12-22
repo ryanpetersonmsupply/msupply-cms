@@ -80,13 +80,14 @@
       "theme": {
         "primary": "#F26522",
         "primaryHover": "#E0571A",
-        "primaryText": "#1C1917",
+        "primaryText": "#FFFFFF",
         "link": "#C2410C",
         "accent": "#F26522",
         "headerBg": "#3F3F3F",
         "headerText": "#FFFFFF",
         "text": "#3F3F3F"
       },
+      "themeWas": { "primaryText": "#1C1917" },
       "noindex": true,
       "sortOrder": 4,
       "aliases": ["WB"]

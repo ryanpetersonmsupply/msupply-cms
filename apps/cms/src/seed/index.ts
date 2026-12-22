@@ -305,6 +305,14 @@ export async function runSeed(strapi: any): Promise<void> {
       }
       if (def.theme && !brand.theme) {
         await step(strapi, `${def.slug}: theme`, () => setComponents(strapi, B, brand.documentId, { theme: def.theme }));
+      } else if (def.theme && def.themeWas) {
+        // a default color that changed ("themeWas"): replaced only where the brand still has the old one, so admins' picks stay
+        const { id: _id, ...now } = brand.theme;
+        const old = Object.keys(def.themeWas).filter((k) => String(now[k] ?? "").toLowerCase() === String(def.themeWas[k]).toLowerCase());
+        if (old.length) {
+          const next = { ...now, ...Object.fromEntries(old.map((k) => [k, def.theme[k]])) };
+          await step(strapi, `${def.slug}: theme colors`, () => setComponents(strapi, B, brand.documentId, { theme: next }));
+        }
       }
       if (!brand.logo) {
         const file = await logoFor(def, "logo");

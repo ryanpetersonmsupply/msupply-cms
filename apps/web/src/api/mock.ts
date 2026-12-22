@@ -37,7 +37,7 @@ const brands: ApiBrand[] = [
     slug: "wolverine-brass", name: "Wolverine Brass", displayName: "Wolverine Brass", category: { slug: "plumbing", name: "Plumbing", sortOrder: 2 },
     tagline: "Wolverine Brass brochures and flyers", description: "National brochures and flyers for Wolverine Brass.",
     siteTitle: "Wolverine Brass Library", logo: { url: "/wolverine-brass-logo.png" }, logoOnDark: { url: "/wolverine-brass-logo-white.png" }, favicon: { url: "/favicon.ico" }, themePreset: "marcone", countries: [US],
-    theme: { primary: "#F26522", primaryHover: "#E0571A", primaryText: "#1C1917", link: "#C2410C", accent: "#F26522", headerBg: "#3F3F3F", headerText: "#FFFFFF", text: "#3F3F3F" },
+    theme: { primary: "#F26522", primaryHover: "#E0571A", primaryText: "#FFFFFF", link: "#C2410C", accent: "#F26522", headerBg: "#3F3F3F", headerText: "#FFFFFF", text: "#3F3F3F" },
     attributes: [], noindex: true, contact,
   },
 ];
