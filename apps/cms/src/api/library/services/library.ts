@@ -264,9 +264,9 @@ export default ({ strapi }: { strapi: any }) => {
         return c ? { kind: "category", slug: c.slug, name: c.name, description: c.description ?? null, category: { slug: c.slug, name: c.name }, contact: toContact(c.contact), countries: unionCountries(c.brands), brands: (c.brands ?? []).map((b: any) => ({ slug: b.slug, displayName: b.displayName })) } : null;
       }
       if (scope.kind === "vendor") {
-        const v = await db().query(V).findOne({ where: { slug: scope.slug }, populate: { category: { populate: CONTACT_POPULATE }, brand: { select: ["slug", "displayName"], populate: { countries: true } } } });
-        // a vendor tied to a brand covers that brand's countries; otherwise every country the library serves
-        return v ? { kind: "vendor", slug: v.slug, name: v.name, description: null, category: v.category ? { slug: v.category.slug, name: v.category.name } : null, contact: toContact(v.category?.contact), countries: v.brand ? unionCountries([v.brand]) : COUNTRIES.map((c) => ({ code: c.code, name: c.name })), brands: v.brand ? [{ slug: v.brand.slug, displayName: v.brand.displayName }] : [] } : null;
+        const v = await db().query(V).findOne({ where: { slug: scope.slug }, populate: { category: { populate: { ...CONTACT_POPULATE, brands: { where: { isActive: true }, select: ["id"], populate: { countries: true } } } }, brand: { select: ["slug", "displayName"], populate: { countries: true } } } });
+        // a vendor tied to a brand covers that brand's countries, else those of the brands in its vertical, else every country
+        return v ? { kind: "vendor", slug: v.slug, name: v.name, description: null, category: v.category ? { slug: v.category.slug, name: v.category.name } : null, contact: toContact(v.category?.contact), countries: v.brand ? unionCountries([v.brand]) : v.category?.brands?.length ? unionCountries(v.category.brands) : COUNTRIES.map((c) => ({ code: c.code, name: c.name })), brands: v.brand ? [{ slug: v.brand.slug, displayName: v.brand.displayName }] : [] } : null;
       }
       const b = await brandRow(scope.slug);
       return b ? { kind: "brand", slug: b.slug, name: b.displayName || b.name, description: b.description ?? null, category: b.category ? { slug: b.category.slug, name: b.category.name } : null, contact: toContact(b.category?.contact), countries: toCountries(b.countries), brands: [] } : null;
@@ -275,11 +275,19 @@ export default ({ strapi }: { strapi: any }) => {
     /** Every vendor with the number of live files it has, for the vendor index. */
     async listVendors(): Promise<ApiVendor[]> {
       const vendors = await db().query(V).findMany({ orderBy: { name: "asc" }, populate: { category: true, brand: { select: ["slug", "displayName"] } } });
-      const counts = await fileCounts({ vendors: { select: ["id"] } }, (a) => (a.vendors ?? []).map((v: any) => v.id));
+      const brandsOf = new Map<number, Map<string, string>>(); // vendor id -> its brands, slug to name
+      const link = (vendorId: number, b: any) => { if (b) brandsOf.set(vendorId, (brandsOf.get(vendorId) ?? new Map()).set(b.slug, b.displayName)); };
+      vendors.forEach((v: any) => link(v.id, v.brand));
+      const counts = await fileCounts({ vendors: { select: ["id"] }, brands: { where: { isActive: true }, select: ["id", "slug", "displayName"] } }, (a) => {
+        const ids = (a.vendors ?? []).map((v: any) => v.id);
+        ids.forEach((id: number) => (a.brands ?? []).forEach((b: any) => link(id, b)));
+        return ids;
+      });
       return vendors.map((v: any) => ({
         slug: v.slug, name: v.name, count: counts.get(v.id) ?? 0,
         category: v.category ? { slug: v.category.slug, name: v.category.name } : null,
         brand: v.brand ? { slug: v.brand.slug, displayName: v.brand.displayName } : null,
+        brands: [...(brandsOf.get(v.id) ?? [])].map(([slug, displayName]) => ({ slug, displayName })),
       }));
     },
 

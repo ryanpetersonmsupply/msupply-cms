@@ -5,7 +5,7 @@ Every file can be reached three ways. They are all the same library, filtered di
 | Page | URL | Shows |
 |---|---|---|
 | Home | `/` | a light header with the full-colour msupply logo, then a hero that fills the rest of the window and holds the cards. A toggle switches the cards between verticals (`?by=vertical`), brands (the default) and vendors (`?by=vendor`). A brand card shows its logo, its vertical and its number of live files. Brands and vendors are ordered by vertical, then name |
-| Vertical | `/category/appliance`, `/category/plumbing` | everything in that vertical: every brand under it plus the vendor-owned files |
+| Vertical | `/vertical/appliance`, `/vertical/plumbing` | everything in that vertical: every brand under it plus the vendor-owned files |
 | Business unit | `/brand/marcone-plumbing`, `/brand/plumbmaster` | that brand's own files, its theme and logo, and its countries |
 | Vendor | `/vendor/ge-plumbing` | every file that carries that vendor, whoever it belongs to |
 | Standards | `/brand/standards` | every UI element, in the mSupply theme or any brand's (`?theme=plumbmaster`), for review. No brand can use the slug `standards` |
@@ -32,7 +32,7 @@ Plumbing only in the United States. At least one is required, and the admin refu
 
 The country sits **above** the results as its own selector, not among the filters, and it is drawn **only when this page
 actually holds files for more than one country**. Marcone Plumbing sells in the United States alone, so its page has no
-country bar at all.
+country bar at all. A vendor covers the countries of the brand it is tied to, or else of the brands in its vertical.
 
 **Regions** are a collection of their own in Strapi, each tied to one country: Northeast, Southeast, Midwest, Southwest and
 Northwest in the United States; West, Prairies, Ontario, Quebec and East in Canada. Files point at regions. The sidebar
@@ -62,6 +62,9 @@ The right pane holds the copy and the actions for whatever the toggle shows:
 - an email: **Open in new tab**;
 - a PDF: **Open flipbook** (the flip-through viewer over the whole window; Close or Escape returns to the dialog as it
   was) and **Download PDF**.
+
+The preview pane is always tall enough for a letter page (8.5 x 11), so the dialog keeps one size. Clicking the page does
+nothing: only **Open flipbook** opens the flipbook.
 
 At the bottom, one at each end, two round icons: **copy** copies the share link, **?** opens "Ask about this file".
 

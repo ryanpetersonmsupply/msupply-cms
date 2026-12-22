@@ -31,7 +31,9 @@ export function AssetCard({ asset, basePath, showBrands = false, onOpen }: {
   /** opens the file in the dialog over the list (on a phone a PDF opens on its own instead) */
   onOpen?: (asset: ApiAssetCard, page?: number) => void;
 }) {
-  const { t } = useText();
+  const { t, tn } = useText();
+  // a file can hold several things: its PDF and each of its emails
+  const view = tn("card.view", (asset.kind === "pdf" ? 1 : 0) + asset.links.length || 1);
   const labels = [...asset.regions.map((r) => r.name), ...asset.tags];
   const live = asset.liveStatus === "live";
   const to = `${basePath}/assets/${asset.slug}`;
@@ -76,10 +78,10 @@ export function AssetCard({ asset, basePath, showBrands = false, onOpen }: {
       </div>
       <div className="mu-card__footer">
         {onOpen
-          ? <button type="button" className="mu-btn card-view" onClick={() => open()}>{t("card.view")}</button>
+          ? <button type="button" className="mu-btn card-view" onClick={() => open()}>{view}</button>
           : href
             ? <a className="mu-btn card-view" href={href} target="_blank" rel="noopener noreferrer">{t("card.openEmail")}</a>
-            : <Link className="mu-btn card-view" to={to}>{t("card.view")}</Link>}
+            : <Link className="mu-btn card-view" to={to}>{view}</Link>}
       </div>
     </article>
   );

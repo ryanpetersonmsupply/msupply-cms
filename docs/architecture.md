@@ -44,7 +44,7 @@ An asset is live when `published AND (no start or start passed) AND (no end or e
 4. The page manifest and search use only the latest finished version. The slug and URL never change. Older PDFs stay in storage.
 
 ## URLs
-`/` home (verticals, their brands, their vendors) · `/brand/:brand` brand page (`?q=&vendor=&type=&tag=&brand=&status=&page=`) · `/category/:category` a whole vertical · `/vendor/:vendor` one vendor · `/...​/assets/:slug` viewer (`?page=12`) · `/brand/:brand/unavailable`. API under `/api/categories`, `/api/vendors`, `/api/brands/...` and `/api/assets/:slug` (plus `POST /brands/:brand/requests`). Files under `/media/...` (MinIO bucket). See `docs/browse.md`.
+`/` home (verticals, their brands, their vendors) · `/brand/:brand` brand page (`?q=&vendor=&type=&tag=&brand=&status=&page=`) · `/vertical/:vertical` a whole vertical · `/vendor/:vendor` one vendor · `/...​/assets/:slug` viewer (`?page=12`) · `/brand/:brand/unavailable`. API under `/api/categories`, `/api/vendors`, `/api/brands/...` and `/api/assets/:slug` (plus `POST /brands/:brand/requests`). Files under `/media/...` (MinIO bucket). See `docs/browse.md`.
 
 ## Search
 Exact normalised part number first, then the asset's own words (name, description, vendors, brands, type, tags, link text) and the product phrases pulled from the file ("4ft drain hose"), then Postgres full-text on page text with page numbers. Measurements are compared without their spaces, so "4 ft", "4-ft" and "4ft" all match. All scoped to one brand. Behind a single function (`runSearch` in `apps/cms/src/api/library/services/library.ts`) so Meilisearch can replace it later.

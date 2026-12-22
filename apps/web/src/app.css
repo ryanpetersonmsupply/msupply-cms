@@ -93,13 +93,16 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 .ask-more p { margin: 0; }
 /* ---- home page: the hero fills the window below the header and holds the toggle and the cards ------------------ */
 .home-hero {
-  display: flex; align-items: center; box-sizing: border-box;
+  display: flex; flex-direction: column; box-sizing: border-box;
   min-height: calc(100vh - var(--header-min-height, 5.625rem));
   min-height: calc(100svh - var(--header-min-height, 5.625rem));   /* svh: a phone's address bar does not push it off screen */
   background: #1B355E url("/home-hero.svg") center / cover no-repeat; color: #fff;
-  padding: 3rem 0;   /* more cards than fit simply make the hero taller */
+  padding: 1.5rem 0 3rem;   /* more cards than fit simply make the hero taller */
 }
-.home-hero__inner { width: 100%; }
+/* the toggle: top right, straight under the nav. The rest is centred in what is left. */
+.home-hero__top { display: flex; justify-content: flex-end; width: 100%; }
+.home-hero__inner { width: 100%; margin-block: auto; padding-top: 1.5rem; }
+.home-hero__filter { width: auto; min-width: 14rem; max-width: 100%; border-radius: var(--radius-full); }
 .home-hero__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.25rem 2rem; margin-bottom: 2rem; }
 /* the toggle on the dark hero: light labels until picked */
 .home-hero .mu-tabs { background: rgb(255 255 255 / .16); }
@@ -107,6 +110,9 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 .home-hero .mu-tab:focus-visible { outline-color: #fff; }
 .home-hero__title { margin: 0; font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 800; letter-spacing: -.02em; color: #fff; }
 .home-hero__copy { margin: .5rem 0 0; font-size: 1.1rem; color: rgb(255 255 255 / .85); max-width: 36rem; }
+
+/* what the picked view lists */
+.home-hero__view { margin: 1.25rem 0 0; font-weight: 600; color: #fff; }
 
 .logo-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
 .logo-card {
@@ -157,16 +163,18 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
   .layout > aside {
     align-self: stretch;
     border-right: 1px solid var(--border-default);
-    padding-right: 1.25rem; margin-right: .25rem;
+    padding-right: .75rem; margin-right: .25rem;
   }
   /* only this block follows the page, and it scrolls only when the filters are taller than the space */
   .filters-sticky {
     position: sticky; top: calc(var(--header-h, 4rem) + 1rem);
     max-height: calc(100vh - var(--header-h, 4rem) - 2rem);
     overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable;
+    box-sizing: border-box; padding-right: .75rem;   /* keeps the scrollbar off the counts */
   }
-  .filters-sticky::-webkit-scrollbar { width: 8px; }
-  .filters-sticky::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: 4px; }
+  .filters-sticky::-webkit-scrollbar { width: 6px; }
+  .filters-sticky::-webkit-scrollbar-track { background: transparent; }
+  .filters-sticky::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: 3px; }
   /* the heading block shares the results column with the search box */
   .layout > section > .brand-hero { margin: 0 0 1.25rem; }
 }
@@ -203,19 +211,21 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 .asset-modal { width: min(68rem, 100%); padding: 0; overflow: hidden; display: flex; flex-direction: column; }
 .asset-modal__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem); flex: 1; min-height: 0; }
 .asset-modal__preview {
-  display: flex; flex-direction: column; gap: .75rem; align-items: center; padding: 1.5rem;
+  box-sizing: border-box; height: min(calc(100vh - 2rem), 44rem); display: flex; flex-direction: column; gap: .75rem; align-items: center; padding: 1.5rem;
   background: var(--bg-surface-dim, #f3f4f6); overflow-y: auto;
 }
 .asset-modal__toggle { max-width: 100%; overflow-x: auto; flex-wrap: nowrap; }
 .asset-modal__toggle .mu-tab { white-space: nowrap; }
-/* the page is deliberately small here; the flip-through viewer is a button away */
-.asset-modal__page { border: 0; padding: 0; background: none; cursor: zoom-in; line-height: 0; }
-.asset-modal__page img,
-.asset-modal__cover { width: 100%; max-width: 24rem; max-height: 60vh; object-fit: contain; border: 1px solid var(--border-default); border-radius: var(--radius-md, .5rem); background: #fff; }
+/* whatever is on show gets the same box, always tall enough for a letter page: the dialog never changes size. The flip-through
+   viewer is a button away, so a click on the page does nothing. */
+.asset-modal__stage {
+  box-sizing: border-box; flex: 1 1 0; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center;
+}
+.asset-modal__page { display: block; max-width: 100%; max-height: 100%; border: 1px solid var(--border-default); border-radius: var(--radius-md, .5rem); background: #fff; }
 .asset-modal__pager { display: flex; align-items: center; gap: .75rem; }
 /* an email or web page shown as it really is */
 .asset-modal__frame {
-  width: 100%; height: min(60vh, 34rem); border: 1px solid var(--border-default);
+  box-sizing: border-box; width: 100%; flex: 1 1 0; min-height: 0; border: 1px solid var(--border-default);
   border-radius: var(--radius-md, .5rem); background: #fff;
 }
 .asset-modal__side {
@@ -248,7 +258,7 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
   .asset-modal { overflow-y: auto; }
   .asset-modal__grid { grid-template-columns: 1fr; }
   .asset-modal__side { border-left: 0; border-top: 1px solid var(--border-default); padding-top: 1.5rem; }
-  .asset-modal__preview { padding-top: 3rem; }
+  .asset-modal__preview { padding-top: 3rem; height: min(80vh, 36rem); }
 }
 
 /* the flip-through viewer over the whole window */

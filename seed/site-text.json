@@ -1,5 +1,6 @@
 {
-  "note": "The standard wording of the public site. Each entry becomes a Site text row in Strapi, where admins edit it. Missing rows are added on every start and by the seed; existing rows are never overwritten (reset does start them over). Words in {braces} are filled in by the site.",
+  "note": "The standard wording of the public site. Each entry becomes a Site text row in Strapi, where admins edit it. Missing rows are added on every start and by the seed; existing rows are never overwritten (reset does start them over), with one exception: when a standard text changes, list the old one under \"was\", and rows that still say exactly that move to the new text. Keys the site no longer uses go under \"removed\", which deletes their rows. Words in {braces} are filled in by the site.",
+  "removed": ["home.vertical.title", "home.brand.title", "home.vendor.title", "vendor.vertical", "card.view"],
   "sections": [
     { "section": "General", "texts": [
       { "key": "site.name", "text": "msupply.cms", "note": "Browser tab title and logo description" },
@@ -15,19 +16,23 @@
       { "key": "common.file", "text": "File", "note": "Screen readers: a dialog whose file has no name yet" }
     ] },
     { "section": "Home page", "texts": [
+      { "key": "home.title", "text": "msupply.cms", "note": "Heading" },
+      { "key": "home.copy", "text": "Digital assets for every mSupply brand", "note": "Line under the heading" },
       { "key": "home.browseBy", "text": "Browse by", "note": "Screen readers: the toggle above the cards" },
       { "key": "home.vertical.tab", "text": "Vertical", "note": "Toggle" },
       { "key": "home.brand.tab", "text": "Brand", "note": "Toggle" },
       { "key": "home.vendor.tab", "text": "Vendor", "note": "Toggle" },
-      { "key": "home.vertical.title", "text": "Verticals", "note": "Heading" },
-      { "key": "home.vertical.copy", "text": "Everything in a line of business, across its brands and vendors.", "note": "Line under the heading" },
+      { "key": "home.vertical.copy", "text": "All assets in a business unit, across its brands and vendors", "was": ["Everything in a line of business, across its brands and vendors."], "note": "Line above the cards" },
       { "key": "home.vertical.empty", "text": "No verticals yet.", "note": "When there are no cards" },
-      { "key": "home.brand.title", "text": "Brands", "note": "Heading" },
-      { "key": "home.brand.copy", "text": "Catalogs, flyers and emails for every brand.", "note": "Line under the heading" },
+      { "key": "home.brand.copy", "text": "All assets for a specific brand", "was": ["Catalogs, flyers and emails for every brand."], "note": "Line above the cards" },
       { "key": "home.brand.empty", "text": "No brands are active yet.", "note": "When there are no cards" },
-      { "key": "home.vendor.title", "text": "Vendors", "note": "Heading" },
-      { "key": "home.vendor.copy", "text": "Files from the companies whose products we carry.", "note": "Line under the heading" },
+      { "key": "home.vendor.copy", "text": "All assets for a specific vendor", "was": ["Files from the companies whose products we carry."], "note": "Line above the cards" },
       { "key": "home.vendor.empty", "text": "No vendors have files yet.", "note": "When there are no cards" },
+      { "key": "home.vendor.filter", "text": "Show vendors for", "note": "Vendors: screen readers, the menu that narrows the cards" },
+      { "key": "home.vendor.all", "text": "All vendors", "note": "Vendors: first choice in that menu" },
+      { "key": "home.vendor.byVertical", "text": "By vertical", "note": "Vendors: heading in that menu" },
+      { "key": "home.vendor.byBrand", "text": "By brand", "note": "Vendors: heading in that menu" },
+      { "key": "home.vendor.noMatch", "text": "No vendors here yet.", "note": "Vendors: the choice in that menu has none" },
       { "key": "home.items.one", "text": "{count} item", "note": "Card count, one file" },
       { "key": "home.items.other", "text": "{count} items", "note": "Card count" },
       { "key": "home.brands.one", "text": "{count} brand", "note": "Vertical card, one brand" },
@@ -35,9 +40,8 @@
       { "key": "home.error", "text": "Could not load the library. Please try again.", "note": "When loading fails" }
     ] },
     { "section": "List pages", "texts": [
-      { "key": "category.copy", "text": "Everything in this vertical, across its brands and vendors.", "note": "Vertical page, under the name" },
-      { "key": "vendor.copy", "text": "Every file that carries this vendor.", "note": "Vendor page, under the name" },
-      { "key": "vendor.vertical", "text": "Vertical:", "note": "Vendor page, before the vertical's name" },
+      { "key": "category.copy", "text": "All assets in a business unit, across its brands and vendors", "was": ["Everything in this vertical, across its brands and vendors."], "note": "Vertical page, under the name" },
+      { "key": "vendor.copy", "text": "Every asset linked to {name}", "was": ["Every file that carries this vendor."], "note": "Vendor page, under the name" },
       { "key": "list.searchPlaceholder", "text": "Search by name, part number or any word", "note": "Search box" },
       { "key": "list.search", "text": "Search", "note": "Screen readers: the search box" },
       { "key": "list.loading", "text": "Loading", "note": "While files load" },
@@ -79,7 +83,8 @@
       { "key": "dates.sent", "text": "Sent {start}", "note": "An email with only a start date" },
       { "key": "dates.from", "text": "From {start}", "note": "A file with only a start date" },
       { "key": "dates.until", "text": "Until {end}", "note": "A file with only an end date" },
-      { "key": "card.view", "text": "View", "note": "Card button" },
+      { "key": "card.view.one", "text": "View asset", "note": "Card button, one PDF or email" },
+      { "key": "card.view.other", "text": "View assets", "note": "Card button, several in one file" },
       { "key": "card.openEmail", "text": "Open email", "note": "Card button" },
       { "key": "card.hitSku", "text": "Part number on page {page}", "note": "Search result on a card" },
       { "key": "card.hitText", "text": "Text on page {page}", "note": "Search result on a card" },
@@ -119,7 +124,7 @@
     ] },
     { "section": "Contact form", "texts": [
       { "key": "contact.title", "text": "Can't find what you need?", "note": "Heading of the form, and the line under the filters" },
-      { "key": "contact.button", "text": "Ask us for it", "note": "Button under the filters" },
+      { "key": "contact.button", "text": "Request it", "was": ["Ask us for it"], "note": "Button under the filters" },
       { "key": "contact.copy", "text": "Tell us what you are looking for and we will send it over. This opens an email in your own mail app.", "note": "Under the heading" },
       { "key": "contact.team", "text": "the team", "note": "Name shown when a vertical has no contact set" },
       { "key": "contact.need", "text": "What do you need?", "note": "Field" },

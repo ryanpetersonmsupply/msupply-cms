@@ -42,7 +42,7 @@ const brands: ApiBrand[] = [
   },
 ];
 
-const vendors: ApiVendor[] = [
+const vendors: Omit<ApiVendor, "brands">[] = [
   { slug: "ge-plumbing", name: "GE Plumbing", category: { slug: "plumbing", name: "Plumbing" }, brand: null, count: 1 },
   { slug: "whirlpool", name: "Whirlpool", category: { slug: "appliance", name: "Appliance" }, brand: null, count: 0 },
 ];
@@ -114,7 +114,7 @@ export const mockApi = {
   listBrands: () => delay(brands.map((b) => ({ ...b, count: filesIn({ kind: "brand", slug: b.slug }) }))),
   getBrand: (slug: string) => delay(brands.find((b) => b.slug === slug) ?? null),
   listCategories: () => delay(categories.map((c) => ({ ...c, count: filesIn({ kind: "category", slug: c.slug }) }))),
-  listVendors: () => delay(vendors),
+  listVendors: () => delay(vendors.map((v) => ({ ...v, brands: [...new Map([...(v.brand ? [v.brand] : []), ...assets.filter((a) => isListed(a.liveStatus) && inScope(a, { kind: "vendor", slug: v.slug })).flatMap((a) => a.brands.map((b) => ({ slug: b.slug, displayName: b.name })))].map((b) => [b.slug, b])).values()] }))),
 
   getScope(scope: Scope): Promise<ApiScope | null> {
     if (scope.kind === "brand") {
@@ -126,7 +126,7 @@ export const mockApi = {
       return delay(c ? { kind: "category", slug: c.slug, name: c.name, description: c.description, category: { slug: c.slug, name: c.name }, brands: c.brands, contact, countries: allCountries(c.brands.map((x) => x.slug)) } : null);
     }
     const v = vendors.find((x) => x.slug === scope.slug);
-    return delay(v ? { kind: "vendor", slug: v.slug, name: v.name, description: null, category: v.category, brands: v.brand ? [v.brand] : [], contact, countries: v.brand ? allCountries([v.brand.slug]) : [US, CA] } : null);
+    return delay(v ? { kind: "vendor", slug: v.slug, name: v.name, description: null, category: v.category, brands: v.brand ? [v.brand] : [], contact, countries: allCountries(v.brand ? [v.brand.slug] : categories.find((c) => c.slug === v.category?.slug)?.brands.map((b) => b.slug) ?? []) } : null);
   },
 
   listScope(scope: Scope, p: ListParams): Promise<ApiList<ApiAssetCard>> {

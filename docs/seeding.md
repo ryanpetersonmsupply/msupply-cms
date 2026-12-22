@@ -66,7 +66,7 @@ The seeded passwords are for demo and review only. Change them before anything r
 
 ## Site text
 
-`seed/site-text.json` holds all the standard wording of the public site. Each entry becomes a **Site text** row, which admins edit in Strapi. The web app has no wording of its own, so this is not demo content: rows that are missing are added every time the cms starts, in production too. A row that exists is never overwritten, so **changing the wording in the file only affects new databases and `./reset.sh`**; on a running site, edit the row in the admin.
+`seed/site-text.json` holds all the standard wording of the public site. Each entry becomes a **Site text** row, which admins edit in Strapi. The web app has no wording of its own, so this is not demo content: rows that are missing are added every time the cms starts, in production too. What an admin wrote is never overwritten. To change a standard text for sites that already run, put the old wording in a `was` list beside the new `text`: rows that still say exactly that move to the new text on the next start, and edited rows stay. Keys the site no longer uses go in the `removed` list, which deletes their rows.
 
 To add wording: add the key here, then use `t("the.key")` in `apps/web`. A test (`packages/shared/src/site-text.test.ts`) fails when the site asks for a key that is not in the file, or the file has one the site never uses.
 

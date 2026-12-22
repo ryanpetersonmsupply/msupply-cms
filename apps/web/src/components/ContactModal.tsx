@@ -22,7 +22,7 @@ const line = (s: string) => `${s}\n`;
  */
 export function ContactModal({ contact, about, assetName, onClose }: Props) {
   const { t } = useText();
-  const ref = useRef<HTMLTextAreaElement>(null);
+  const ref = useRef<HTMLInputElement>(null);
   const [need, setNeed] = useState("");
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
@@ -72,15 +72,15 @@ export function ContactModal({ contact, about, assetName, onClose }: Props) {
         )}
 
         <div className="stack modal__form">
-          <label className="mu-field">
-            <span className="label">{t("contact.need")}</span>
-            <textarea ref={ref} className="mu-textarea" rows={5} value={need} onChange={(e) => setNeed(e.target.value)}
-              placeholder={assetName ? t("contact.needExampleFile", { file: assetName }) : t("contact.needExample")} />
-          </label>
           <div className="modal__row">
-            <label className="mu-field"><span className="label">{t("contact.name")}</span><input className="mu-input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
+            <label className="mu-field"><span className="label">{t("contact.name")}</span><input ref={ref} className="mu-input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
             <label className="mu-field"><span className="label">{t("contact.company")}</span><input className="mu-input" value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="organization" /></label>
           </div>
+          <label className="mu-field">
+            <span className="label">{t("contact.need")}</span>
+            <textarea className="mu-textarea" rows={5} value={need} onChange={(e) => setNeed(e.target.value)}
+              placeholder={assetName ? t("contact.needExampleFile", { file: assetName }) : t("contact.needExample")} />
+          </label>
         </div>
 
         <div className="modal__actions">

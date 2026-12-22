@@ -30,7 +30,7 @@ With `make` installed, the same thing reads as `make up`, `make seed`.
 | What | Where |
 |---|---|
 | The library | http://localhost:8080 |
-| A vertical | http://localhost:8080/category/plumbing |
+| A vertical | http://localhost:8080/vertical/plumbing |
 | A brand | http://localhost:8080/brand/marcone-appliance-parts |
 | A vendor | http://localhost:8080/vendor/ge-plumbing |
 | Admin (Strapi) | http://localhost:8080/admin, **test@msupply.com** / **Password123** (demo only) |

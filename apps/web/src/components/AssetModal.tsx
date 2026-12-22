@@ -24,7 +24,8 @@ type Item = { key: string; kind: "pdf" } | { key: string; kind: "email"; url: st
 
 /**
  * One file, opened from a card without leaving the list. The left pane (shaded) shows the content itself: the PDF's
- * pages small and one at a time, or an email loaded live. When a file holds more than one thing (a PDF and its emails,
+ * pages small and one at a time, or an email loaded live. The pane is always tall enough for a letter page (8.5 x 11), so
+ * the dialog keeps its size whatever it shows. When a file holds more than one thing (a PDF and its emails,
  * or an English and a French email) a toggle above the preview lists them all. The right pane holds the copy and the
  * actions: an email opens in a new tab, a PDF opens the flipbook over the whole window. Copy link and Ask sit at the
  * bottom as two round icons.
@@ -125,12 +126,12 @@ export function AssetModal({ brandSlug, slug, basePath, startPage, onPage, onAsk
               )}
 
               {item?.kind === "pdf" ? (
-                pages.loading ? <div className="mu-skeleton" style={{ height: "22rem", width: "100%" }} />
+                pages.loading ? <div className="mu-skeleton asset-modal__stage" />
                 : current ? (
                   <>
-                    <button type="button" className="asset-modal__page" onClick={() => setFull(true)} aria-label={t("file.openFlipbook")}>
-                      <img src={current.src} alt={t("viewer.page", { page: current.page })} loading="lazy" />
-                    </button>
+                    <div className="asset-modal__stage">
+                      <img className="asset-modal__page" src={current.src} alt={t("viewer.page", { page: current.page })} />
+                    </div>
                     <div className="asset-modal__pager">
                       <button type="button" className="round-btn" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} aria-label={t("viewer.previous")}><PrevIcon /></button>
                       <span className="label-sm text-dim">{t("list.pageOf", { page: Math.min(page, total), total })}</span>
@@ -139,7 +140,7 @@ export function AssetModal({ brandSlug, slug, basePath, startPage, onPage, onAsk
                   </>
                 ) : (
                   <>
-                    {detail.typeIcon?.url && <img className="type-icon" src={detail.typeIcon.url} alt="" />}
+                    <div className="asset-modal__stage">{detail.typeIcon?.url && <img className="type-icon" src={detail.typeIcon.url} alt="" />}</div>
                     <div className="mu-alert mu-alert--warning">{t("file.preparing")}</div>
                   </>
                 )
@@ -150,7 +151,9 @@ export function AssetModal({ brandSlug, slug, basePath, startPage, onPage, onAsk
                   <p className="label-sm text-dim">{t("file.noPreview")}</p>
                 </>
               ) : (
-                detail.cover?.url ? <img className="asset-modal__cover" src={detail.cover.url} alt="" /> : detail.typeIcon?.url && <img className="type-icon" src={detail.typeIcon.url} alt="" />
+                <div className="asset-modal__stage">
+                  {detail.cover?.url ? <img className="asset-modal__page" src={detail.cover.url} alt="" /> : detail.typeIcon?.url && <img className="type-icon" src={detail.typeIcon.url} alt="" />}
+                </div>
               )}
             </div>
 

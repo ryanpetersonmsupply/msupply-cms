@@ -9,7 +9,7 @@ import type { BrandContext } from "./BrandLayout";
 import { useText } from "../text";
 
 /**
- * One file. Reached from a brand page (/brand/:brand/assets/:slug), a vertical page (/category/:category/assets/:slug)
+ * One file. Reached from a brand page (/brand/:brand/assets/:slug), a vertical page (/vertical/:vertical/assets/:slug)
  * or a vendor page (/vendor/:vendor/assets/:slug). A PDF opens in the flip-through viewer (?page=n); link files list
  * their links. "Ask about this file" opens the contact modal, which emails the contact for the brand's vertical
  * (or the vertical or vendor itself when the page was not reached through a brand).
@@ -18,7 +18,7 @@ export function AssetPage() {
   const { t } = useText();
   const ctx = useOutletContext<BrandContext | null>();
   const brand = ctx?.brand ?? null;
-  const { slug = "", category, vendor } = useParams();
+  const { slug = "", vertical: category, vendor } = useParams();
   const [params, setParams] = useSearchParams();
   const startPage = Math.max(1, Number(params.get("page")) || 1);
   const [askOpen, setAskOpen] = useState(false);
@@ -26,7 +26,7 @@ export function AssetPage() {
   const brandSlug = brand?.slug ?? null;
   // opened from a card, the list hands over where it was (filters, page, the open file), so Back returns to that view
   const from = (useLocation().state as { from?: string } | null)?.from;
-  const backTo = from ?? (brand ? `/brand/${brand.slug}` : category ? `/category/${category}` : vendor ? `/vendor/${vendor}` : "/");
+  const backTo = from ?? (brand ? `/brand/${brand.slug}` : category ? `/vertical/${category}` : vendor ? `/vendor/${vendor}` : "/");
   const backLabel = from ? t("file.backToList") : brand ? brand.displayName : category ? t("file.backToVertical") : vendor ? t("file.backToVendor") : t("nav.allBrands");
 
   // who to write to: the brand carries its vertical's contact; off a brand page we ask the vertical or vendor itself

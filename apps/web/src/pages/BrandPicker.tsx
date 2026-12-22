@@ -9,10 +9,10 @@ const VIEWS = ["vertical", "brand", "vendor"] as const;
 type View = (typeof VIEWS)[number];
 
 /** Site text keys for each view */
-const TEXT: Record<View, { tab: string; title: string; copy: string; empty: string }> = {
-  vertical: { tab: "home.vertical.tab", title: "home.vertical.title", copy: "home.vertical.copy", empty: "home.vertical.empty" },
-  brand: { tab: "home.brand.tab", title: "home.brand.title", copy: "home.brand.copy", empty: "home.brand.empty" },
-  vendor: { tab: "home.vendor.tab", title: "home.vendor.title", copy: "home.vendor.copy", empty: "home.vendor.empty" },
+const TEXT: Record<View, { tab: string; copy: string; empty: string }> = {
+  vertical: { tab: "home.vertical.tab", copy: "home.vertical.copy", empty: "home.vertical.empty" },
+  brand: { tab: "home.brand.tab", copy: "home.brand.copy", empty: "home.brand.empty" },
+  vendor: { tab: "home.vendor.tab", copy: "home.vendor.copy", empty: "home.vendor.empty" },
 };
 
 interface Card {
@@ -27,8 +27,9 @@ interface Card {
 }
 
 /**
- * "/" : the way in. A light header, then a hero that fills the rest of the window and holds the cards. The toggle above
- * the cards switches between verticals, brands and vendors. Brands and vendors are ordered by vertical, then by name.
+ * "/" : the way in. A light header, then a hero that fills the rest of the window and holds the cards. The toggle at its
+ * top right switches between verticals, brands and vendors. Brands and vendors are ordered by vertical, then by name.
+ * Vendors have one more menu, which narrows them to a vertical (?vertical=plumbing) or a brand (?brand=plumbmaster).
  */
 export function BrandPicker() {
   const { t, tn, uiLink } = useText();
@@ -36,8 +37,10 @@ export function BrandPicker() {
   const view: View = VIEWS.find((v) => v === params.get("by")) ?? "brand";
   const { data, error } = useAsync(() => Promise.all([api.listCategories(), api.listBrands(), api.listVendors()]), []);
 
-  const cards = data ? cardsFor(view, tn, ...data) : null;
-  const text = TEXT[view];
+  const vertical = params.get("vertical"), brand = params.get("brand");
+  const only = (v: Vendor) => (!vertical || v.category?.slug === vertical) && (!brand || v.brands.some((b) => b.slug === brand));
+  const narrowed = view === "vendor" && !!(vertical || brand);
+  const cards = data ? cardsFor(view, tn, only, ...data) : null;
 
   return (
     <ThemeProvider theme={{ preset: "msupply", siteTitle: t("site.name"), noindex: true }}>
@@ -49,23 +52,30 @@ export function BrandPicker() {
       </header>
       {/* the hero image is public/home-hero.svg, swap it for a photo any time */}
       <main className="home-hero">
+        <div className="container home-hero__top">
+          <div className="mu-tabs" role="group" aria-label={t("home.browseBy")}>
+            {VIEWS.map((v) => (
+              <button key={v} type="button" className="mu-tab" aria-pressed={v === view}
+                onClick={() => setParams(v === "brand" ? {} : { by: v })}>{t(TEXT[v].tab)}</button>
+            ))}
+          </div>
+        </div>
         <div className="container home-hero__inner">
           <div className="home-hero__head">
             <div>
-              <h1 className="home-hero__title">{t(text.title)}</h1>
-              <p className="home-hero__copy">{t(text.copy)}</p>
+              <h1 className="home-hero__title">{t("home.title")}</h1>
+              <p className="home-hero__copy">{t("home.copy")}</p>
+              <p className="home-hero__view">{t(TEXT[view].copy)}</p>
             </div>
-            <div className="mu-tabs" role="group" aria-label={t("home.browseBy")}>
-              {VIEWS.map((v) => (
-                <button key={v} type="button" className="mu-tab" aria-pressed={v === view}
-                  onClick={() => setParams(v === "brand" ? {} : { by: v })}>{t(TEXT[v].tab)}</button>
-              ))}
-            </div>
+            {view === "vendor" && data && (
+              <VendorFilter vendors={data[2].filter((v) => v.count > 0)} categories={data[0]} vertical={vertical} brand={brand}
+                onChange={(pick) => setParams({ by: "vendor", ...pick })} />
+            )}
           </div>
 
           {error && <div className="mu-alert mu-alert--error">{t("home.error")}</div>}
           {!error && !cards && <div className="mu-skeleton" style={{ height: "11rem" }} />}
-          {cards && !cards.length && <p className="home-hero__copy">{t(text.empty)}</p>}
+          {cards && !cards.length && <p className="home-hero__copy">{t(narrowed ? "home.vendor.noMatch" : TEXT[view].empty)}</p>}
           {cards && cards.length > 0 && (
             <ul className="logo-cards" role="list">
               {cards.map((c) => (
@@ -87,22 +97,49 @@ export function BrandPicker() {
   );
 }
 
+/** Narrows the vendor cards to one vertical or one brand. It offers only what the vendors here belong to. */
+function VendorFilter({ vendors, categories, vertical, brand, onChange }: {
+  vendors: Vendor[];
+  categories: Lists[0];
+  vertical: string | null;
+  brand: string | null;
+  onChange: (pick: { vertical?: string; brand?: string }) => void;
+}) {
+  const { t } = useText();
+  const verticals = categories.filter((c) => vendors.some((v) => v.category?.slug === c.slug));
+  const brands = [...new Map(vendors.flatMap((v) => v.brands).map((b) => [b.slug, b])).values()].sort((a, b) => a.displayName.localeCompare(b.displayName));
+  if (!verticals.length && !brands.length) return null;
+  return (
+    <select className="mu-select home-hero__filter" aria-label={t("home.vendor.filter")}
+      value={vertical ? `vertical:${vertical}` : brand ? `brand:${brand}` : ""}
+      onChange={(e) => {
+        const [kind, slug] = e.target.value.split(":");
+        onChange(kind === "vertical" ? { vertical: slug } : kind === "brand" ? { brand: slug } : {});
+      }}>
+      <option value="">{t("home.vendor.all")}</option>
+      {verticals.length > 0 && <optgroup label={t("home.vendor.byVertical")}>{verticals.map((c) => <option key={c.slug} value={`vertical:${c.slug}`}>{c.name}</option>)}</optgroup>}
+      {brands.length > 0 && <optgroup label={t("home.vendor.byBrand")}>{brands.map((b) => <option key={b.slug} value={`brand:${b.slug}`}>{b.displayName}</option>)}</optgroup>}
+    </select>
+  );
+}
+
+type Vendor = Lists[2][number];
 type Lists = [
   Awaited<ReturnType<typeof api.listCategories>>,
   Awaited<ReturnType<typeof api.listBrands>>,
   Awaited<ReturnType<typeof api.listVendors>>,
 ];
 
-function cardsFor(view: View, tn: Text["tn"], ...[categories, brands, vendors]: Lists): Card[] {
+function cardsFor(view: View, tn: Text["tn"], only: (v: Vendor) => boolean, ...[categories, brands, vendors]: Lists): Card[] {
   if (view === "vertical") {
-    return categories.map((c) => ({ key: c.slug, to: `/category/${c.slug}`, name: c.name, note: tn("home.brands", c.brands.length), count: c.count }));
+    return categories.map((c) => ({ key: c.slug, to: `/vertical/${c.slug}`, name: c.name, note: tn("home.brands", c.brands.length), count: c.count }));
   }
   // the API gives verticals in their own order (Appliance, Plumbing ...); anything without a vertical goes last
   const order = new Map(categories.map((c, i) => [c.slug, i]));
   const rank = (x: { category?: { slug: string } | null }) => order.get(x.category?.slug ?? "") ?? categories.length;
 
   if (view === "vendor") {
-    return vendors.filter((v) => v.count > 0)
+    return vendors.filter((v) => v.count > 0 && only(v))
       .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))
       .map((v) => ({ key: v.slug, to: `/vendor/${v.slug}`, name: v.name, note: v.category?.name, count: v.count }));
   }

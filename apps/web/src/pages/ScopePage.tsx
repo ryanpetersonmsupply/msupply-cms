@@ -9,32 +9,29 @@ import { useText } from "../text";
 
 /**
  * Browsing across brands:
- *   /category/:category   everything in a vertical (Appliance, Plumbing), whichever brand or vendor it belongs to
+ *   /vertical/:vertical   everything in a vertical (Appliance, Plumbing), whichever brand or vendor it belongs to
  *   /vendor/:vendor       everything that carries one vendor (GE Plumbing, Whirlpool), including vendor-owned flyers
  */
 export function ScopePage({ kind }: { kind: "category" | "vendor" }) {
   const { t } = useText();
   const params = useParams();
-  const slug = (kind === "category" ? params.category : params.vendor) ?? "";
+  const slug = (kind === "category" ? params.vertical : params.vendor) ?? "";
   const scope = { kind, slug } as const;
   const s = useAsync(() => api.getScope(scope), [kind, slug]);
 
   if (s.loading && !s.data) return <div className="page container"><div className="mu-skeleton" style={{ height: "10rem" }} /></div>;
   if (!s.data) return <NotFound />;
   const scopeData = s.data;
-  const base = `/${kind}/${slug}`;
+  const base = `/${kind === "category" ? "vertical" : "vendor"}/${slug}`;
 
   // the heading block sits in the results column, above the search box
   const header = (
     <section className="brand-hero">
       <h1 className="heading">{scopeData.name}</h1>
       <p className="paragraph text-dim">
-        {kind === "category" ? t("category.copy") : t("vendor.copy")}
+        {kind === "category" ? t("category.copy") : t("vendor.copy", { name: scopeData.name })}
       </p>
       {scopeData.description && <p className="paragraph-sm text-dim">{scopeData.description}</p>}
-      {kind === "vendor" && scopeData.category && (
-        <p className="label-sm text-dim">{t("vendor.vertical")} <Link to={`/category/${scopeData.category.slug}`}>{scopeData.category.name}</Link></p>
-      )}
       {scopeData.brands.length > 0 && (
         <div className="cluster brand-tags">
           {scopeData.brands.map((b) => <Link key={b.slug} className="mu-pill" to={`/brand/${b.slug}`}>{b.displayName}</Link>)}

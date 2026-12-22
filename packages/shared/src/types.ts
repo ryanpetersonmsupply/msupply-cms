@@ -79,6 +79,8 @@ export interface ApiVendor {
   name: string;
   category?: { slug: string; name: string } | null;
   brand?: { slug: string; displayName: string } | null;
+  /** the brands it goes with: the one it is tied to, and those of the files that carry it */
+  brands: { slug: string; displayName: string }[];
   /** files that carry this vendor, archived ones included */
   count: number;
 }
