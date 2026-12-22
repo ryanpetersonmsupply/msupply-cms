@@ -54,14 +54,6 @@ export function BrandPicker() {
       </header>
       {/* the hero image is public/home-hero.webp; the navy tint over it is in app.css */}
       <main className="home-hero">
-        <div className="container home-hero__top">
-          <div className="mu-tabs" role="group" aria-label={t("home.browseBy")}>
-            {VIEWS.map((v) => (
-              <button key={v} type="button" className="mu-tab" aria-pressed={v === view}
-                onClick={() => setParams(v === "brand" ? {} : { by: v })}>{t(TEXT[v].tab)}</button>
-            ))}
-          </div>
-        </div>
         <div className="container home-hero__inner">
           <div className="home-hero__head">
             <div>
@@ -69,10 +61,18 @@ export function BrandPicker() {
               <p className="home-hero__copy">{t("home.copy")}</p>
               <p className="home-hero__view">{t(TEXT[view].copy)}</p>
             </div>
-            {view === "vendor" && data && (
-              <VendorFilter vendors={data[2].filter((v) => v.count > 0)} categories={data[0]} vertical={vertical} brand={brand}
-                onChange={(pick) => setParams({ by: "vendor", ...pick })} />
-            )}
+            <div className="home-hero__tools">
+              <div className="mu-tabs" role="group" aria-label={t("home.browseBy")}>
+                {VIEWS.map((v) => (
+                  <button key={v} type="button" className="mu-tab" aria-pressed={v === view}
+                    onClick={() => setParams(v === "brand" ? {} : { by: v })}>{t(TEXT[v].tab)}</button>
+                ))}
+              </div>
+              {view === "vendor" && data && (
+                <VendorFilter vendors={data[2].filter((v) => v.count > 0)} categories={data[0]} vertical={vertical} brand={brand}
+                  onChange={(pick) => setParams({ by: "vendor", ...pick })} />
+              )}
+            </div>
           </div>
 
           {error && <div className="mu-alert mu-alert--error">{t("home.error")}</div>}

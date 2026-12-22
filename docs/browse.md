@@ -4,7 +4,7 @@ Every file can be reached three ways. They are all the same library, filtered di
 
 | Page | URL | Shows |
 |---|---|---|
-| Home | `/` | a light header with the full-colour msupply logo, then a hero that fills the rest of the window and holds the cards. A toggle switches the cards between verticals (`?by=vertical`), brands (the default) and vendors (`?by=vendor`). A brand card shows its logo, its vertical and its number of live files. Brands and vendors are ordered by vertical, then name |
+| Home | `/` | a light header with the full-colour msupply logo, then a hero that fills the rest of the window and holds the cards. The title and a toggle share one short row, so about 18 cards fit on a laptop screen. The toggle switches the cards between verticals (`?by=vertical`), brands (the default) and vendors (`?by=vendor`). A brand card shows its logo, its vertical and its number of live files. Brands and vendors are ordered by vertical, then name |
 | Vertical | `/vertical/appliance`, `/vertical/plumbing` | everything in that vertical: every brand under it plus the vendor-owned files |
 | Business unit | `/brand/marcone-plumbing`, `/brand/plumbmaster` | that brand's own files, its theme and logo, and its countries |
 | Vendor | `/vendor/ge-plumbing` | every file that carries that vendor, whoever it belongs to |
