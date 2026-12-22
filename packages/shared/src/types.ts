@@ -2,7 +2,7 @@
 import type { BrandAttribute, BrandThemeTokens, ThemePreset } from "./theme";
 import type { LiveStatus, StatusCounts } from "./live-status";
 
-/** GET /api/site-text: the wording of the public site by key, and whether the home page shows the UI icon (demo only) */
+/** GET /api/site-text: the wording of the public site by key, and whether the home page shows the Brand UI button (demo only) */
 export interface ApiSiteText {
   data: Record<string, string>;
   meta: { uiLink: boolean };

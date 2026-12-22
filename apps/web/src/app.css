@@ -108,9 +108,10 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 @supports (height: 100svh) { .home-hero::before { --hero-height: calc(100svh - var(--header-min-height, 5.625rem)); } }
 /* kept short so the cards start high: the title on the left; the toggle, what it lists and the vendor menu at the top right */
 :root:has(.home-hero) { --header-min-height: 4rem; }
-.mu-header--light { padding-block: .75rem; }
-.home-hero__inner { padding-block: 1.25rem 2rem; }
-.home-hero__head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem 2rem; margin-bottom: 1.25rem; }
+.mu-header--light { padding-block: .5rem; }
+.mu-header--light .mu-btn--outline { --_bg-hover: var(--bg-surface-neutral); border-color: var(--border-emphasis); }
+.home-hero__inner { padding-block: 2.5rem; }
+.home-hero__head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem 2rem; margin-bottom: 2.25rem; }
 .home-hero__tools { display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; min-width: 0; }
 .home-hero__filter { width: auto; min-width: 14rem; max-width: 100%; border-radius: var(--radius-full); }
 /* the toggle on the dark hero: light labels until picked */
@@ -131,7 +132,8 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 }
 /* on a phone: the title, then the toggle and what it lists, all from the left */
 @media (max-width: 47.99rem) {
-  .home-hero__head { flex-direction: column; }
+  .home-hero__inner { padding-block: 1.75rem 2rem; }
+  .home-hero__head { flex-direction: column; gap: 1.25rem; margin-bottom: 1.5rem; }
   .home-hero__tools { align-items: flex-start; }
   .home-hero__view { padding-inline: 0; text-align: left; }
 }
@@ -275,7 +277,6 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 }
 .icon-btn:hover, .round-btn:hover:not(:disabled) { color: var(--text-default); border-color: var(--text-dim); }
 .round-btn:disabled { opacity: .4; cursor: default; }
-.ui-link { font-size: .8125rem; font-weight: 700; }
 .icon-btn svg, .round-btn svg { width: 1.15rem; height: 1.15rem; }
 @media (max-width: 860px) {
   .asset-modal { overflow-y: auto; }

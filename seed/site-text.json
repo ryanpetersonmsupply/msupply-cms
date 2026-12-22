@@ -1,6 +1,6 @@
 {
   "note": "The standard wording of the public site. Each entry becomes a Site text row in Strapi, where admins edit it. Missing rows are added on every start and by the seed; existing rows are never overwritten (reset does start them over), with one exception: when a standard text changes, list the old one under \"was\", and rows that still say exactly that move to the new text. Keys the site no longer uses go under \"removed\", which deletes their rows. Words in {braces} are filled in by the site.",
-  "removed": ["filters.type", "unavailable.scheduled", "home.vertical.title", "home.brand.title", "home.vendor.title", "vendor.vertical", "card.view"],
+  "removed": ["filters.type", "unavailable.scheduled", "home.vertical.title", "home.brand.title", "home.vendor.title", "vendor.vertical", "card.view", "nav.standards"],
   "sections": [
     { "section": "General", "texts": [
       { "key": "site.name", "text": "msupply.cms", "note": "Browser tab title and logo description" },
@@ -10,8 +10,7 @@
       { "key": "nav.allBrands", "text": "All brands", "note": "Back arrow and back link to the home page" },
       { "key": "nav.switchBrand", "text": "Switch brand", "note": "Screen readers: the brand picker in the header" },
       { "key": "nav.otherBrands", "text": "Other", "note": "Brand picker: brands with no vertical" },
-      { "key": "nav.ui", "text": "UI", "note": "Demo site only: the round button in the home page header" },
-      { "key": "nav.standards", "text": "UI standards", "note": "Demo site only: screen readers and hover text for that button" },
+      { "key": "nav.ui", "text": "Brand UI", "was": ["UI"], "note": "Demo site only: the button in the home page header" },
       { "key": "common.close", "text": "Close", "note": "Screen readers: the X on a dialog" },
       { "key": "common.file", "text": "File", "note": "Screen readers: a dialog whose file has no name yet" }
     ] },

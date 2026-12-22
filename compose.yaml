@@ -49,7 +49,7 @@ x-cms-env: &cms-env
   SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD-Password123}
   # who "Can't find what you need?" writes to when a vertical has no contact set
   CONTACT_EMAIL: ${CONTACT_EMAIL:-ryan.peterson@marcone.com}
-  # "true" opens /ui, the UI review page, and shows a UI icon for it in the home page header. For the demo site; always off in production.
+  # "true" opens /ui, the UI review page, and shows a Brand UI button for it in the home page header. For the demo site; always off in production.
   SHOW_UI_LINK: ${SHOW_UI_LINK:-false}
 
 services:

@@ -12,7 +12,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# demo only: the UI icon on the home page that opens /ui (exported, so it wins over .env)
+# demo only: the Brand UI button on the home page that opens /ui (exported, so it wins over .env)
 export SHOW_UI_LINK=true
 
 ACTION="${1:-${SSH_ORIGINAL_COMMAND:-deploy}}"

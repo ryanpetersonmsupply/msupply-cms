@@ -22,7 +22,7 @@ async function scoped(ctx: any, scope: { kind: "brand" | "category" | "vendor"; 
 const brandOf = (ctx: any): string | null => ctx.params.brand ?? null;
 
 export default {
-  /** The wording, plus the one setting the site needs before its first page: whether to show the UI icon (demo only). */
+  /** The wording, plus the one setting the site needs before its first page: whether to show the Brand UI button (demo only). */
   async siteText(ctx) {
     ctx.body = { data: await svc().siteText(), meta: { uiLink: process.env.SHOW_UI_LINK === "true" } };
   },
