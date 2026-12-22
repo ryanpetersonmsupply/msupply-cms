@@ -1,7 +1,8 @@
 {
   "categories": [
     { "name": "Appliance", "slug": "appliance", "description": "Appliance parts and related businesses", "sortOrder": 1 },
-    { "name": "Plumbing", "slug": "plumbing", "description": "Plumbing products and related businesses", "sortOrder": 2 }
+    { "name": "Plumbing", "slug": "plumbing", "description": "Plumbing products and related businesses", "sortOrder": 2 },
+    { "name": "HVAC", "slug": "hvac", "description": "Heating, ventilation and air conditioning supply businesses", "sortOrder": 3 }
   ],
   "brands": [
     {
@@ -89,6 +90,328 @@
       "noindex": true,
       "sortOrder": 4,
       "aliases": ["WB"]
+    },
+    {
+      "name": "API of NH",
+      "slug": "api-of-nh",
+      "category": "hvac",
+      "displayName": "API of NH",
+      "logo": "shared/api-of-nh-logo.png",
+      "countries": ["US"],
+      "tagline": "HVAC supply in New England since 1987",
+      "description": "Catalogs, flyers and emails for API of NH. Content is added as files become available.",
+      "siteTitle": "API of NH Library",
+      "themePreset": "msupply",
+      "theme": {
+        "primary": "#1B365D",
+        "primaryHover": "#142947",
+        "primaryText": "#FFFFFF",
+        "link": "#1B365D",
+        "accent": "#F04E45",
+        "headerBg": "#142947",
+        "headerText": "#FFFFFF"
+      },
+      "noindex": true,
+      "sortOrder": 21
+    },
+    {
+      "name": "BellSimons",
+      "slug": "bellsimons",
+      "category": "hvac",
+      "displayName": "BellSimons",
+      "logo": "shared/bellsimons-logo.png",
+      "countries": ["US"],
+      "tagline": "HVAC supply in New England and New York since 1940",
+      "description": "Catalogs, flyers and emails for BellSimons. Content is added as files become available.",
+      "siteTitle": "BellSimons Library",
+      "themePreset": "msupply",
+      "theme": {
+        "primary": "#701515",
+        "primaryHover": "#571010",
+        "primaryText": "#FFFFFF",
+        "link": "#701515",
+        "accent": "#1F3270",
+        "headerBg": "#1A2A5C",
+        "headerText": "#FFFFFF"
+      },
+      "noindex": true,
+      "sortOrder": 22
+    },
+    {
+      "name": "C&L Supply",
+      "slug": "cl-supply",
+      "category": "hvac",
+      "displayName": "C&L Supply",
+      "logo": "shared/cl-supply-logo.png",
+      "countries": ["US"],
+      "tagline": "HVAC and plumbing supply in Arkansas, Kansas, Missouri and Oklahoma since 1954",
+      "description": "Catalogs, flyers and emails for C&L Supply. Content is added as files become available.",
+      "siteTitle": "C&L Supply Library",
+      "themePreset": "msupply",
+      "theme": {
+        "primary": "#1B365D",
+        "primaryHover": "#142947",
+        "primaryText": "#FFFFFF",
+        "link": "#1B365D",
+        "accent": "#F2B84B",
+        "headerBg": "#142947",
+        "headerText": "#FFFFFF"
+      },
+      "noindex": true,
+      "sortOrder": 23
+    },
+    {
+      "name": "Comfort Air Distributing",
+      "slug": "comfort-air",
+      "category": "hvac",
+      "displayName": "Comfort Air Distributing",
+      "logo": "shared/comfort-air-logo.png",
+      "countries": ["US"],
+      "tagline": "HVAC supply in Colorado and Wyoming since 1987",
+      "description": "Catalogs, flyers and emails for Comfort Air Distributing. Content is added as files become available.",
+      "siteTitle": "Comfort Air Distributing Library",
+      "themePreset": "msupply",
+      "theme": {
+        "primary": "#1460AE",
+        "primaryHover": "#0F4B89",
+        "primaryText": "#FFFFFF",
+        "link": "#1460AE",
+        "accent": "#E8542B",
+        "headerBg": "#0D335C",
+        "headerText": "#FFFFFF"
+      },
+      "noindex": true,
+      "sortOrder": 24
+    },
+    {
+      "name": "Marks Supply",
+      "slug": "marks-supply",
+      "category": "hvac",
+      "displayName": "Marks Supply",
+      "logo": "shared/marks-supply-logo.png",
+      "countries": ["CA"],
+      "tagline": "HVAC supply in Ontario since 1962",
+      "description": "Catalogs, flyers and emails for Marks Supply. Content is added as files become available.",
+      "siteTitle": "Marks Supply Library",
+      "themePreset": "msupply",
+      "theme": {
+        "primary": "#10294F",
+        "primaryHover": "#0B1D39",
+        "primaryText": "#FFFFFF",
+        "link": "#10294F",
+        "accent": "#00A3E0",
+        "headerBg": "#0B1D39",
+        "headerText": "#FFFFFF"
+      },
+      "noindex": true,
+      "sortOrder": 25
+    },
+    {
+      "name": "Munch's Supply",
+      "slug": "munchs-supply",
+      "category": "hvac",
+      "displayName": "Munch's Supply",
+      "logo": "shared/munchs-supply-logo.png",
+      "countries": ["US"],
+      "tagline": "HVAC supply in Illinois, Indiana and Michigan since 1956",
+      "description": "Catalogs, flyers and emails for Munch's Supply. Content is added as files become available.",
+      "siteTitle": "Munch's Supply Library",
+      "themePreset": "msupply",
+      "theme": {
+        "primary": "#1B365D",
+        "primaryHover": "#142947",
+        "primaryText": "#FFFFFF",
+        "link": "#1B365D",
+        "accent": "#9AA3AE",
+        "headerBg": "#142947",
+        "headerText": "#FFFFFF"
+      },
+      "noindex": true,
+      "sortOrder": 26
+    },
+    {
+      "name": "O'Connor Company",
+      "slug": "oconnor",
+      "category": "hvac",
+      "displayName": "O'Connor Company",
+      "logo": "shared/oconnor-logo.png",
+      "countries": ["US"],
+      "tagline": "HVAC supply in Iowa, Kansas, Missouri, Nebraska and Oklahoma since 1920",
+      "description": "Catalogs, flyers and emails for O'Connor Company. Content is added as files become available.",
+      "siteTitle": "O'Connor Company Library",
+      "themePreset": "msupply",
+      "theme": {
+        "primary": "#00524C",
+        "primaryHover": "#003F3A",
+        "primaryText": "#FFFFFF",
+        "link": "#00524C",
+        "accent": "#00524C",
+        "headerBg": "#003F3A",
+        "headerText": "#FFFFFF"
+      },
+      "noindex": true,
+      "sortOrder": 27
+    },
+    {
+      "name": "SASCO/CASCO",
+      "slug": "sasco-casco",
+      "category": "hvac",
+      "displayName": "SASCO/CASCO",
+      "logo": "shared/sasco-casco-logo.png",
+      "countries": ["US"],
+      "tagline": "HVAC supply in Connecticut and Massachusetts since 1979",
+      "description": "Catalogs, flyers and emails for SASCO/CASCO. Content is added as files become available.",
+      "siteTitle": "SASCO/CASCO Library",
+      "themePreset": "msupply",
+      "theme": {
+        "primary": "#C8202F",
+        "primaryHover": "#A31A26",
+        "primaryText": "#FFFFFF",
+        "link": "#C8202F",
+        "accent": "#1B365D",
+        "headerBg": "#142947",
+        "headerText": "#FFFFFF"
+      },
+      "noindex": true,
+      "sortOrder": 28
+    },
+    {
+      "name": "Spiral Air Manufacturing",
+      "slug": "spiral-air",
+      "category": "hvac",
+      "displayName": "Spiral Air Manufacturing",
+      "logo": "shared/spiral-air-logo.png",
+      "countries": ["US"],
+      "tagline": "HVAC manufacturing in New Hampshire since 1997",
+      "description": "Catalogs, flyers and emails for Spiral Air Manufacturing. Content is added as files become available.",
+      "siteTitle": "Spiral Air Manufacturing Library",
+      "themePreset": "msupply",
+      "theme": {
+        "primary": "#1B365D",
+        "primaryHover": "#142947",
+        "primaryText": "#FFFFFF",
+        "link": "#1B365D",
+        "accent": "#4590D3",
+        "headerBg": "#142947",
+        "headerText": "#FFFFFF"
+      },
+      "noindex": true,
+      "sortOrder": 29
+    },
+    {
+      "name": "TML Supply",
+      "slug": "tml-supply",
+      "category": "hvac",
+      "displayName": "TML Supply",
+      "logo": "shared/tml-supply-logo.png",
+      "countries": ["CA"],
+      "tagline": "HVAC supply in Ontario since 1953",
+      "description": "Catalogs, flyers and emails for TML Supply. Content is added as files become available.",
+      "siteTitle": "TML Supply Library",
+      "themePreset": "msupply",
+      "theme": {
+        "primary": "#1B365D",
+        "primaryHover": "#142947",
+        "primaryText": "#FFFFFF",
+        "link": "#1B365D",
+        "accent": "#1B365D",
+        "headerBg": "#142947",
+        "headerText": "#FFFFFF"
+      },
+      "noindex": true,
+      "sortOrder": 30
+    },
+    {
+      "name": "Total Air Supply",
+      "slug": "total-air-supply",
+      "category": "hvac",
+      "displayName": "Total Air Supply",
+      "logo": "shared/total-air-supply-logo.png",
+      "countries": ["US"],
+      "tagline": "HVAC supply in New Hampshire since 1975",
+      "description": "Catalogs, flyers and emails for Total Air Supply. Content is added as files become available.",
+      "siteTitle": "Total Air Supply Library",
+      "themePreset": "msupply",
+      "theme": {
+        "primary": "#1B365D",
+        "primaryHover": "#142947",
+        "primaryText": "#FFFFFF",
+        "link": "#1B365D",
+        "accent": "#4590D3",
+        "headerBg": "#142947",
+        "headerText": "#FFFFFF"
+      },
+      "noindex": true,
+      "sortOrder": 31
+    },
+    {
+      "name": "WSM",
+      "slug": "wsm",
+      "category": "hvac",
+      "displayName": "WSM",
+      "logo": "shared/wsm-logo.png",
+      "countries": ["US"],
+      "tagline": "Wholesale sheet metal and HVAC supply in Kansas since 1985",
+      "description": "Catalogs, flyers and emails for WSM. Content is added as files become available.",
+      "siteTitle": "WSM Library",
+      "themePreset": "msupply",
+      "theme": {
+        "primary": "#1B365D",
+        "primaryHover": "#142947",
+        "primaryText": "#FFFFFF",
+        "link": "#1B365D",
+        "accent": "#1B365D",
+        "headerBg": "#142947",
+        "headerText": "#FFFFFF"
+      },
+      "noindex": true,
+      "sortOrder": 32
+    },
+    {
+      "name": "T.A. Gentry",
+      "slug": "ta-gentry",
+      "category": "plumbing",
+      "displayName": "T.A. Gentry",
+      "logo": "shared/ta-gentry-logo.png",
+      "countries": ["US"],
+      "tagline": "Plumbing showrooms and supply in West Michigan",
+      "description": "Catalogs, flyers and emails for T.A. Gentry. Content is added as files become available.",
+      "siteTitle": "T.A. Gentry Library",
+      "themePreset": "msupply",
+      "theme": {
+        "primary": "#0E7A38",
+        "primaryHover": "#0A5F2B",
+        "primaryText": "#FFFFFF",
+        "link": "#0E7A38",
+        "accent": "#2FA3E0",
+        "headerBg": "#0B4022",
+        "headerText": "#FFFFFF"
+      },
+      "noindex": true,
+      "sortOrder": 11
+    },
+    {
+      "name": "Watermarks",
+      "slug": "watermarks",
+      "category": "plumbing",
+      "displayName": "Watermarks",
+      "logo": "shared/watermarks-logo.png",
+      "countries": ["CA"],
+      "tagline": "Kitchen and bath boutique by Marks Supply",
+      "description": "Catalogs, flyers and emails for Watermarks. Content is added as files become available.",
+      "siteTitle": "Watermarks Library",
+      "themePreset": "msupply",
+      "theme": {
+        "primary": "#16306A",
+        "primaryHover": "#102450",
+        "primaryText": "#FFFFFF",
+        "link": "#16306A",
+        "accent": "#16306A",
+        "headerBg": "#102450",
+        "headerText": "#FFFFFF"
+      },
+      "noindex": true,
+      "sortOrder": 12
     }
   ],
   "vendors": [

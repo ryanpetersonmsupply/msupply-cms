@@ -5,16 +5,16 @@ For admins who manage a brand's library. Everything happens in the Strapi admin 
 ## Upload a new file
 1. **Content Manager > Asset > Create new entry.**
 2. **Brands**: pick the brand(s) it should appear under (a file can be in more than one).
-3. **Display name** (this becomes the web address and cannot be changed later), **Description**, **Vendor**, **Asset type** and **Tags**. Pick from the lists; add a new one in its own collection if needed.
+3. **Display name** (this becomes the web address and cannot be changed later), **Description**, **Vendor** and **Tags** (the department, such as Sales or Branch, and what the file is, such as Flyer). Pick from the lists; add a new one in its own collection if needed.
 4. **Kind**: `pdf` for a file, `link` for an email or web link. For a PDF, drag it into **Pdf**; for links, add rows under **Links** (label, address, and optionally paste the email text so it is searchable).
 5. Leave **Publish status** as `draft` and **Save**. Drafts are never public.
 6. Wait a minute: the system reads the PDF (text, part numbers), renders the pages and makes the cover. Reopen the asset (see **Processing status**): `Page count` fills in and the cover shows on the site. If it fails, the upload is kept; try again or tell the platform owner.
 
 ## Review, then publish
-- Check the name, vendor, type and tags. Replace the cover by uploading an image into **Cover image** if page 1 is not right. A file with no cover shows the **Icon** of its asset type, which you can change under **Asset type**.
+- Check the name, vendor and tags. Replace the cover by uploading an image into **Cover image** if page 1 is not right. A file with no cover shows the **Icon** of one of its tags, which you can change under **Tag**.
 - **Skus** lists the part numbers found; edit the list if something is wrong.
 - Set **Start date** and **End date** if it should appear or disappear on its own (both optional).
-- Set **Publish status** to `published` and **Save**. The live status shows Draft, Scheduled, Live, Expired or Archived.
+- Set **Publish status** to `published` and **Save**. The live status shows Draft, Scheduled, Live, Expired or Archived. A published file with a later start date is public straight away, marked **Upcoming**; leave it in draft if nobody may see it yet.
 
 ## Replace a file and keep the link
 Open the asset, upload the new PDF into **Pdf** and Save. The web address stays the same, text, part numbers and cover are rebuilt, and the previous version is kept in storage but not shown.

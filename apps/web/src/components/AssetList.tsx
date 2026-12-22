@@ -70,7 +70,7 @@ export function AssetList({ scope, basePath, countries, contact, about, header, 
 
   const list = useAsync(
     () => api.listScope(scope, { ...filters, pageSize: 24 }),
-    [scope.kind, scope.slug, filters.q, filters.country, filters.content.join(), filters.vendor.join(), filters.type.join(), filters.tag.join(), filters.region.join(), filters.brand.join(), filters.status.join(), filters.page],
+    [scope.kind, scope.slug, filters.q, filters.country, filters.content.join(), filters.vendor.join(), filters.department.join(), filters.tag.join(), filters.region.join(), filters.brand.join(), filters.status.join(), filters.page],
   );
 
   // the bar offers only countries that have files here, and never one the brand does not operate in
@@ -83,7 +83,7 @@ export function AssetList({ scope, basePath, countries, contact, about, header, 
   const rows = list.data?.data ?? [];
   const total = list.data?.meta.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / 24));
-  const anyFilter = !!(filters.q || filters.country || filters.content.length || filters.vendor.length || filters.type.length || filters.tag.length || filters.region.length || filters.brand.length || filters.status.length);
+  const anyFilter = !!(filters.q || filters.country || filters.content.length || filters.vendor.length || filters.department.length || filters.tag.length || filters.region.length || filters.brand.length || filters.status.length);
 
   return (
     <div className="layout">

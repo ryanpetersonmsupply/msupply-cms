@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
+import type { StatusGroup } from "@msupply/shared";
 import { api } from "./api/client";
 import { useAsync } from "./hooks";
 
@@ -11,6 +12,9 @@ export interface Text {
   /** show the UI icon on the home page (SHOW_UI_LINK on the cms, demo only) */
   uiLink: boolean;
 }
+
+/** Site text key of each status, for badges and the filter */
+export const STATUS_TEXT: Record<StatusGroup, string> = { active: "status.active", upcoming: "status.scheduled", archived: "status.archived" };
 
 const fill = (s: string, vars: Vars) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 

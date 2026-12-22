@@ -2,7 +2,7 @@
 
 The backend and the admin dashboard (`/admin`).
 
-**Collections**: `Brand` (theme options, tags, attribute rows, own page) and `Asset` (tied to one or many brands: PDF or links, vendor, type, tags, schedule, archive), plus `Category` (vertical: Appliance, Plumbing; owns brands), `Vendor` (a company whose files we carry; can own a file outright, so that asset has no brand), `Asset type`, `Tag` (owned by a brand), `User request` (every request a visitor sends), `Brand access` (admin users to verticals and brands), and an empty `Product` type.
+**Collections**: `Brand` (theme options, tags, attribute rows, own page) and `Asset` (tied to one or many brands: PDF or links, vendor, tags, schedule, archive), plus `Category` (vertical: Appliance, Plumbing; owns brands), `Vendor` (a company whose files we carry; can own a file outright, so that asset has no brand), `Tag` (one shared list; some are departments), `User request` (every request a visitor sends), `Brand access` (admin users to verticals and brands), and an empty `Product` type.
 
 **Public API** (no login, brand-scoped): `src/api/library` serves `GET /api/brands`, `/api/brands/:brand`, `/assets`, `/search`, `/assets/:slug`, `/pages`, `/download`, `POST /event`, and `/api/og/:brand/:slug` for link previews. Strapi's default content API has no public permissions.
 

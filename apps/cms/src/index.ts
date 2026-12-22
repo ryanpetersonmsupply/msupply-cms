@@ -3,6 +3,8 @@ import { registerBrandConditions } from "./utils/tenancy";
 import { stopBoss } from "./utils/queue";
 import { ensureDemoAdmin, runSeed } from "./seed";
 import { convertThemeTokens } from "./utils/convert-theme";
+import { convertAssetTypes } from "./utils/convert-types";
+import { ensureDepartments } from "./seed/departments";
 import { mergeDuplicateTags, openTagPermissions } from "./utils/merge-tags";
 import { ensureRegions } from "./seed/regions";
 import { ensureSiteText } from "./seed/site-text";
@@ -25,6 +27,11 @@ export default {
     // Tags are one shared list now: the copies each brand had become one.
     await mergeDuplicateTags(strapi).catch((err: Error) => strapi.log.error(`tags not merged: ${err.message}`));
     await openTagPermissions(strapi).catch((err: Error) => strapi.log.error(`tag permissions not updated: ${err.message}`));
+
+    // Asset types became tags, and some tags are departments. In this order: "Branch" was a type and is now a department.
+    await convertAssetTypes(strapi)
+      .then(() => ensureDepartments(strapi))
+      .catch((err: Error) => strapi.log.error(`asset types or departments not converted: ${err.message}`));
 
     // Brand colors: from the old JSON field to the theme group. Only does something on the first start after that change.
     await convertThemeTokens(strapi).catch((err: Error) => strapi.log.error(`brand themes not converted: ${err.message}`));

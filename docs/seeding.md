@@ -5,13 +5,13 @@
 ```
 seed/
   brands.json                        verticals, brands (theme, logo, attribute rows) and vendors
-  asset-types.json                   the default icon of each asset type, for files with no cover
+  tags.json                          the department tags, and the default icon of a tag, for files with no cover
   regions.json                       the regions of each country (loaded once, while there are none)
   admins.json                        admin users, and the contact row each one becomes
   site-text.json                     the standard wording of the public site (headings, buttons, messages)
   shared/                            logos (a light and a dark version per brand, plus mSupply) and contact photos
   marcone-appliance-parts/           10 campaigns from the old static library
-    manifest.json                    one item per file: slug, name, description, type, tags, dates, links, pdf, cover, keywords
+    manifest.json                    one item per file: slug, name, description, tags, dates, links, pdf, cover, keywords
     pdfs/  covers/
   marcone-plumbing/                  drop-in: starts empty
   plumbmaster/                       the Plumbmaster facility brochure
@@ -75,7 +75,7 @@ To add wording: add the key here, then use `t("the.key")` in `apps/web`. A test 
 - **Idempotent**: an asset whose slug already exists is skipped (or, if the manifest lists an extra brand, linked to it). Brands that exist are left alone. Running twice creates nothing new.
 - PDFs and covers are uploaded through Strapi's normal upload path, so the worker then extracts text, part numbers and page images exactly as for real uploads. Appliance Parts fills in over a minute or two.
 - Old campaign ids are kept as slugs, so old share links keep their ids (`/brand/marcone-appliance-parts/assets/2026-install-flyer`).
-- Mapping from the old data: first category becomes the **type**, other categories become **tags**, countries and regions their own fields, start/end dates become the schedule, email links become **links** (with their pasted text so they are searchable). Campaigns with a PDF are `pdf` assets (any email link sits beside the PDF), the rest are `link` assets. Ended campaigns show with an Archived badge.
+- Mapping from the old data: categories become **tags**, countries and regions their own fields, start/end dates become the schedule, email links become **links** (with their pasted text so they are searchable). Campaigns with a PDF are `pdf` assets (any email link sits beside the PDF), the rest are `link` assets. Ended campaigns show with an Archived badge.
 
 ## Adding Plumbing content
 See `seed/marcone-plumbing/README.md`. Add PDFs and manifest items, then run `./seed.sh` again. An item can belong to several brands (`"brands": ["marcone-plumbing", "marcone-appliance-parts"]`).
@@ -87,7 +87,7 @@ It was generated from `legacy/campaign-library/data/assets.js` and its `assets/`
 ```
 ./reset.sh          # or: docker compose run --rm reset
 ```
-Deletes every asset, user request, tag, vendor, asset type, brand access row, brand, vertical, contact, country, region and site text (admin edits to the wording included), clears the search tables, then seeds again from `seed/`. The database, the admin user and the uploaded files stay. It only runs with `SEED_RESET=true`, which that service sets, so it cannot fire in production.
+Deletes every asset, user request, tag, vendor, brand access row, brand, vertical, contact, country, region and site text (admin edits to the wording included), clears the search tables, then seeds again from `seed/`. The database, the admin user and the uploaded files stay. It only runs with `SEED_RESET=true`, which that service sets, so it cannot fire in production.
 
 Use `docker compose down -v` instead when the database schema itself changed (new fields or collections): that removes the volumes, and the next `up` builds and seeds from scratch.
 

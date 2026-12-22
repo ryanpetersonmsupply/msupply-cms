@@ -29,16 +29,17 @@ const ALERTS = ["", "success", "warning", "error"];
 
 const sample = (over: Partial<ApiAssetCard>): ApiAssetCard => ({
   slug: "sample", displayName: "Sample catalog", description: "A short description of the file, cut off after three lines.", kind: "pdf",
-  vendors: [{ name: "Sample vendor", slug: "sample-vendor" }], brands: [], keywords: [], type: "Brochure", tags: ["Sales"], countries: [], regions: [{ slug: "southwest", name: "Southwest", country: { code: "US", name: "United States" } }],
+  vendors: [{ name: "Sample vendor", slug: "sample-vendor" }], brands: [], keywords: [], departments: ["Sales"], tags: ["Brochure"], countries: [], regions: [{ slug: "southwest", name: "Southwest", country: { code: "US", name: "United States" } }],
   startDate: "2026-01-05", endDate: "2026-12-31", liveStatus: "live", links: [], ...over,
 });
-// stands in for the icon an admin sets on an asset type
+// stands in for the icon an admin sets on a tag
 const SAMPLE_ICON = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>')}`;
 
 const SAMPLES: ApiAssetCard[] = [
   sample({ hits: [{ page: 4, kind: "sku" }, { page: 9, kind: "text" }] }),
   sample({ slug: "sample-email", displayName: "Sample email", kind: "link", endDate: null, links: [{ url: "https://example.com", label: "Email" }] }),
-  sample({ slug: "sample-no-cover", displayName: "No cover: the icon of its asset type", cover: null, typeIcon: { url: SAMPLE_ICON } }),
+  sample({ slug: "sample-no-cover", displayName: "No cover: the icon of its tag", cover: null, defaultIcon: { url: SAMPLE_ICON } }),
+  sample({ slug: "sample-upcoming", displayName: "Upcoming file", liveStatus: "scheduled" }),
   sample({ slug: "sample-archived", displayName: "Archived file", liveStatus: "archived" }),
 ];
 

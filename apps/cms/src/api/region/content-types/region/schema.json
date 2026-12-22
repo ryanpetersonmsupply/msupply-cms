@@ -1,6 +1,6 @@
 {
   "kind": "collectionType", "collectionName": "regions",
-  "info": { "singularName": "region", "pluralName": "regions", "displayName": "Region", "description": "A part of one country (Ontario in Canada, Southwest in the United States). Files point at regions, and the public filters list them under their country." },
+  "info": { "singularName": "region", "pluralName": "regions", "displayName": "Sales region", "description": "A part of one country (Ontario in Canada, Southwest in the United States). Files point at regions, and the public filters list them all under Sales Regions, without the country." },
   "options": { "draftAndPublish": false }, "pluginOptions": {},
   "attributes": {
     "name": { "type": "string", "required": true },

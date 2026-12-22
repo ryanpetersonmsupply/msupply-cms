@@ -4,7 +4,8 @@ import { useAsync } from "../hooks";
 import { runText } from "./AssetCard";
 import { Viewer } from "./Viewer";
 import { CloseIcon } from "./CloseIcon";
-import { useText } from "../text";
+import { statusGroup } from "@msupply/shared";
+import { STATUS_TEXT, useText } from "../text";
 
 const CopyIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -51,6 +52,7 @@ export function AssetModal({ brandSlug, slug, basePath, startPage, onPage, onAsk
 
   const asset = useAsync(() => api.getAsset(brandSlug, slug), [brandSlug, slug]);
   const detail = asset.data && !("unavailable" in asset.data) ? asset.data : null;
+  const status = statusGroup(detail?.liveStatus ?? "live");
   const labels = detail ? [...detail.regions.map((r) => r.name), ...detail.tags] : [];
   const pages = useAsync(() => (detail?.kind === "pdf" ? api.getPages(brandSlug, slug) : Promise.resolve(null)), [detail?.slug, brandSlug]);
   const manifest = pages.data ?? null;
@@ -140,7 +142,7 @@ export function AssetModal({ brandSlug, slug, basePath, startPage, onPage, onAsk
                   </>
                 ) : (
                   <>
-                    <div className="asset-modal__stage">{detail.typeIcon?.url && <img className="type-icon" src={detail.typeIcon.url} alt="" />}</div>
+                    <div className="asset-modal__stage">{detail.defaultIcon?.url && <img className="type-icon" src={detail.defaultIcon.url} alt="" />}</div>
                     <div className="mu-alert mu-alert--warning">{t("file.preparing")}</div>
                   </>
                 )
@@ -152,7 +154,7 @@ export function AssetModal({ brandSlug, slug, basePath, startPage, onPage, onAsk
                 </>
               ) : (
                 <div className="asset-modal__stage">
-                  {detail.cover?.url ? <img className="asset-modal__page" src={detail.cover.url} alt="" /> : detail.typeIcon?.url && <img className="type-icon" src={detail.typeIcon.url} alt="" />}
+                  {detail.cover?.url ? <img className="asset-modal__page" src={detail.cover.url} alt="" /> : detail.defaultIcon?.url && <img className="type-icon" src={detail.defaultIcon.url} alt="" />}
                 </div>
               )}
             </div>
@@ -171,10 +173,10 @@ export function AssetModal({ brandSlug, slug, basePath, startPage, onPage, onAsk
               <div className="cluster">
                 <span className="mu-badge mu-badge--primary">{detail.kind === "pdf" ? t("kind.pdf") : t("kind.email")}</span>
                 {detail.kind === "pdf" && detail.links.length > 0 && <span className="mu-badge mu-badge--primary">{detail.links.length > 1 ? t("kind.emails", { count: detail.links.length }) : t("kind.email")}</span>}
-                {detail.type && <span className="mu-badge">{detail.type}</span>}
+                {detail.departments.map((d) => <span className="mu-badge" key={d}>{d}</span>)}
                 {detail.vendors.map((v) => <span className="mu-badge mu-badge--outline" key={v.slug}>{v.name}</span>)}
                 {detail.brands.map((b) => <span className="mu-badge" key={b.slug}>{b.name}</span>)}
-                {detail.liveStatus !== "live" && <span className="mu-badge mu-badge--warning">{t("status.archived")}</span>}
+                {status !== "active" && <span className="mu-badge mu-badge--warning">{t(STATUS_TEXT[status])}</span>}
               </div>
               {detail.description && <p className="paragraph-sm text-dim">{detail.description}</p>}
 

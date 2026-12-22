@@ -8,7 +8,7 @@ const { sections } = JSON.parse(fs.readFileSync(path.join(root, "seed/site-text.
 const keys = sections.flatMap((s) => s.texts.map((t) => t.key));
 
 const web = path.join(root, "apps/web/src");
-const source = (fs.readdirSync(web, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && f !== "text.tsx").map((f) => fs.readFileSync(path.join(web, f), "utf8")).join("\n");
+const source = (fs.readdirSync(web, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f)).map((f) => fs.readFileSync(path.join(web, f), "utf8")).join("\n");
 const all = (re: RegExp) => [...source.matchAll(re)].map((m) => m[1]);
 
 describe("site text", () => {

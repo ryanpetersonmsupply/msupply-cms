@@ -1,6 +1,6 @@
 // Shapes returned by the public API (apps/cms) and consumed by apps/web. One place so both sides agree.
 import type { BrandAttribute, BrandThemeTokens, ThemePreset } from "./theme";
-import type { LiveStatus } from "./live-status";
+import type { LiveStatus, StatusCounts } from "./live-status";
 
 /** GET /api/site-text: the wording of the public site by key, and whether the home page shows the UI icon (demo only) */
 export interface ApiSiteText {
@@ -60,7 +60,7 @@ export interface ApiRegion { slug: string; name: string; country: ApiCountryRef 
 
 export interface ApiFacet { value: string; label: string; count: number }
 export interface ApiRegionFacet extends ApiFacet { country: ApiCountryRef }
-export interface ApiFacets { vendors: ApiFacet[]; types: ApiFacet[]; tags: ApiFacet[]; regions: ApiRegionFacet[]; brands: ApiFacet[]; countries: ApiFacet[]; contentTypes: ApiFacet[] }
+export interface ApiFacets { vendors: ApiFacet[]; departments: ApiFacet[]; tags: ApiFacet[]; regions: ApiRegionFacet[]; brands: ApiFacet[]; countries: ApiFacet[]; contentTypes: ApiFacet[] }
 
 /**
  * Content type as people see it: "pdf" or "email". An email is stored as kind "link" (no data migration), so this is the
@@ -112,14 +112,16 @@ export interface ApiAssetCard {
   brands: ApiBrandRef[];
   /** product phrases pulled from the file name and text ("4ft drain hose"); searched like any other field */
   keywords: string[];
-  type?: string | null;
+  /** tags marked as a department in the admin (Sales, Branch) */
+  departments: string[];
+  /** every other tag (Flyer, Digital) */
   tags: string[];
   /** countries the file applies to, those of its regions included. Empty means every country the brand operates in. */
   countries: string[];
   regions: ApiRegion[];
   cover?: ApiMedia | null;
-  /** the default image of its asset type, shown when there is no cover */
-  typeIcon?: ApiMedia | null;
+  /** the icon of one of its tags, shown when there is no cover */
+  defaultIcon?: ApiMedia | null;
   pageCount?: number | null;
   startDate?: string | null;
   endDate?: string | null;
@@ -153,14 +155,14 @@ export interface ApiList<T> {
     page: number;
     pageSize: number;
     facets?: ApiFacets;
-    /** counts for the Active / Archived status filter */
-    statusCounts?: { active: number; archived: number };
+    /** counts for the status filter */
+    statusCounts?: StatusCounts;
   };
 }
 
 export interface ApiUnavailable {
   unavailable: true;
-  reason: "not_found" | "archived" | "expired" | "scheduled" | "deleted";
+  reason: "not_found" | "archived" | "expired" | "deleted";
 }
 
 export const USER_REQUEST_TYPES = ["asset_request", "quote", "new_asset", "other"] as const;

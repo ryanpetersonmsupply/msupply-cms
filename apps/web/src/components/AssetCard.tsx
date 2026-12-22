@@ -1,14 +1,14 @@
 import { Link } from "react-router-dom";
-import type { ApiAssetCard } from "@msupply/shared";
-import { useText, type Text } from "../text";
+import { statusGroup, type ApiAssetCard } from "@msupply/shared";
+import { STATUS_TEXT, useText, type Text } from "../text";
 
 const fmt = (d?: string | null) => (d ? new Date(d.length === 10 ? `${d}T00:00:00` : d).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "");
 
 /** When a file runs, in words. */
-export function runText(t: Text["t"], a: Pick<ApiAssetCard, "startDate" | "endDate" | "kind">): string {
+export function runText(t: Text["t"], a: Pick<ApiAssetCard, "startDate" | "endDate" | "kind" | "liveStatus">): string {
   const start = fmt(a.startDate), end = fmt(a.endDate);
   if (start && end) return t("dates.range", { start, end });
-  if (start) return a.kind === "link" ? t("dates.sent", { start }) : t("dates.from", { start });
+  if (start) return a.kind === "link" && a.liveStatus !== "scheduled" ? t("dates.sent", { start }) : t("dates.from", { start });
   if (end) return t("dates.until", { end });
   return "";
 }
@@ -35,24 +35,22 @@ export function AssetCard({ asset, basePath, showBrands = false, onOpen }: {
   // a file can hold several things: its PDF and each of its emails
   const view = tn("card.view", (asset.kind === "pdf" ? 1 : 0) + asset.links.length || 1);
   const labels = [...asset.regions.map((r) => r.name), ...asset.tags];
-  const live = asset.liveStatus === "live";
+  const status = statusGroup(asset.liveStatus);
   const to = `${basePath}/assets/${asset.slug}`;
   const href = asset.kind === "link" && asset.links.length === 1 ? asset.links[0].url : null;
   const open = (page?: number) => onOpen?.(asset, page);
   return (
-    <article className={"mu-card" + (live ? "" : " is-dim")}>
+    <article className={"mu-card" + (status === "archived" ? " is-dim" : "")}>
       <div className={"mu-card__media" + (onOpen ? " is-clickable" : "")} onClick={onOpen ? () => open() : undefined}>
-        {asset.cover?.url ? <img src={asset.cover.url} alt="" loading="lazy" /> : asset.typeIcon?.url ? <img className="type-icon" src={asset.typeIcon.url} alt="" loading="lazy" /> : <span>{asset.kind === "link" ? <MailIcon /> : <PdfIcon />}</span>}
-        <span className={"card-status " + (live ? "is-active" : asset.liveStatus === "scheduled" ? "is-scheduled" : "is-archived")}>
-          {live ? t("status.active") : asset.liveStatus === "scheduled" ? t("status.scheduled") : t("status.archived")}
-        </span>
+        {asset.cover?.url ? <img src={asset.cover.url} alt="" loading="lazy" /> : asset.defaultIcon?.url ? <img className="type-icon" src={asset.defaultIcon.url} alt="" loading="lazy" /> : <span>{asset.kind === "link" ? <MailIcon /> : <PdfIcon />}</span>}
+        <span className={`card-status is-${status}`}>{t(STATUS_TEXT[status])}</span>
       </div>
       <div className="mu-card__body">
         <div className="cluster">
           {/* content type: a PDF, or an email (stored as kind "link") */}
           <span className="mu-badge mu-badge--primary">{asset.kind === "pdf" ? t("kind.pdf") : asset.links.length > 1 ? t("kind.emails", { count: asset.links.length }) : t("kind.email")}</span>
           {asset.links.length > 0 && asset.kind === "pdf" && <span className="mu-badge mu-badge--primary">{asset.links.length > 1 ? t("kind.emails", { count: asset.links.length }) : t("kind.email")}</span>}
-          {asset.type && <span className="mu-badge">{asset.type}</span>}
+          {asset.departments.map((d) => <span className="mu-badge" key={d}>{d}</span>)}
           {asset.vendors.map((v) => <span className="mu-badge mu-badge--outline" key={v.slug}>{v.name}</span>)}
           {showBrands && asset.brands.map((b) => <span className="mu-badge" key={b.slug}>{b.name}</span>)}
         </div>

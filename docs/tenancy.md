@@ -10,7 +10,7 @@ A **vertical** is a master category (Appliance, Plumbing). A **business unit** i
 | Asset | it belongs to at least one of their brands |
 | User request | it belongs to one of their brands |
 | Tag, Country, Region | always: these are shared lists |
-| Vendor, Asset type | the vendor is tied to one of their brands, or to one of their verticals |
+| Vendor | the vendor is tied to one of their brands, or to one of their verticals |
 | Brand access, Product, other system types | super admin only |
 
 When creating an **Asset**, the form shows **Category** (the vertical) and **Brands** (each brand is labelled with its vertical, for example `Appliance / Marcone Appliance Parts`, so you always see which vertical a business unit sits under). A restricted admin only sees their own verticals and brands in those pickers. If no vertical is chosen it is filled in from the first brand's vertical when the asset is saved.
@@ -29,7 +29,7 @@ Five RBAC *conditions* are registered at start-up:
 - `brand-is-mine`: the brand is one of mine
 - `category-is-mine`: the vertical is one of mine
 - `vendor-is-mine`: the vendor is tied to one of my brands or one of my verticals
-- `owned-by-my-category`: the row's vertical is one of mine (Asset type)
+- `owned-by-my-category`: the row's vertical is one of mine (not used by default)
 
 A write guard in the Asset lifecycle also stops a restricted user from saving an asset with none of their brands (unless it is vendor-owned, with a vendor and no brand), and from removing brands they do not manage.
 
@@ -45,7 +45,6 @@ A write guard in the Asset lifecycle also stops a restricted user from saving an
 | Tag | create, read (renaming or deleting one touches every brand, so leave that to super admins) | none |
 | User request | read, update | Owned by one of my brands |
 | Vendor | create, read, update | Vendor is one of mine |
-| Asset type | create, read, update | Belongs to one of my verticals |
 | Country, Region | read | none |
 | Media Library | read, create, update | none |
 
@@ -54,7 +53,7 @@ A write guard in the Asset lifecycle also stops a restricted user from saving an
 
 ## Spike: verify first (about 20 minutes)
 This is the least standard part of Strapi, so prove it before relying on it.
-1. As a Plumbing-only user: the Asset, Brand, Category, Vendor, Asset type and User request lists show nothing from Appliance; opening an Appliance row by URL is refused.
+1. As a Plumbing-only user: the Asset, Brand, Category, Vendor and User request lists show nothing from Appliance; opening an Appliance row by URL is refused.
 2. As that user, create an asset: the pickers offer only Plumbing items; saving with only an Appliance brand fails.
 3. As a user assigned to both verticals: both appear; an asset shared by two brands is editable by either user but neither can remove the other's brand.
 4. As super admin: everything is visible.

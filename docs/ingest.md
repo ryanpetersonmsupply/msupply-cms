@@ -37,7 +37,7 @@ spaces, so all three spellings match.)
 | `--brand a,b` | brand slugs the file belongs to (otherwise guessed from the names in `seed/brands.json`) |
 | `--vendor "GE Plumbing,Whirlpool"` | vendors on the file. A file with vendors and **no** brand is vendor-owned: it shows on its vertical page and on the vendor page |
 | `--category plumbing` | the vertical, when neither a brand nor a vendor settles it |
-| `--type Flyer` | overrides the kind of document read from the file name |
+| `--tags "Flyer,Sales"` | replaces the tag read from the file name |
 | `--folder NAME` | which `seed/<folder>` to write to (default: the first brand, else the first vendor) |
 | `--dry-run` | prints the JSON it would write and changes nothing |
 
@@ -52,7 +52,7 @@ The script prints the full JSON for every file, so you can check what it found b
   "category": "plumbing",
   "brands": [],
   "vendors": ["GE Plumbing"],
-  "type": "Product Guide",
+  "tags": ["Product Guide"],
   "pdf": "pdfs/2026-ge-electric-water-heater-product-guide.pdf",
   "keywords": ["50gal electric water heater", "electric water heater"]
 }

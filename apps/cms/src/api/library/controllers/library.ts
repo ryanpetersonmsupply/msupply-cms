@@ -1,6 +1,6 @@
 const svc = () => (globalThis as any).strapi.service("api::library.library") as any;
 
-const STATUS_FOR_REASON: Record<string, number> = { not_found: 404, deleted: 410, archived: 410, expired: 410, scheduled: 404 };
+const STATUS_FOR_REASON: Record<string, number> = { not_found: 404, deleted: 410, archived: 410, expired: 410 };
 
 // Very small per-address limiter for the request form: at most 5 submissions per 10 minutes. (Put a proper rate limit at the
 // reverse proxy before a wide public launch.)

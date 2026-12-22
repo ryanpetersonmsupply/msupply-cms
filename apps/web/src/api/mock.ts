@@ -1,6 +1,6 @@
 // Built-in sample data for running the frontend with no backend (VITE_USE_MOCK=true). It mirrors the shapes of the real
 // API and a few of the seeded items, including a vendor-owned flyer (GE Plumbing) that belongs to no brand.
-import { CONTENT_TYPES, contentTypeOf, isListed, liveStatus, normalizeText, type ApiAssetCard, type ApiAssetDetail, type ApiBrand, type ApiCategory, type ApiFacet, type ApiList, type ApiPageManifest, type ApiScope, type ApiSiteText, type ApiUnavailable, type ApiVendor } from "@msupply/shared";
+import { CONTENT_TYPES, contentTypeOf, countStatuses, isListed, liveStatus, normalizeText, statusGroup, type ApiAssetCard, type ApiAssetDetail, type ApiBrand, type ApiCategory, type ApiFacet, type ApiList, type ApiPageManifest, type ApiScope, type ApiSiteText, type ApiUnavailable, type ApiVendor } from "@msupply/shared";
 import type { ListParams, Scope } from "./client";
 
 const logo = { url: "/marcone-logo-light.svg" };          // for light backgrounds (the page hero)
@@ -62,24 +62,24 @@ const allCountries = (slugs: string[]) => {
 
 interface MockAsset extends ApiAssetDetail { _pages: number; _archived: boolean; _category: string }
 const mk = (slug: string, name: string, over: Partial<MockAsset>): MockAsset => ({
-  slug, displayName: name, description: "", kind: "pdf", vendors: [], brands: [ref("marcone-appliance-parts")], keywords: [], type: "Flyer", tags: [], countries: ["US"], regions: [],
+  slug, displayName: name, description: "", kind: "pdf", vendors: [], brands: [ref("marcone-appliance-parts")], keywords: [], departments: [], tags: ["Flyer"], countries: ["US"], regions: [],
   cover: { url: pageSvg(name, 1) }, pageCount: 6, startDate: null, endDate: null, liveStatus: "live", links: [], pdfUrl: "#",
   _pages: 6, _archived: false, _category: "appliance", ...over,
 });
 
 const assets: MockAsset[] = [
-  mk("2026-install-flyer", "2026 Install Flyer", { description: "Install parts price list, good through December 31, 2026.", tags: ["Sales"], startDate: "2026-06-01", endDate: "2026-12-31", _pages: 4 }),
-  mk("r600a-in-stock", "R600a In Stock", { description: "ChemPenn R-600a refrigerant is in stock and ready to ship.", tags: ["Sales"], startDate: "2026-08-13", _pages: 1 }),
-  mk("holiday-shipping-update", "Holiday Shipping Update", { description: "Holiday shipping schedule and cutoff reminders.", type: "Operations", startDate: "2026-11-01", endDate: "2027-01-07", _pages: 1 }),
-  mk("houston-ship-out-branch", "Houston Ship Out Branch", { description: "Marcone Houston-Vantage is now a full ship-out location.", type: "Branch", tags: ["Operations"], regions: [{ slug: "southwest", name: "Southwest", country: US }], startDate: "2026-11-30", endDate: "2026-12-14", links: [{ url: "https://example.com/email", label: "Email" }] }),
-  mk("mymarcone-next-customer-beta-launch", "myMarcone NEXT Customer Beta Launch", { description: "Customers are invited to join the myMarcone NEXT beta.", kind: "link", type: "Industry", tags: ["Digital"], startDate: "2026-11-06", links: [{ url: "https://example.com/beta", label: "Email" }], pageCount: null, _pages: 0 }),
-  mk("plumbmaster-facility-brochure", "Plumbmaster Facility Brochure", { description: "National brochure for the Plumbmaster brand.", type: "Brochure", tags: [], brands: [ref("plumbmaster")], _category: "plumbing", keywords: ["facility brochure"], _pages: 16 }),
-  mk("wb-press-fittings-brochure", "WB Press Fittings Brochure", { description: "National brochure for Wolverine Brass press fittings.", type: "Brochure", tags: [], brands: [ref("wolverine-brass")], _category: "plumbing", keywords: ["press fittings", "4ft drain hose"], _pages: 12 }),
+  mk("2026-install-flyer", "2026 Install Flyer", { description: "Install parts price list, good through December 31, 2026.", departments: ["Sales"], tags: ["Flyer"], startDate: "2026-06-01", endDate: "2026-12-31", _pages: 4 }),
+  mk("r600a-in-stock", "R600a In Stock", { description: "ChemPenn R-600a refrigerant is in stock and ready to ship.", departments: ["Sales"], tags: ["Flyer"], startDate: "2026-08-13", _pages: 1 }),
+  mk("holiday-shipping-update", "Holiday Shipping Update", { description: "Holiday shipping schedule and cutoff reminders.", departments: ["Operations"], tags: [], startDate: "2026-11-01", endDate: "2027-01-07", _pages: 1 }),
+  mk("houston-ship-out-branch", "Houston Ship Out Branch", { description: "Marcone Houston-Vantage is now a full ship-out location.", departments: ["Branch", "Operations"], tags: [], regions: [{ slug: "southwest", name: "Southwest", country: US }], startDate: "2026-11-30", endDate: "2026-12-14", links: [{ url: "https://example.com/email", label: "Email" }] }),
+  mk("mymarcone-next-customer-beta-launch", "myMarcone NEXT Customer Beta Launch", { description: "Customers are invited to join the myMarcone NEXT beta.", departments: [], tags: ["Industry", "Digital"], kind: "link", startDate: "2026-11-06", links: [{ url: "https://example.com/beta", label: "Email" }], pageCount: null, _pages: 0 }),
+  mk("plumbmaster-facility-brochure", "Plumbmaster Facility Brochure", { description: "National brochure for the Plumbmaster brand.", departments: [], tags: ["Brochure"], brands: [ref("plumbmaster")], _category: "plumbing", keywords: ["facility brochure"], _pages: 16 }),
+  mk("wb-press-fittings-brochure", "WB Press Fittings Brochure", { description: "National brochure for Wolverine Brass press fittings.", departments: [], tags: ["Brochure"], brands: [ref("wolverine-brass")], _category: "plumbing", keywords: ["press fittings", "4ft drain hose"], _pages: 12 }),
   // vendor-owned: no brand at all, shown on the Plumbing vertical page and the GE Plumbing vendor page
-  mk("2026-ge-electric-water-heater-product-guide", "2026 GE Electric Water Heater Product Guide", { description: "GE 2026 electric water heater product guide.", type: "Product Guide", tags: [], brands: [], vendors: [{ name: "GE Plumbing", slug: "ge-plumbing" }], _category: "plumbing", keywords: ["electric water heater", "50gal electric water heater"], _pages: 11 }),
+  mk("2026-ge-electric-water-heater-product-guide", "2026 GE Electric Water Heater Product Guide", { description: "GE 2026 electric water heater product guide.", departments: [], tags: ["Product Guide"], brands: [], vendors: [{ name: "GE Plumbing", slug: "ge-plumbing" }], _category: "plumbing", keywords: ["electric water heater", "50gal electric water heater"], _pages: 11 }),
   // Canada: shows the country selector and the Canadian regions at work
-  mk("canada-holiday-shipping-update", "Canada Holiday Shipping Update", { description: "Holiday shipping schedule for Canadian branches.", type: "Operations", tags: [], countries: ["CA"], startDate: "2026-11-01", endDate: "2027-01-07", _pages: 1 }),
-  mk("reliable-outage-email", "Reliable Outage Email", { description: "Sent in English and French; the French version is for Quebec.", kind: "link", type: "Industry", tags: [], regions: [{ slug: "quebec", name: "Quebec", country: CA }], countries: ["CA"], startDate: "2026-10-30", links: [{ url: "https://example.com/fr", label: "French" }], pageCount: null, _pages: 0 }),
+  mk("canada-holiday-shipping-update", "Canada Holiday Shipping Update", { description: "Holiday shipping schedule for Canadian branches.", departments: ["Operations"], tags: [], countries: ["CA"], startDate: "2026-11-01", endDate: "2027-01-07", _pages: 1 }),
+  mk("reliable-outage-email", "Reliable Outage Email", { description: "Sent in English and French; the French version is for Quebec.", departments: [], tags: ["Industry"], kind: "link", regions: [{ slug: "quebec", name: "Quebec", country: CA }], countries: ["CA"], startDate: "2026-10-30", links: [{ url: "https://example.com/fr", label: "French" }], pageCount: null, _pages: 0 }),
 ].map((a) => ({ ...a, liveStatus: liveStatus({ status: "published", startDate: a.startDate, endDate: a.endDate, archived: a._archived }) }));
 
 const categories: Omit<ApiCategory, "count">[] = [
@@ -131,22 +131,20 @@ export const mockApi = {
 
   listScope(scope: Scope, p: ListParams): Promise<ApiList<ApiAssetCard>> {
     const mine = assets.filter((a) => inScope(a, scope) && isListed(a.liveStatus));
-    const wantActive = !p.status?.length || p.status.includes("active");
-    const wantArchived = !p.status?.length || p.status.includes("archived");
+    const wanted = (a: MockAsset) => !p.status?.length || p.status.includes(statusGroup(a.liveStatus));
     const q = p.q?.trim() ? normalizeText(p.q) : "";
     const country = (p.country ?? "").toUpperCase();
-    const pass = (a: MockAsset, skip?: "vendor" | "type" | "tag" | "region" | "brand" | "country" | "content") =>
+    const pass = (a: MockAsset, skip?: "vendor" | "department" | "tag" | "region" | "brand" | "country" | "content") =>
       (skip === "content" || !p.content?.length || p.content.includes(contentTypeOf(a.kind))) &&
-      (!q || normalizeText([a.displayName, a.description, a.type, ...a.tags, ...a.regions.map((r) => r.name), ...a.keywords, ...a.vendors.map((v) => v.name), ...a.brands.map((x) => x.name)].join(" ")).includes(q)) &&
+      (!q || normalizeText([a.displayName, a.description, ...a.departments, ...a.tags, ...a.regions.map((r) => r.name), ...a.keywords, ...a.vendors.map((v) => v.name), ...a.brands.map((x) => x.name)].join(" ")).includes(q)) &&
       (skip === "vendor" || !p.vendor?.length || a.vendors.some((v) => p.vendor!.includes(v.name))) &&
       (skip === "brand" || !p.brand?.length || a.brands.some((x) => p.brand!.includes(x.name))) &&
-      (skip === "type" || !p.type?.length || (a.type != null && p.type.includes(a.type))) &&
+      (skip === "department" || !p.department?.length || a.departments.some((d) => p.department!.includes(d))) &&
       // a file with no country applies everywhere
       (skip === "country" || !country || !a.countries.length || a.countries.includes(country)) &&
       (skip === "region" || !p.region?.length || a.regions.some((r) => p.region!.includes(r.slug))) &&
       (skip === "tag" || !p.tag?.length || a.tags.some((t) => p.tag!.includes(t)));
-    const live = (a: MockAsset) => a.liveStatus === "live";
-    const rows = mine.filter((a) => pass(a) && ((wantActive && live(a)) || (wantArchived && !live(a))));
+    const rows = mine.filter((a) => pass(a) && wanted(a));
     const base = mine.filter((a) => pass(a));
     const page = p.page ?? 1, size = p.pageSize ?? 24;
     return delay({
@@ -156,16 +154,16 @@ export const mockApi = {
         facets: {
           // like the server: each group ignores its own choice, so ticking one region keeps the others listed
           vendors: facet(mine.filter((a) => pass(a, "vendor")), (a) => a.vendors.map((v) => v.name)),
-          types: facet(mine.filter((a) => pass(a, "type")), (a) => [a.type]),
+          departments: facet(mine.filter((a) => pass(a, "department")), (a) => a.departments),
           tags: facet(mine.filter((a) => pass(a, "tag")), (a) => a.tags),
           regions: [...new Map(mine.flatMap((a) => a.regions).map((r) => [r.slug, r])).values()].filter((r) => !country || r.country.code === country)
             .map((r) => ({ value: r.slug, label: r.name, country: r.country, count: mine.filter((a) => pass(a, "region") && a.regions.some((x) => x.slug === r.slug)).length })).filter((f) => f.count > 0),
           brands: scope.kind === "brand" ? [] : facet(mine.filter((a) => pass(a, "brand")), (a) => a.brands.map((x) => x.name)),
           contentTypes: CONTENT_TYPES.map((c) => ({ value: c.value, label: c.label, count: mine.filter((a) => pass(a, "content") && contentTypeOf(a.kind) === c.value).length })).filter((f) => f.count > 0),
           // the country bar reflects the page as it first loads
-          countries: [US, CA].map((c) => ({ value: c.code, label: c.name, count: mine.filter((a) => (wantActive && live(a)) || (wantArchived && !live(a))).filter((a) => !a.countries.length || a.countries.includes(c.code)).length })).filter((f) => f.count > 0),
+          countries: [US, CA].map((c) => ({ value: c.code, label: c.name, count: mine.filter(wanted).filter((a) => !a.countries.length || a.countries.includes(c.code)).length })).filter((f) => f.count > 0),
         },
-        statusCounts: { active: base.filter(live).length, archived: base.filter((a) => !live(a)).length },
+        statusCounts: countStatuses(base.map((a) => a.liveStatus)),
       },
     });
   },
@@ -175,7 +173,7 @@ export const mockApi = {
   async getAsset(brand: string | null, slug: string): Promise<ApiAssetDetail | ApiUnavailable> {
     const a = assets.find((x) => x.slug === slug && (!brand || x.brands.some((y) => y.slug === brand)));
     if (!a) return delay({ unavailable: true, reason: "not_found" } as ApiUnavailable);
-    if (!isListed(a.liveStatus)) return delay({ unavailable: true, reason: "scheduled" } as ApiUnavailable);
+    if (!isListed(a.liveStatus)) return delay({ unavailable: true, reason: "not_found" } as ApiUnavailable);
     return delay(a);
   },
 

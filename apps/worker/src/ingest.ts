@@ -13,7 +13,7 @@
 // from the worker automatically.
 //
 // Options:  --seed DIR (default /seed)   --folder NAME   --brand a,b   --vendor "GE Plumbing,Whirlpool"
-//           --category plumbing          --type Flyer    --dry-run (print only)
+//           --category plumbing          --tags "Flyer,Sales"   --dry-run (print only)
 import { execFile } from "node:child_process";
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -76,7 +76,7 @@ const list = (v: unknown): string[] => (typeof v === "string" ? v.split(",").map
 
 async function main() {
   const { files, opt } = parseArgs(process.argv.slice(2));
-  if (!files.length) { console.error('Usage: node dist/ingest.js <pdf or folder>... [--brand a,b] [--vendor "A,B"] [--category c] [--type T] [--folder F] [--seed DIR] [--dry-run]'); process.exit(1); }
+  if (!files.length) { console.error('Usage: node dist/ingest.js <pdf or folder>... [--brand a,b] [--vendor "A,B"] [--category c] [--tags "T,U"] [--folder F] [--seed DIR] [--dry-run]'); process.exit(1); }
   const seedDir = String(opt.seed || "/seed");
   const known = await readKnown(seedDir);
   const pdfs = await listPdfs(files);
@@ -103,7 +103,7 @@ async function main() {
     const item: Record<string, unknown> = {
       slug, displayName: info.displayName, description: meta.subject, kind: "pdf",
       ...(category ? { category } : {}), brands: brandSlugs, vendors: vendorNames,
-      type: String(opt.type || "") || info.type, regions: [], tags: [], startDate: null, endDate: null, archived: false,
+      regions: [], tags: opt.tags ? list(opt.tags) : info.type ? [info.type] : [], startDate: null, endDate: null, archived: false,
       pdf: `pdfs/${slug}.pdf`, keywords,
       extracted: {
         source: name, pages: meta.pages, title: meta.title, author: meta.author, subject: meta.subject, created: meta.created, creator: meta.creator,

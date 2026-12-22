@@ -43,11 +43,11 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 .mu-card__media > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
 .is-dim .mu-card__media > img { opacity: .55; }
 .is-dim .mu-card__body { opacity: .7; }
-/* no cover: the asset type's own icon, small and centred */
+/* no cover: the icon of one of its tags, small and centred */
 .type-icon, .mu-card__media img.type-icon { display: block; width: 4.5rem; height: 4.5rem; margin: auto; object-fit: contain; }
 .card-status { position: absolute; top: .75rem; right: .75rem; padding: .25rem .75rem; border-radius: var(--radius-full); font-size: var(--text-size-label-sm); font-weight: 700; line-height: 1.4; color: #fff; box-shadow: var(--shadow-toggle); }
 .card-status.is-active { background: hsl(var(--color-green-600)); }
-.card-status.is-scheduled { background: hsl(var(--color-amber-600, 32 95% 38%)); }
+.card-status.is-upcoming { background: hsl(var(--color-amber-600, 32 95% 38%)); }
 .card-status.is-archived { background: hsl(var(--color-slate-600, 215 14% 40%)); }
 .snippet { display: flex; flex-wrap: wrap; gap: .25rem .75rem; }
 .snippet .hit { font-weight: 600; }
@@ -125,7 +125,7 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 .logo-card:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 3px; }
 /* every logo gets the same box, so marks of different shapes line up */
 .logo-card__logo { display: grid; place-items: center; width: 100%; height: 4.5rem; margin-bottom: .5rem; }
-.logo-card__logo img { max-height: 100%; max-width: 85%; width: auto; height: auto; object-fit: contain; }
+.logo-card__logo img { max-height: 4.5rem; max-width: 85%; width: auto; height: auto; object-fit: contain; }
 .logo-card__name { font-size: 1.35rem; font-weight: 800; line-height: 1.2; color: var(--text-info); }
 .logo-card__note { text-transform: uppercase; letter-spacing: .06em; }
 @media (prefers-reduced-motion: reduce) { .logo-card, .logo-card:hover { transition: none; transform: none; } }

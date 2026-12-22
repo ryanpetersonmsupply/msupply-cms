@@ -27,7 +27,7 @@ export interface Filters {
   /** content type: "pdf" and/or "email" (?content=pdf,email); empty means both */
   content: string[];
   vendor: string[];
-  type: string[];
+  department: string[];
   tag: string[];
   /** region slugs (?region=ontario,quebec) */
   region: string[];
@@ -45,11 +45,11 @@ export function useFilters() {
     country: (params.get("country") ?? "").toUpperCase(),
     content: csv(params.get("content")).map((c) => c.toLowerCase()),
     vendor: csv(params.get("vendor")),
-    type: csv(params.get("type")),
+    department: csv(params.get("department")),
     tag: csv(params.get("tag")),
     region: csv(params.get("region")),
     brand: csv(params.get("brand")), // only used on a vertical or vendor page, where files of several brands are listed
-    status: csv(params.get("status")), // none means both active and archived
+    status: csv(params.get("status")), // none means all: active, upcoming and archived
     page: Math.max(1, Number(params.get("page")) || 1),
   }), [params]);
 
@@ -61,7 +61,7 @@ export function useFilters() {
     if (next.country) p.set("country", next.country);
     if (next.content.length) p.set("content", next.content.join(","));
     if (next.vendor.length) p.set("vendor", next.vendor.join(","));
-    if (next.type.length) p.set("type", next.type.join(","));
+    if (next.department.length) p.set("department", next.department.join(","));
     if (next.region.length) p.set("region", next.region.join(","));
     if (next.tag.length) p.set("tag", next.tag.join(","));
     if (next.brand.length) p.set("brand", next.brand.join(","));

@@ -15,7 +15,7 @@ export interface ListParams {
   /** content type: "pdf" and/or "email" */
   content?: string[];
   vendor?: string[];
-  type?: string[];
+  department?: string[];
   tag?: string[];
   /** region slugs */
   region?: string[];
@@ -90,7 +90,7 @@ export const api = {
     const path = p.q?.trim() ? "search" : "assets";
     return getJson<ApiList<ApiAssetCard>>(
       `${scopePath(scope)}/${path}${qs({
-        q: p.q?.trim(), country: p.country || undefined, content: p.content, vendor: p.vendor, type: p.type, tag: p.tag, region: p.region, brand: p.brand, status: p.status, page: p.page, pageSize: p.pageSize,
+        q: p.q?.trim(), country: p.country || undefined, content: p.content, vendor: p.vendor, department: p.department, tag: p.tag, region: p.region, brand: p.brand, status: p.status, page: p.page, pageSize: p.pageSize,
       })}`,
     );
   },

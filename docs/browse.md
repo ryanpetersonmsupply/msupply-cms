@@ -36,9 +36,9 @@ country bar at all. A vendor covers the countries of the brand it is tied to, or
 
 **Regions** are a collection of their own in Strapi, each tied to one country: Northeast, Southeast, Midwest, Southwest and
 Northwest in the United States; West, Prairies, Ontario, Quebec and East in Canada. Files point at regions. The sidebar
-draws one group per country (**United States regions**, **Canada regions**), in the collection's own order, and only for
-regions that have files. Picking a country narrows the regions to that country, and switching country drops a region you had
-picked in the other one. The filter is `?region=southwest,ontario`.
+draws them as one group, **Sales Regions**, in the collection's own order, without naming a country, and only for regions
+that have files. Picking a country above the results narrows the regions to that country, and switching country drops a
+region you had picked in the other one. The filter is `?region=southwest,ontario`.
 
 There is no "National" tag: a file with a country and no region covers the whole country. A file with a region also counts
 for that region's country. The country bar is worked out from the page as it first loads, so ticking a region never makes it
@@ -47,6 +47,16 @@ disappear.
 A file with no country applies to every country its brands operate in, which is how the old campaign library behaved.
 
 The selection travels in the URL (`?country=CA&region=quebec`), so a filtered view can be shared.
+
+## Status, department and tags
+- **Status** (`?status=upcoming`): **Active**; **Upcoming**, a published file whose start date is still ahead; **Archived**,
+  ended or archived. With nothing picked the list shows all three in that order. An upcoming file can be opened and
+  downloaded: keep a file in draft until people may see it.
+- **Department** (`?department=Sales`): the tags with **Department** turned on in the admin. HR, Marketing, Sales, Operations,
+  Customer Service and Branch are set up from `seed/tags.json`.
+- **Tags** (`?tag=Flyer`): every other tag. The old asset types (Flyer, Brochure, Industry ...) are tags now.
+
+A group shows only the choices that have files on the page.
 
 ## Opening a file
 Every file has a **content type**: **PDF** or **Email** (an email is stored as kind `link` and holds the web address of
@@ -92,4 +102,4 @@ Archived and files whose end date has passed. The **Status** filter narrows the 
 (`?status=active`); it appears when the page has something archived. Drafts and files that have not started yet are never
 public, so to take a file off the site, set it back to draft.
 
-A file with no cover shows the icon of its **Asset type**.
+A file with no cover shows the icon of one of its **tags** (Flyer before Sales: departments come last).

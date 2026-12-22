@@ -60,6 +60,10 @@ gt=$(curl -fsS "$BASE/api/vendors/ge-plumbing/assets" | json 'j.meta.total')
 ga=$(curl -fsS "$BASE/api/assets/2026-ge-electric-water-heater-product-guide" | json 'j.data.vendors.map(x=>x.name).join(",") + " brands=" + j.data.brands.length')
 [[ "$ga" == "GE Plumbing brands=0" ]] && ok "the GE guide is vendor-owned (no brand)" || bad "vendor-owned file looks wrong: '$ga'"
 
+echo "== departments and tags"
+dp=$(curl -fsS "$BASE/api/brands/$BRAND/assets" | json 'j.meta.facets.departments.map(x=>x.value).join(",")')
+[[ ",$dp," == *",Branch,"* ]] && ok "departments: $dp" || bad "expected the Branch department, got '${dp:-none}'"
+
 echo "== product phrases from the PDFs (keywords)"
 kw=$(curl -fsS "$BASE/api/vendors/ge-plumbing/search?q=water%20heater" | json 'j.meta.total')
 [ "${kw:-0}" -ge 1 ] && ok "search 'water heater' on the vendor page: $kw result(s)" || bad "keyword search found nothing"

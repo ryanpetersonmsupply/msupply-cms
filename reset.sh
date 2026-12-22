@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Start the content over.  ./reset.sh [--yes]
 #
-# Deletes every asset, user request, tag, vendor, asset type, brand access row, brand and vertical, clears the search
+# Deletes every asset, user request, tag, vendor, brand access row, brand and vertical, clears the search
 # tables, then loads seed/ again. The database, the admin user and the uploaded files stay, so it is much quicker than
 # `docker compose down -v` (use that when the database schema itself changed).
 set -euo pipefail

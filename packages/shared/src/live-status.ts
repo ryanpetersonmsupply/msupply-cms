@@ -37,7 +37,18 @@ export function liveStatus(a: LiveStatusInput, now: Date = new Date()): LiveStat
 }
 
 /**
- * Files the public site lists and opens: what is live, plus what ended or was archived (shown with an Archived badge).
- * Drafts and files that have not started yet are never public.
+ * Files the public site lists and opens: what is live, what starts later (Upcoming badge), and what ended or was archived
+ * (Archived badge). Drafts are never public: keep a file in draft until it may be seen.
  */
-export const isListed = (s: LiveStatus): boolean => s === "live" || s === "expired" || s === "archived";
+export const isListed = (s: LiveStatus): boolean => s !== "draft";
+
+/** The status filter, in the order lists are sorted. The choice travels in the URL as ?status=upcoming. */
+export const STATUS_GROUPS = ["active", "upcoming", "archived"] as const;
+export type StatusGroup = (typeof STATUS_GROUPS)[number];
+export type StatusCounts = Record<StatusGroup, number>;
+export const statusGroup = (s: LiveStatus): StatusGroup => (s === "live" ? "active" : s === "scheduled" ? "upcoming" : "archived");
+export function countStatuses(list: LiveStatus[]): StatusCounts {
+  const counts: StatusCounts = { active: 0, upcoming: 0, archived: 0 };
+  for (const s of list) counts[statusGroup(s)]++;
+  return counts;
+}

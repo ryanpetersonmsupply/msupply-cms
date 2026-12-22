@@ -11,9 +11,9 @@
                       "brands":  [
                                      "marcone-appliance-parts"
                                  ],
-                      "type":  "Industry",
                       "vendor":  "",
                       "tags":  [
+                                  "Industry",
                                    "Canada",
                                    "Digital"
                                ],
@@ -42,9 +42,9 @@
                       "brands":  [
                                      "marcone-appliance-parts"
                                  ],
-                      "type":  "Industry",
                       "vendor":  "",
                       "tags":  [
+                                  "Industry",
                                    "US",
                                    "Digital"
                                ],
@@ -68,12 +68,12 @@
                       "brands":  [
                                      "marcone-appliance-parts"
                                  ],
-                      "type":  "Branch",
                       "vendor":  "",
                       "regions":  [
                                    "Southwest"
                                ],
                       "tags":  [
+                                  "Branch",
                                    "US",
                                    "Operations"
                                ],
@@ -99,9 +99,9 @@
                       "brands":  [
                                      "marcone-appliance-parts"
                                  ],
-                      "type":  "Flyer",
                       "vendor":  "",
                       "tags":  [
+                                  "Flyer",
                                    "US",
                                    "Sales"
                                ],
@@ -120,9 +120,9 @@
                       "brands":  [
                                      "marcone-appliance-parts"
                                  ],
-                      "type":  "Flyer",
                       "vendor":  "",
                       "tags":  [
+                                  "Flyer",
                                    "US",
                                    "Sales"
                                ],
@@ -141,9 +141,9 @@
                       "brands":  [
                                      "marcone-appliance-parts"
                                  ],
-                      "type":  "Operations",
                       "vendor":  "",
                       "tags":  [
+                                  "Operations",
                                    "US"
                                ],
                       "startDate":  "2026-11-01T00:00:00",
@@ -160,9 +160,9 @@
                       "brands":  [
                                      "marcone-appliance-parts"
                                  ],
-                      "type":  "Operations",
                       "vendor":  "",
                       "tags":  [
+                                  "Operations",
                                    "Canada"
                                ],
                       "startDate":  "2026-11-01T00:00:00",
@@ -179,9 +179,9 @@
                       "brands":  [
                                      "marcone-appliance-parts"
                                  ],
-                      "type":  "Industry",
                       "vendor":  "",
                       "tags":  [
+                                  "Industry",
                                    "Canada"
                                ],
                       "startDate":  "2026-10-30T00:00:00",
@@ -208,12 +208,12 @@
                       "brands":  [
                                      "marcone-appliance-parts"
                                  ],
-                      "type":  "Branch",
                       "vendor":  "",
                       "regions":  [
                                    "Southwest"
                                ],
                       "tags":  [
+                                  "Branch",
                                    "US",
                                    "Operations"
                                ],
@@ -239,12 +239,12 @@
                       "brands":  [
                                      "marcone-appliance-parts"
                                  ],
-                      "type":  "Branch",
                       "vendor":  "",
                       "regions":  [
                                    "Northwest"
                                ],
                       "tags":  [
+                                  "Branch",
                                    "US",
                                    "Operations"
                                ],

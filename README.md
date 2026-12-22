@@ -49,7 +49,7 @@ The PDFs are read in the background (page images, text, part numbers), so give t
 
 ## 1. The outline
 
-**What visitors get** (public, no login): a page per brand with its tagline, description; asset cards with filters (type, vendor, tags, Active/Archived) kept in the URL so a filtered view is shareable; search by name, part number or any word (when the full stack runs); a page-flip viewer for PDFs (two-page spread on desktop, swipe on phones, thumbnails, page jump, zoom); download; copy-link to a page; link previews in Teams and email.
+**What visitors get** (public, no login): a page per brand with its tagline, description; asset cards with filters (status, department, sales region, vendor, tags) kept in the URL so a filtered view is shareable; search by name, part number or any word (when the full stack runs); a page-flip viewer for PDFs (two-page spread on desktop, swipe on phones, thumbnails, page jump, zoom); download; copy-link to a page; link previews in Teams and email.
 
 **What admins get** (Strapi admin at `/admin`): upload a PDF, tag it, set start/end dates, archive, replace the file and keep the link, delete (the old link shows "no longer available"). Several admins, each managing only the brands they are assigned to.
 
@@ -176,6 +176,6 @@ While the shape of the content is still changing, wipe the library and seed it a
 ./reset.sh
 ```
 
-It deletes every asset, tag, vendor, asset type, brand and vertical, then seeds from `seed/` again. The database, the admin user and the uploaded files stay, so it is much quicker than `docker compose down -v` (use that when the database schema itself changed). `seed/` is mounted into the containers, so files you add there are picked up without rebuilding the images.
+It deletes every asset, tag, vendor, brand and vertical, then seeds from `seed/` again. The database, the admin user and the uploaded files stay, so it is much quicker than `docker compose down -v` (use that when the database schema itself changed). `seed/` is mounted into the containers, so files you add there are picked up without rebuilding the images.
 
 To bring in a folder of PDFs with their text, product phrases and metadata read for you, see `docs/ingest.md`.

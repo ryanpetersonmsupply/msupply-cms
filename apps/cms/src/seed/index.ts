@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { COUNTRIES, countryCode } from "@msupply/shared";
+import { ensureDepartments } from "./departments";
 import { ensureRegions } from "./regions";
 import { ensureSiteText } from "./site-text";
 
@@ -20,7 +21,6 @@ const B = "api::brand.brand";
 const TAG = "api::tag.tag";
 const CATEGORY = "api::category.category";
 const VENDOR = "api::vendor.vendor";
-const TYPE = "api::asset-type.asset-type";
 const CONTACT = "api::contact.contact";
 const ACCESS = "api::brand-access.brand-access";
 
@@ -35,15 +35,6 @@ async function upload(strapi: any, filepath: string) {
   const files = { filepath, originalFilename: name, mimetype: MIME[ext] || "application/octet-stream", size: stat.size };
   const out = await strapi.plugin("upload").service("upload").upload({ data: { fileInfo: { name, alternativeText: name.replace(/[-_]+/g, " ").replace(ext, "") } }, files });
   return Array.isArray(out) ? out[0] : out;
-}
-
-/** Vendors and asset types belong to a vertical (Appliance, Plumbing): find by (name, vertical) or create under that vertical. */
-async function findOrCreateIn(strapi: any, uid: string, name: string, categoryId?: number) {
-  if (!name) return null;
-  const where: any = categoryId ? { name, category: { id: categoryId } } : { name };
-  const existing = await strapi.db.query(uid).findOne({ where });
-  if (existing) return existing;
-  return strapi.db.query(uid).create({ data: { name, slug: slugify(name), ...(categoryId ? { category: categoryId } : {}) } });
 }
 
 /** A vendor (GE Plumbing, Whirlpool ...): found by name, optionally tied to a vertical and/or a brand. Vendors are not brands. */
@@ -73,7 +64,7 @@ async function step(strapi: any, label: string, fn: () => Promise<unknown>): Pro
   catch (err) { strapi.log.error(`seed: step "${label}" failed: ${(err as Error).stack || (err as Error).message}`); return false; }
 }
 
-/** Sets relation ids (tags, brands, vendor, type, files) on a row. Plain ids only: this is the path that is known to work. */
+/** Sets relation ids (tags, brands, vendor, files) on a row. Plain ids only: this is the path that is known to work. */
 const setRelations = (strapi: any, uid: string, id: number, data: Record<string, unknown>) =>
   strapi.db.query(uid).update({ where: { id }, data });
 
@@ -107,7 +98,7 @@ export async function ensureDemoAdmin(strapi: any): Promise<void> {
   strapi.log.info(`seed: demo admin created (${email})`);
 }
 /**
- * DEVELOPMENT RESET. Deletes all library content (assets, tags, vendors, asset types, verticals, brands, user requests,
+ * DEVELOPMENT RESET. Deletes all library content (assets, tags, vendors, verticals, brands, user requests,
  * brand access, site text) and the search rows the worker wrote, then the caller seeds again from scratch. Admin users, roles and
  * uploaded files in the Media Library are left alone.
  *
@@ -123,7 +114,7 @@ export async function resetContent(strapi: any): Promise<void> {
   // assets first (their lifecycle clears the search rows), then everything they point at
   const order: [string, string][] = [
     [A, "assets"], ["api::user-request.user-request", "user requests"], [TAG, "tags"], [VENDOR, "vendors"],
-    [TYPE, "asset types"], ["api::brand-access.brand-access", "brand access rows"], [B, "brands"], [CATEGORY, "verticals"],
+    ["api::brand-access.brand-access", "brand access rows"], [B, "brands"], [CATEGORY, "verticals"],
     ["api::contact.contact", "contacts"], ["api::site-text.site-text", "site texts"], [REGION, "regions"], [COUNTRY, "countries"],
   ];
   for (const [uid, label] of order) {
@@ -232,6 +223,7 @@ export async function runSeed(strapi: any): Promise<void> {
     });
   }
   await step(strapi, "regions", () => ensureRegions(strapi)); // under those countries, from regions.json
+  await step(strapi, "departments", () => ensureDepartments(strapi)); // the tags of the Department filter, from tags.json
   const regionRows: any[] = await strapi.db.query(REGION).findMany({ select: ["id", "name", "slug"] });
   /** "Ontario" or "ontario" -> the region row id. Unknown names are dropped with a warning. */
   const regionIdsFor = (list: any, label: string): number[] =>
@@ -339,7 +331,7 @@ export async function runSeed(strapi: any): Promise<void> {
   }
 
   // ---- assets, per brand folder ----
-  const ASSET_POP = { category: { select: ["id"] }, brands: { select: ["id"] }, links: true, coverImage: { select: ["id"] }, pdf: { select: ["id"] }, vendors: { select: ["id"] }, assetType: { select: ["id"] }, tags: { select: ["id"] }, countries: { select: ["id"] }, regions: { select: ["id"] } };
+  const ASSET_POP = { category: { select: ["id"] }, brands: { select: ["id"] }, links: true, coverImage: { select: ["id"] }, pdf: { select: ["id"] }, vendors: { select: ["id"] }, tags: { select: ["id"] }, countries: { select: ["id"] }, regions: { select: ["id"] } };
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
     const manifestPath = path.join(dir, entry.name, "manifest.json");
@@ -375,12 +367,12 @@ export async function runSeed(strapi: any): Promise<void> {
         asset = await strapi.db.query(A).findOne({ where: { id: asset.id }, populate: ASSET_POP });
         let touched = false;
 
-        // 2. brands, vendor, type, tags (only what is missing)
+        // 2. brands, vendor, tags (only what is missing)
         const haveBrands = new Set((asset.brands ?? []).map((b: any) => b.id));
         const addBrands = brands.filter((b) => !haveBrands.has(b.id));
         if (addBrands.length) { touched = true; await step(strapi, `${item.slug}: brands`, () => setRelations(strapi, A, asset.id, { brands: [...haveBrands, ...addBrands.map((b) => b.id)], ...(!asset.category && verticalId ? { category: verticalId } : {}) })); }
         const rel: Record<string, unknown> = {};
-        await step(strapi, `${item.slug}: vendor / type / tags lookup`, async () => {
+        await step(strapi, `${item.slug}: vendor / tags lookup`, async () => {
           if (vendorNames.length && !(asset.vendors ?? []).length) {
             const ids: number[] = [];
             for (const n of vendorNames) { const v = await findOrCreateVendor(strapi, n, verticalId); if (v) ids.push(v.id); }
@@ -397,7 +389,6 @@ export async function runSeed(strapi: any): Promise<void> {
             const ids = regionIdsFor(item.regions, `asset ${item.slug}`);
             if (ids.length) rel.regions = ids;
           }
-          if (item.type && !asset.assetType) rel.assetType = (await findOrCreateIn(strapi, TYPE, item.type, verticalId))?.id;
           if ((item.tags ?? []).length && !(asset.tags ?? []).length) {
             const tagIds: number[] = [];
             // country names are not tags any more: they are the country selector
@@ -405,7 +396,7 @@ export async function runSeed(strapi: any): Promise<void> {
             if (tagIds.length) rel.tags = tagIds;
           }
         });
-        if (Object.keys(rel).length) { touched = true; await step(strapi, `${item.slug}: vendor / type / tags`, () => setRelations(strapi, A, asset.id, rel)); }
+        if (Object.keys(rel).length) { touched = true; await step(strapi, `${item.slug}: vendor / tags`, () => setRelations(strapi, A, asset.id, rel)); }
 
         if (!asset.category && verticalId && !addBrands.length) { touched = true; await step(strapi, `${item.slug}: vertical`, () => setRelations(strapi, A, asset.id, { category: verticalId })); }
 
@@ -442,14 +433,14 @@ export async function runSeed(strapi: any): Promise<void> {
     }
     strapi.log.info(`seed: ${entry.name}: ${created} created, ${repaired} repaired`);
   }
-  // ---- the default image of each asset type, for files with no cover ----
-  const typesFile = path.join(dir, "asset-types.json");
-  for (const def of fs.existsSync(typesFile) ? JSON.parse(fs.readFileSync(typesFile, "utf8")).types ?? [] : []) {
-    await step(strapi, `asset type ${def.name}: icon`, async () => {
-      const rows = (await strapi.db.query(TYPE).findMany({ where: { name: def.name }, populate: { icon: { select: ["id"] } } })).filter((r: any) => !r.icon);
-      if (!rows.length) return;
+  // ---- the default image of a file with no cover: the icon of one of its tags ----
+  const tagsFile = path.join(dir, "tags.json");
+  for (const def of fs.existsSync(tagsFile) ? JSON.parse(fs.readFileSync(tagsFile, "utf8")).icons ?? [] : []) {
+    await step(strapi, `tag ${def.tag}: icon`, async () => {
+      const tag = await strapi.db.query(TAG).findOne({ where: { name: { $eqi: def.tag } }, populate: { icon: { select: ["id"] } } });
+      if (!tag || tag.icon) return;
       const file = await upload(strapi, path.join(dir, def.icon));
-      for (const r of rows) await setRelations(strapi, TYPE, r.id, { icon: file.id });
+      await setRelations(strapi, TAG, tag.id, { icon: file.id });
     });
   }
   strapi.log.info("seed: done");

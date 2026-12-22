@@ -1,0 +1,12 @@
+{
+  "note": "departments: the tags of the Department filter, set up while no tag is marked as a department; after that, admins turn Department on or off on any tag. icons: the default image of a file that has this tag and no cover; the seed only fills in a tag that has no icon yet.",
+  "departments": ["HR", "Marketing", "Sales", "Operations", "Customer Service", "Branch"],
+  "icons": [
+    { "tag": "Flyer", "icon": "shared/type-icons/flyer.svg" },
+    { "tag": "Brochure", "icon": "shared/type-icons/brochure.svg" },
+    { "tag": "Product Guide", "icon": "shared/type-icons/product-guide.svg" },
+    { "tag": "Branch", "icon": "shared/type-icons/branch.svg" },
+    { "tag": "Industry", "icon": "shared/type-icons/industry.svg" },
+    { "tag": "Operations", "icon": "shared/type-icons/operations.svg" }
+  ]
+}

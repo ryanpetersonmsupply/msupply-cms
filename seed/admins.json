@@ -9,7 +9,7 @@
       "photo": "shared/ryan-peterson.png",
       "superAdmin": true,
       "allAccess": true,
-      "contactFor": ["appliance", "plumbing"]
+      "contactFor": ["appliance", "plumbing", "hvac"]
     }
   ]
 }

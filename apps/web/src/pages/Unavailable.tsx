@@ -6,7 +6,6 @@ const REASON: Record<string, string> = {
   deleted: "unavailable.deleted",
   archived: "unavailable.archived",
   expired: "unavailable.expired",
-  scheduled: "unavailable.scheduled",
   not_found: "unavailable.notFound",
 };
 

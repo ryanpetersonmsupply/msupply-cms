@@ -1,6 +1,6 @@
 {
   "note": "The standard wording of the public site. Each entry becomes a Site text row in Strapi, where admins edit it. Missing rows are added on every start and by the seed; existing rows are never overwritten (reset does start them over), with one exception: when a standard text changes, list the old one under \"was\", and rows that still say exactly that move to the new text. Keys the site no longer uses go under \"removed\", which deletes their rows. Words in {braces} are filled in by the site.",
-  "removed": ["home.vertical.title", "home.brand.title", "home.vendor.title", "vendor.vertical", "card.view"],
+  "removed": ["filters.type", "unavailable.scheduled", "home.vertical.title", "home.brand.title", "home.vendor.title", "vendor.vertical", "card.view"],
   "sections": [
     { "section": "General", "texts": [
       { "key": "site.name", "text": "msupply.cms", "note": "Browser tab title and logo description" },
@@ -66,14 +66,14 @@
       { "key": "filters.status", "text": "Status", "note": "Group" },
       { "key": "filters.contentType", "text": "Content type", "note": "Group" },
       { "key": "filters.brand", "text": "Brand", "note": "Group" },
-      { "key": "filters.type", "text": "Type", "note": "Group" },
+      { "key": "filters.department", "text": "Department", "note": "Group: tags marked as a department" },
       { "key": "filters.vendor", "text": "Vendor", "note": "Group" },
-      { "key": "filters.regions", "text": "{country} regions", "note": "Group, one per country" },
+      { "key": "filters.regions", "was": ["{country} regions"], "text": "Sales Regions", "note": "Group" },
       { "key": "filters.tags", "text": "Tags", "note": "Group" }
     ] },
     { "section": "Files", "texts": [
       { "key": "status.active", "text": "Active", "note": "Status on cards and in filters" },
-      { "key": "status.scheduled", "text": "Scheduled", "note": "Status on cards" },
+      { "key": "status.scheduled", "was": ["Scheduled"], "text": "Upcoming", "note": "Status on cards, files and in filters: starts at a later date" },
       { "key": "status.archived", "text": "Archived", "note": "Status on cards, files and in filters" },
       { "key": "kind.pdf", "text": "PDF", "note": "Content type badge" },
       { "key": "kind.email", "text": "Email", "note": "Content type badge" },
@@ -150,7 +150,6 @@
       { "key": "unavailable.deleted", "text": "This file has been removed.", "note": "Reason" },
       { "key": "unavailable.archived", "text": "This file has been archived.", "note": "Reason" },
       { "key": "unavailable.expired", "text": "This file is no longer current.", "note": "Reason" },
-      { "key": "unavailable.scheduled", "text": "This file is not available yet.", "note": "Reason" },
       { "key": "unavailable.notFound", "text": "We could not find that file.", "note": "Reason" },
       { "key": "unavailable.copy", "text": "It may have been replaced by a newer version.", "note": "After the reason" },
       { "key": "unavailable.button", "text": "Back to the library", "note": "Button" }

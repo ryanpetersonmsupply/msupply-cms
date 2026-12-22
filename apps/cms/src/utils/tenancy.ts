@@ -4,11 +4,11 @@
 //     vertical. An admin user is assigned to verticals and/or to individual brands through a "Brand access" row (matched by
 //     the admin user's email). A user assigned to a vertical gets every brand under it.
 //   * Super admins see everything. Everyone else only sees: the verticals and brands assigned to them, the Assets that
-//     belong to one of their brands, the User requests of their brands, and the Vendors and Asset types of
+//     belong to one of their brands, the User requests of their brands, and the Vendors of
 //     their verticals. Tags, Countries and Regions are shared lists.
 //   * This is done with RBAC *conditions* registered here and attached to a "Brand Admin" role in
 //     Settings > Administration panel > Roles (see docs/tenancy.md). The same restriction applies to the pickers shown when
-//     creating an asset (Vertical, Brands, Vendor, Type, Tags).
+//     creating an asset (Vertical, Brands, Vendor, Tags).
 //   * A write guard (assertBrandWrite) stops a user from saving an asset with none of their brands, and from removing
 //     brands they do not manage.
 //
@@ -41,7 +41,7 @@ export async function accessForUser(strapi: any, user: any): Promise<Access | "a
     const under = await strapi.db.query(BRAND).findMany({ where: { category: { id: { $in: [...catIds] } } }, select: ["id"] });
     under.forEach((b: any) => brandIds.add(b.id));
   }
-  // a brand brings its vertical (so its assets can show the vertical and the vertical's vendors and types)
+  // a brand brings its vertical (so its assets can show the vertical and the vertical's vendors)
   (row?.brands ?? []).forEach((b: any) => { if (b.category?.id) catIds.add(b.category.id); });
   return { brandIds: [...brandIds], categoryIds: [...catIds], ownCategoryIds };
 }
@@ -76,6 +76,7 @@ export async function registerBrandConditions(strapi: any): Promise<void> {
     make("Owned by one of my brands", "owned-by-my-brands", (a) => ({ brand: { id: { $in: none(a.brandIds) } } })),
     make("Brand is one of mine", "brand-is-mine", (a) => ({ id: { $in: none(a.brandIds) } })),
     make("Vertical (category) is one of mine", "category-is-mine", (a) => ({ id: { $in: none(a.categoryIds) } })),
+    // nothing uses this one by default any more; it stays because Strapi would drop an unknown rule and open up the role that has it
     make("Belongs to one of my verticals", "owned-by-my-category", (a) => ({ category: { id: { $in: none(a.categoryIds) } } })),
   ]);
   strapi.log.info("admin scoping conditions registered (asset-in-my-brands, vendor-is-mine, owned-by-my-brands, brand-is-mine, category-is-mine, owned-by-my-category)");

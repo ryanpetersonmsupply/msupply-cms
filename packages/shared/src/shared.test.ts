@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractSkus, isListed, liveStatus, looksLikeSku, normalizeSku, slugify, uniqueSlug, validateThemeTokens, themeCssVars } from "./index";
+import { countStatuses, extractSkus, isListed, liveStatus, looksLikeSku, normalizeSku, slugify, uniqueSlug, validateThemeTokens, themeCssVars } from "./index";
 
 const NOW = new Date(2026, 11, 17, 12, 0, 0); // 17 Dec 2026, noon
 
@@ -23,9 +23,10 @@ describe("live status", () => {
   it("start and end window is live inside it", () => {
     expect(liveStatus({ status: "published", startDate: "2026-12-01T00:00:00", endDate: "2027-01-07T23:59:59" }, NOW)).toBe("live");
   });
-  it("archived and ended files stay listed; drafts and scheduled ones do not", () => {
-    expect((["live", "expired", "archived"] as const).every(isListed)).toBe(true);
-    expect((["draft", "scheduled"] as const).some(isListed)).toBe(false);
+  it("upcoming, ended and archived files are listed; drafts are not", () => {
+    expect((["live", "scheduled", "expired", "archived"] as const).every(isListed)).toBe(true);
+    expect(isListed("draft")).toBe(false);
+    expect(countStatuses(["live", "scheduled", "expired", "archived"])).toEqual({ active: 1, upcoming: 1, archived: 2 });
   });
 });
 

@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { type ApiFacet, type ApiFacets } from "@msupply/shared";
+import { STATUS_GROUPS, type ApiFacet, type ApiFacets, type StatusCounts } from "@msupply/shared";
 import type { Filters } from "../hooks";
-import { useText } from "../text";
+import { STATUS_TEXT, useText } from "../text";
 
 interface Props {
   filters: Filters;
   facets?: ApiFacets;
-  statusCounts?: { active: number; archived: number };
+  statusCounts?: StatusCounts;
   onChange: (patch: Partial<Filters>) => void;
   onClear: () => void;
   /** opens the "Can't find what you need?" dialog; sits at the bottom of the sidebar */
@@ -38,11 +38,8 @@ const toggle = (list: string[], v: string, on: boolean) => (on ? [...new Set([..
 export function FilterPanel({ filters, facets, statusCounts, onChange, onClear, onContact }: Props) {
   const { t } = useText();
   const [open, setOpen] = useState(false); // phones: collapsed under one "Filters" header
-  const activeCount = filters.content.length + filters.vendor.length + filters.type.length + filters.tag.length + filters.region.length + filters.brand.length + filters.status.length;
+  const activeCount = filters.content.length + filters.vendor.length + filters.department.length + filters.tag.length + filters.region.length + filters.brand.length + filters.status.length;
 
-  // regions come from their own collection, each under one country: one group per country that has files here
-  const regions = facets?.regions ?? [];
-  const regionCountries = [...new Map(regions.map((r) => [r.country.code, r.country])).values()];
   // the aside runs the full height of the row (that is where the dividing line lives); the inner block is what sticks
   return (
     <aside aria-label={t("filters.title")} className={open ? "filters-open" : ""}>
@@ -56,10 +53,9 @@ export function FilterPanel({ filters, facets, statusCounts, onChange, onClear, 
         <svg className="filters-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
       </button>
       <div className="filters-panel">
-        {/* only worth showing when there is something archived (or a status is picked) */}
-        {((statusCounts?.archived ?? 0) > 0 || filters.status.length > 0) && (
-          <Group title={t("filters.status")} name="status"
-            items={[{ value: "active", label: t("status.active"), count: statusCounts?.active ?? 0 }, { value: "archived", label: t("status.archived"), count: statusCounts?.archived ?? 0 }]}
+        {/* only worth showing when there is something upcoming or archived (or a status is picked) */}
+        {((statusCounts?.upcoming ?? 0) + (statusCounts?.archived ?? 0) > 0 || filters.status.length > 0) && (
+          <Group title={t("filters.status")} name="status" items={STATUS_GROUPS.map((s) => ({ value: s, label: t(STATUS_TEXT[s]), count: statusCounts?.[s] ?? 0 }))}
             selected={filters.status} onToggle={(v, on) => onChange({ status: toggle(filters.status, v, on) })} />
         )}
         {/* PDF or Email; only worth showing when the page holds both (or one is already picked) */}
@@ -67,11 +63,9 @@ export function FilterPanel({ filters, facets, statusCounts, onChange, onClear, 
           <Group title={t("filters.contentType")} name="content" items={facets?.contentTypes ?? []} selected={filters.content} onToggle={(v, on) => onChange({ content: toggle(filters.content, v, on) })} />
         )}
         <Group title={t("filters.brand")} name="brand" items={facets?.brands ?? []} selected={filters.brand} onToggle={(v, on) => onChange({ brand: toggle(filters.brand, v, on) })} />
-        <Group title={t("filters.type")} name="type" items={facets?.types ?? []} selected={filters.type} onToggle={(v, on) => onChange({ type: toggle(filters.type, v, on) })} />
+        <Group title={t("filters.department")} name="department" items={facets?.departments ?? []} selected={filters.department} onToggle={(v, on) => onChange({ department: toggle(filters.department, v, on) })} />
         <Group title={t("filters.vendor")} name="vendor" items={facets?.vendors ?? []} selected={filters.vendor} onToggle={(v, on) => onChange({ vendor: toggle(filters.vendor, v, on) })} />
-        {regionCountries.map((c) => (
-          <Group key={c.code} title={t("filters.regions", { country: c.name })} name={`region-${c.code}`} items={regions.filter((r) => r.country.code === c.code)} selected={filters.region} onToggle={(v, on) => onChange({ region: toggle(filters.region, v, on) })} />
-        ))}
+        <Group title={t("filters.regions")} name="region" items={facets?.regions ?? []} selected={filters.region} onToggle={(v, on) => onChange({ region: toggle(filters.region, v, on) })} />
         <Group title={t("filters.tags")} name="tag" items={facets?.tags ?? []} selected={filters.tag} onToggle={(v, on) => onChange({ tag: toggle(filters.tag, v, on) })} />
         {onContact && (
           <div className="filters-contact">

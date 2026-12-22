@@ -1,6 +1,6 @@
 import {
   isListed, liveStatus, looksLikeSku, normalizeSku, normalizeText, validateThemeTokens,
-  COUNTRIES, CONTENT_TYPES, contentTypeOf,
+  COUNTRIES, CONTENT_TYPES, contentTypeOf, STATUS_GROUPS, statusGroup, countStatuses,
   type ApiAssetCard, type ApiAssetDetail, type ApiBrand, type ApiCountryRef, type ApiFacet, type ApiFacets, type ApiMedia, type ApiPageManifest, type ApiContact, type ApiRegion, type ApiScope, type ApiSearchHit, type ApiVendor, type LiveStatus,
 } from "@msupply/shared";
 
@@ -26,7 +26,7 @@ const PAGE_SIZE_MAX = 60;
 const csv = (v: unknown): string[] => (typeof v === "string" && v ? v.split(",").map((s) => s.trim()).filter(Boolean) : []);
 const pad = (n: number) => String(n).padStart(4, "0");
 
-type Unavailable = { unavailable: true; reason: "not_found" | "archived" | "expired" | "scheduled" | "deleted" };
+type Unavailable = { unavailable: true; reason: "not_found" | "archived" | "expired" | "deleted" };
 
 function media(m: any): ApiMedia | null {
   if (!m?.url) return null;
@@ -59,7 +59,7 @@ function toApiBrand(b: any): ApiBrand {
 
 const CONTACT_POPULATE = { contact: { populate: { photo: true } } };
 const BRAND_POPULATE = { logo: true, logoOnDark: true, favicon: true, theme: true, attributeItems: true, countries: true, category: { populate: CONTACT_POPULATE } };
-const ASSET_POPULATE = { vendors: true, assetType: { populate: { icon: true } }, tags: true, links: true, coverImage: true, pdf: true, countries: true, regions: { populate: { country: true } }, brands: { select: ["id", "slug", "displayName"] } };
+const ASSET_POPULATE = { vendors: true, tags: { populate: { icon: true } }, links: true, coverImage: true, pdf: true, countries: true, regions: { populate: { country: true } }, brands: { select: ["id", "slug", "displayName"] } };
 
 /** The countries a file is for: its own, plus the countries of its regions. None means everywhere its brands are. */
 const countriesOf = (a: any): string[] => toCountries([...(a.countries ?? []), ...(a.regions ?? []).map((r: any) => r.country).filter(Boolean)]).map((c) => c.code);
@@ -70,16 +70,22 @@ function toRegions(list: any): ApiRegion[] {
     .map((r: any) => ({ slug: r.slug, name: r.name, country: { code: r.country?.code ?? "", name: r.country?.name ?? "" } }));
 }
 
+/** The names of a file's department tags, or of its other tags. */
+const tagNames = (a: any, department: boolean): string[] => (a.tags ?? []).filter((t: any) => !!t.department === department).map((t: any) => t.name);
+
 function toCard(a: any): ApiAssetCard {
+  // the image of a file with no cover: what it is (Flyer) says more than whose it is (Sales), so departments come last
+  const withIcon = (a.tags ?? []).filter((t: any) => t.icon);
+  const iconTag = withIcon.find((t: any) => !t.department) ?? withIcon[0];
   const cover = media(a.coverImage) ?? (a.coverUrl ? { url: a.coverUrl } : null);
   return {
     slug: a.slug, displayName: a.displayName, description: a.description ?? null, kind: a.kind,
     vendors: (a.vendors ?? []).map((v: any) => ({ name: v.name, slug: v.slug })),
     brands: (a.brands ?? []).map((b: any) => ({ name: b.displayName || b.name || b.slug, slug: b.slug })),
     keywords: Array.isArray(a.keywords) ? a.keywords.map(String) : [],
-    type: a.assetType?.name ?? null, tags: (a.tags ?? []).map((t: any) => t.name),
+    departments: tagNames(a, true), tags: tagNames(a, false),
     countries: countriesOf(a), regions: toRegions(a.regions),
-    cover, typeIcon: media(a.assetType?.icon), pageCount: a.pageCount ?? null, startDate: a.startDate ?? null, endDate: a.endDate ?? null,
+    cover, defaultIcon: media(iconTag?.icon), pageCount: a.pageCount ?? null, startDate: a.startDate ?? null, endDate: a.endDate ?? null,
     liveStatus: a._status as LiveStatus,
     links: (a.links ?? []).map((l: any) => ({ label: l.label ?? null, url: l.url })),
   };
@@ -95,10 +101,7 @@ export default ({ strapi }: { strapi: any }) => {
     return db().query(B).findOne({ where: { slug, isActive: true }, populate: BRAND_POPULATE });
   }
 
-  /**
-   * The published files the public may see, each with its computed status. Archived and ended files stay: they are worth
-   * finding. Only drafts and files that have not started yet are left out.
-   */
+  /** The published files, each with its computed status. Upcoming, ended and archived ones are included; only drafts are left out. */
   const visible = (rows: any[]) => {
     const now = new Date();
     return rows
@@ -141,8 +144,6 @@ export default ({ strapi }: { strapi: any }) => {
     return { rows: visible(unique), showBrandFacet: scope.kind !== "brand" };
   }
 
-  const isLive = (a: any) => a._status === "live";
-
   function facetsOf(rows: any[]): ApiFacets {
     const count = (pick: (a: any) => (string | null | undefined)[]): ApiFacet[] => {
       const m = new Map<string, number>();
@@ -151,8 +152,8 @@ export default ({ strapi }: { strapi: any }) => {
     };
     return {
       vendors: count((a) => (a.vendors ?? []).map((v: any) => v.name)),
-      types: count((a) => [a.assetType?.name]),
-      tags: count((a) => (a.tags ?? []).map((t: any) => t.name)),
+      departments: count((a) => tagNames(a, true)),
+      tags: count((a) => tagNames(a, false)),
       brands: count((a) => (a.brands ?? []).map((b: any) => b.displayName || b.slug)),
       // a file with no country applies everywhere, so it is counted under every country
       countries: COUNTRIES
@@ -167,14 +168,14 @@ export default ({ strapi }: { strapi: any }) => {
     };
   }
 
-  function applyFilters(rows: any[], q: Record<string, any>, skip?: "vendor" | "type" | "tag" | "region" | "brand" | "country" | "content") {
-    const vendor = csv(q.vendor), type = csv(q.type), tag = csv(q.tag), region = csv(q.region), brand = csv(q.brand);
+  function applyFilters(rows: any[], q: Record<string, any>, skip?: "vendor" | "department" | "tag" | "region" | "brand" | "country" | "content") {
+    const vendor = csv(q.vendor), department = csv(q.department), tag = csv(q.tag), region = csv(q.region), brand = csv(q.brand);
     const content = csv(q.content).map((c) => c.toLowerCase());
     const country = csv(q.country).map((c) => c.toUpperCase());
     return rows.filter((a) =>
       (skip === "vendor" || !vendor.length || (a.vendors ?? []).some((v: any) => vendor.includes(v.name))) &&
       (skip === "brand" || !brand.length || (a.brands ?? []).some((b: any) => brand.includes(b.displayName || b.slug))) &&
-      (skip === "type" || !type.length || (a.assetType && type.includes(a.assetType.name))) &&
+      (skip === "department" || !department.length || tagNames(a, true).some((t) => department.includes(t))) &&
       (skip === "content" || !content.length || content.includes(contentTypeOf(a.kind))) &&
       // no country on a file means it applies to every country
       (skip === "country" || !country.length || countriesOf(a).length === 0 || countriesOf(a).some((c) => country.includes(c))) &&
@@ -217,15 +218,14 @@ export default ({ strapi }: { strapi: any }) => {
       if (!resolved) return null;
       const { rows, showBrandFacet } = resolved;
 
-      // status filter: nothing picked means both
+      // status filter: nothing picked means all of them
       const status = q.status ? csv(q.status) : [];
-      const wantActive = !status.length || status.includes("active"), wantArchived = !status.length || status.includes("archived");
-      const byStatus = (list: any[]) => list.filter((a) => (wantActive && isLive(a)) || (wantArchived && !isLive(a)));
+      const byStatus = (list: any[]) => list.filter((a) => !status.length || status.includes(statusGroup(a._status)));
 
       const filtered = applyFilters(rows, q);
       const facets: ApiFacets = {
         vendors: facetsOf(byStatus(applyFilters(rows, q, "vendor"))).vendors,
-        types: facetsOf(byStatus(applyFilters(rows, q, "type"))).types,
+        departments: facetsOf(byStatus(applyFilters(rows, q, "department"))).departments,
         tags: facetsOf(byStatus(applyFilters(rows, q, "tag"))).tags,
         // with a country picked, only that country's regions
         regions: facetsOf(byStatus(applyFilters(rows, q, "region"))).regions.filter((r) => !q.country || csv(q.country).some((c) => c.toUpperCase() === r.country.code)),
@@ -234,7 +234,7 @@ export default ({ strapi }: { strapi: any }) => {
         countries: facetsOf(byStatus(rows)).countries,
         contentTypes: facetsOf(byStatus(applyFilters(rows, q, "content"))).contentTypes,
       };
-      const statusCounts = { active: filtered.filter(isLive).length, archived: filtered.filter((a) => !isLive(a)).length };
+      const statusCounts = countStatuses(filtered.map((a) => a._status));
       let scoped = byStatus(filtered);
 
       let hitsByAsset = new Map<number, ApiSearchHit[]>();
@@ -245,8 +245,10 @@ export default ({ strapi }: { strapi: any }) => {
         scoped = scoped.filter((a) => scores.has(a.id));
         scoped.sort((x, y) => (scores.get(y.id) ?? 0) - (scores.get(x.id) ?? 0) || x.displayName.localeCompare(y.displayName));
       } else {
-        // what is current first, then the archive, each newest first
-        scoped.sort((x, y) => (Number(isLive(y)) - Number(isLive(x))) || (new Date(y.startDate ?? 0).getTime() - new Date(x.startDate ?? 0).getTime()) || x.displayName.localeCompare(y.displayName));
+        // what is current first, then what is coming (soonest first), then the archive; the rest newest first
+        const rank = (a: any) => STATUS_GROUPS.indexOf(statusGroup(a._status));
+        const start = (a: any) => new Date(a.startDate ?? 0).getTime();
+        scoped.sort((x, y) => (rank(x) - rank(y)) || (x._status === "scheduled" ? start(x) - start(y) : start(y) - start(x)) || x.displayName.localeCompare(y.displayName));
       }
 
       const pageSize = Math.min(PAGE_SIZE_MAX, Math.max(1, Number(q.pageSize) || 24));
@@ -298,7 +300,7 @@ export default ({ strapi }: { strapi: any }) => {
       const a = await db().query(A).findOne({ where: brand ? { slug, brands: { id: brand.id } } : { slug }, populate: ASSET_POPULATE });
       if (!a || a.publishStatus !== "published") return { unavailable: true, reason: "not_found" }; // also what a deleted asset's old link shows
       const s = liveStatus({ status: a.publishStatus, startDate: a.startDate, endDate: a.endDate, archived: a.archived });
-      if (!isListed(s)) return { unavailable: true, reason: s === "scheduled" ? "scheduled" : "not_found" };
+      if (!isListed(s)) return { unavailable: true, reason: "not_found" };
       const detail: ApiAssetDetail = { ...toCard({ ...a, _status: s }), pdfUrl: a.pdf?.url ?? null };
       return { asset: detail };
     },
@@ -406,7 +408,7 @@ async function runSearch(strapi: any, text: string, rows: any[]) {
   // Measurements are compared without their spaces, so "4 ft drain hose" finds "4ft drain hose".
   const words = normalizeText(text).split(" ").filter(Boolean);
   for (const a of rows) {
-    const own = normalizeText([a.displayName, a.description, ...(a.vendors ?? []).map((v: any) => v.name), ...(a.brands ?? []).map((b: any) => b.displayName), a.assetType?.name, ...(a.tags ?? []).map((t: any) => t.name), ...(a.regions ?? []).map((r: any) => r.name), ...(a.links ?? []).flatMap((l: any) => [l.label, l.text])].filter(Boolean).join(" "));
+    const own = normalizeText([a.displayName, a.description, ...(a.vendors ?? []).map((v: any) => v.name), ...(a.brands ?? []).map((b: any) => b.displayName), ...(a.tags ?? []).map((t: any) => t.name), ...(a.regions ?? []).map((r: any) => r.name), ...(a.links ?? []).flatMap((l: any) => [l.label, l.text])].filter(Boolean).join(" "));
     const kw = normalizeText((Array.isArray(a.keywords) ? a.keywords : []).join(" | "));
     if (words.every((w) => own.includes(w))) bump(a.id, normalizeText(String(a.displayName)).includes(words[0]) ? 200 : 100);
     else if (kw && words.every((w) => kw.includes(w))) bump(a.id, 150); // a product phrase pulled from the file ("4ft drain hose")

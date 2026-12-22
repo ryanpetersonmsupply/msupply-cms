@@ -6,7 +6,8 @@ import { Viewer } from "../components/Viewer";
 import { ContactModal } from "../components/ContactModal";
 import { Unavailable } from "./Unavailable";
 import type { BrandContext } from "./BrandLayout";
-import { useText } from "../text";
+import { statusGroup } from "@msupply/shared";
+import { STATUS_TEXT, useText } from "../text";
 
 /**
  * One file. Reached from a brand page (/brand/:brand/assets/:slug), a vertical page (/vertical/:vertical/assets/:slug)
@@ -38,6 +39,7 @@ export function AssetPage() {
 
   const asset = useAsync(() => api.getAsset(brandSlug, slug), [brandSlug, slug]);
   const detail = asset.data && !("unavailable" in asset.data) ? asset.data : null;
+  const status = statusGroup(detail?.liveStatus ?? "live");
   const pages = useAsync(() => (detail?.kind === "pdf" ? api.getPages(brandSlug, slug) : Promise.resolve(null)), [detail?.slug, brandSlug]);
 
   useEffect(() => { if (detail) api.countView(brandSlug, slug); }, [detail?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -65,12 +67,12 @@ export function AssetPage() {
       <h1 className="heading-lg">{detail.displayName}</h1>
       <div className="cluster">
         <span className="mu-badge mu-badge--primary">{detail.kind === "pdf" ? t("kind.pdf") : t("kind.email")}</span>
-        {detail.type && <span className="mu-badge">{detail.type}</span>}
+        {detail.departments.map((d) => <span className="mu-badge" key={d}>{d}</span>)}
         {detail.vendors.map((v) => <Link className="mu-badge mu-badge--outline" key={v.slug} to={`/vendor/${v.slug}`}>{v.name}</Link>)}
         {detail.brands.map((b) => <Link className="mu-badge" key={b.slug} to={`/brand/${b.slug}`}>{b.name}</Link>)}
         {detail.regions.map((r) => <span className="mu-badge" key={r.slug}>{r.name}</span>)}
         {detail.tags.map((tag) => <span className="mu-badge" key={tag}>{tag}</span>)}
-        {detail.liveStatus !== "live" && <span className="mu-badge mu-badge--warning">{t("status.archived")}</span>}
+        {status !== "active" && <span className="mu-badge mu-badge--warning">{t(STATUS_TEXT[status])}</span>}
       </div>
 
       <div className="asset-actions cluster">
