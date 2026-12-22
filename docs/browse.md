@@ -10,9 +10,11 @@ Every file can be reached three ways. They are all the same library, filtered di
 | Vendor | `/vendor/ge-plumbing` | every file that carries that vendor, whoever it belongs to |
 | Standards | `/brand/standards` | every UI element, in the mSupply theme or any brand's (`?theme=plumbmaster`), for review. No brand can use the slug `standards` |
 
-The hero image is `apps/web/public/home-hero.svg`, a placeholder in the mSupply colours. To use a photo, put it in
-`apps/web/public/` and change the `url(...)` in `.home-hero` in `apps/web/src/app.css`; keep it dark enough that the white
-heading stays readable (the cards themselves are white, so any image works behind them).
+The hero image is `apps/web/public/home-hero.webp`, a warehouse photo. To change it, replace that file. The navy tint that
+keeps the white text readable and the cards clear is the gradient in `.home-hero::before` in `apps/web/src/app.css`. The
+photo stays in place while the cards scroll over it.
+
+A vertical card shows its **Icon** (on the Category in the admin; HVAC, Plumbing and Appliance come from `seed/brands.json`).
 
 A file that names several vendors appears on each of their vendor pages, so searching for one vendor brings back all of
 its files.

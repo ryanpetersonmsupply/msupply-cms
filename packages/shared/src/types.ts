@@ -186,6 +186,8 @@ export interface ApiUserRequestInput {
 export interface ApiCategory {
   slug: string;
   name: string;
+  /** shown above the name on its home page card */
+  icon?: ApiMedia | null;
   description?: string | null;
   sortOrder?: number;
   brands: { slug: string; displayName: string }[];

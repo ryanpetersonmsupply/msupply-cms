@@ -1,8 +1,8 @@
 {
   "categories": [
-    { "name": "Appliance", "slug": "appliance", "description": "Appliance parts and related businesses", "sortOrder": 1 },
-    { "name": "Plumbing", "slug": "plumbing", "description": "Plumbing products and related businesses", "sortOrder": 2 },
-    { "name": "HVAC", "slug": "hvac", "description": "Heating, ventilation and air conditioning supply businesses", "sortOrder": 3 }
+    { "name": "Appliance", "slug": "appliance", "icon": "shared/vertical-icons/appliance.png", "description": "Appliance parts and related businesses", "sortOrder": 1 },
+    { "name": "Plumbing", "slug": "plumbing", "icon": "shared/vertical-icons/plumbing.png", "description": "Plumbing products and related businesses", "sortOrder": 2 },
+    { "name": "HVAC", "slug": "hvac", "icon": "shared/vertical-icons/hvac.png", "description": "Heating, ventilation and air conditioning supply businesses", "sortOrder": 3 }
   ],
   "brands": [
     {

@@ -247,9 +247,10 @@ export async function runSeed(strapi: any): Promise<void> {
   const categoryIds: Record<string, number> = {};
   for (const cat of (fs.existsSync(brandsFile) ? JSON.parse(fs.readFileSync(brandsFile, "utf8")).categories ?? [] : [])) {
     await step(strapi, `category ${cat.slug}`, async () => {
-      let row = await strapi.db.query(CATEGORY).findOne({ where: { slug: cat.slug } });
+      let row = await strapi.db.query(CATEGORY).findOne({ where: { slug: cat.slug }, populate: { icon: { select: ["id"] } } });
       if (!row) row = await strapi.db.query(CATEGORY).create({ data: { name: cat.name, slug: cat.slug, description: cat.description ?? null, sortOrder: cat.sortOrder ?? 0 } });
       categoryIds[cat.slug] = row.id;
+      if (cat.icon && !row.icon) { const file = await upload(strapi, path.join(dir, cat.icon)); await setRelations(strapi, CATEGORY, row.id, { icon: file.id }); }
     });
   }
   // each brand may name its own logo file ("logo": "shared/plumbmaster-logo.png"); the rest fall back to the Marcone logo

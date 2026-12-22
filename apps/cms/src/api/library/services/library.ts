@@ -203,13 +203,13 @@ export default ({ strapi }: { strapi: any }) => {
 
     /** Master categories (Appliance, Plumbing ...) with the brands under each. */
     async listCategories() {
-      const rows = await db().query(C).findMany({ orderBy: { sortOrder: "asc" }, populate: { brands: { where: { isActive: true }, select: ["slug", "displayName"] }, ...CONTACT_POPULATE } });
+      const rows = await db().query(C).findMany({ orderBy: { sortOrder: "asc" }, populate: { icon: true, brands: { where: { isActive: true }, select: ["slug", "displayName"] }, ...CONTACT_POPULATE } });
       const category = { select: ["id"] };
       const counts = await fileCounts(
         { category, brands: { select: ["id"], populate: { category } }, vendors: { select: ["id"], populate: { category } } },
         (a) => [a.category, ...(a.brands ?? []).map((b: any) => b.category), ...(a.vendors ?? []).map((v: any) => v.category)].map((c: any) => c?.id),
       );
-      return rows.map((c: any) => ({ slug: c.slug, name: c.name, count: counts.get(c.id) ?? 0, description: c.description ?? null, sortOrder: c.sortOrder ?? 0, contact: toContact(c.contact), brands: (c.brands ?? []).map((b: any) => ({ slug: b.slug, displayName: b.displayName })) }));
+      return rows.map((c: any) => ({ slug: c.slug, name: c.name, icon: media(c.icon), count: counts.get(c.id) ?? 0, description: c.description ?? null, sortOrder: c.sortOrder ?? 0, contact: toContact(c.contact), brands: (c.brands ?? []).map((b: any) => ({ slug: b.slug, displayName: b.displayName })) }));
     },
 
     /** Plain list (search = false) or ranked search (search = true, needs ?q) of one brand, vertical or vendor. Returns null when it does not exist. */

@@ -21,6 +21,8 @@ interface Card {
   name: string;
   /** the logo for light backgrounds; a card without one shows its name instead */
   logo?: string | null;
+  /** a vertical's icon, shown above its name */
+  icon?: string | null;
   /** the small line under the logo: the vertical, or how many brands a vertical has */
   note?: string | null;
   count?: number;
@@ -50,7 +52,7 @@ export function BrandPicker() {
         </div>
         {uiLink && <Link className="icon-btn ui-link" to="/brand/standards" aria-label={t("nav.standards")} title={t("nav.standards")}>{t("nav.ui")}</Link>}
       </header>
-      {/* the hero image is public/home-hero.svg, swap it for a photo any time */}
+      {/* the hero image is public/home-hero.webp; the navy tint over it is in app.css */}
       <main className="home-hero">
         <div className="container home-hero__top">
           <div className="mu-tabs" role="group" aria-label={t("home.browseBy")}>
@@ -82,8 +84,9 @@ export function BrandPicker() {
                 <li key={c.key}>
                   <Link className="logo-card" to={c.to}>
                     <span className="logo-card__logo">
-                      {c.logo ? <img src={c.logo} alt={c.name} /> : <span className="logo-card__name">{c.name}</span>}
+                      {c.logo ? <img src={c.logo} alt={c.name} /> : c.icon ? <img src={c.icon} alt="" /> : <span className="logo-card__name">{c.name}</span>}
                     </span>
+                    {c.icon && <span className="logo-card__name">{c.name}</span>}
                     {c.note && <span className="logo-card__note label-sm">{c.note}</span>}
                     {c.count != null && <span className="logo-card__count label-sm text-dim">{tn("home.items", c.count)}</span>}
                   </Link>
@@ -132,7 +135,7 @@ type Lists = [
 
 function cardsFor(view: View, tn: Text["tn"], only: (v: Vendor) => boolean, ...[categories, brands, vendors]: Lists): Card[] {
   if (view === "vertical") {
-    return categories.map((c) => ({ key: c.slug, to: `/vertical/${c.slug}`, name: c.name, note: tn("home.brands", c.brands.length), count: c.count }));
+    return categories.map((c) => ({ key: c.slug, to: `/vertical/${c.slug}`, name: c.name, icon: c.icon?.url, note: tn("home.brands", c.brands.length), count: c.count }));
   }
   // the API gives verticals in their own order (Appliance, Plumbing ...); anything without a vertical goes last
   const order = new Map(categories.map((c, i) => [c.slug, i]));
