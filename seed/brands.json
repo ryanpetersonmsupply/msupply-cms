@@ -16,13 +16,11 @@
       "description": "Campaigns, flyers and emails for Marcone Appliance Parts customers and sales reps.",
       "siteTitle": "Marcone Appliance Parts Library",
       "themePreset": "marcone",
-      "themeTokens": {
+      "theme": {
         "headerBg": "#1C1917"
       },
-      "showArchived": true,
       "noindex": true,
-      "sortOrder": 1,
-      "tags": ["Southwest", "Northwest", "Quebec", "Ontario", "Digital", "Sales", "Operations"]
+      "sortOrder": 1
     },
     {
       "name": "Marcone Plumbing",
@@ -36,13 +34,11 @@
       "description": "Catalogs and flyers for Marcone Plumbing. Content is added as files become available.",
       "siteTitle": "Marcone Plumbing Library",
       "themePreset": "marcone",
-      "themeTokens": {
+      "theme": {
         "headerBg": "#1C1917"
       },
-      "showArchived": false,
       "noindex": true,
-      "sortOrder": 2,
-      "tags": []
+      "sortOrder": 2
     },
     {
       "name": "Plumbmaster",
@@ -56,7 +52,7 @@
       "description": "National brochures and flyers for the Plumbmaster brand.",
       "siteTitle": "Plumbmaster Library",
       "themePreset": "marcone",
-      "themeTokens": {
+      "theme": {
         "primary": "#15639B",
         "primaryHover": "#0F4E7B",
         "accent": "#3FA9E0",
@@ -64,11 +60,9 @@
         "headerText": "#FFFFFF",
         "text": "#28313A"
       },
-      "showArchived": false,
       "noindex": true,
       "sortOrder": 3,
-      "aliases": ["Plumb Master"],
-      "tags": ["National"]
+      "aliases": ["Plumb Master"]
     },
     {
       "name": "Wolverine Brass",
@@ -82,7 +76,7 @@
       "description": "National brochures and flyers for the Wolverine Brass brand.",
       "siteTitle": "Wolverine Brass Library",
       "themePreset": "marcone",
-      "themeTokens": {
+      "theme": {
         "primary": "#F26522",
         "primaryHover": "#E0571A",
         "primaryText": "#1C1917",
@@ -92,11 +86,9 @@
         "headerText": "#FFFFFF",
         "text": "#3F3F3F"
       },
-      "showArchived": false,
       "noindex": true,
       "sortOrder": 4,
-      "aliases": ["WB"],
-      "tags": ["National"]
+      "aliases": ["WB"]
     }
   ],
   "vendors": [

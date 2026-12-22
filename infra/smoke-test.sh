@@ -18,13 +18,13 @@ done
 [ "${n:-0}" -ge 4 ] && ok "brands: $n" || bad "expected 4 brands, got '${n:-none}'"
 
 echo "== brand page data"
-b=$(curl -fsS "$BASE/api/brands/$BRAND" | json 'j.data.slug + " tags=" + j.data.tags.length + " attrs=" + j.data.attributes.length')
-[[ "$b" == "$BRAND tags="* ]] && ok "$b" || bad "brand $BRAND: '$b'"
+b=$(curl -fsS "$BASE/api/brands/$BRAND" | json 'j.data.slug + " countries=" + j.data.countries.length + " attrs=" + j.data.attributes.length')
+[[ "$b" == "$BRAND countries="* ]] && ok "$b" || bad "brand $BRAND: '$b'"
 curl -fsS "$BASE/api/brands/marcone-plumbing" | json 'j.data.slug' | grep -q marcone-plumbing && ok "plumbing brand present" || bad "plumbing brand missing"
 
 echo "== seeded assets (Appliance Parts)"
 for i in $(seq 1 60); do
-  total=$(curl -fsS "$BASE/api/brands/$BRAND/assets?status=active,archived" | json 'j.meta.total')
+  total=$(curl -fsS "$BASE/api/brands/$BRAND/assets" | json 'j.meta.total')
   [ "${total:-0}" -ge 10 ] && break; sleep 5
 done
 [ "${total:-0}" -ge 10 ] && ok "assets (active + archived): $total" || bad "expected >= 10 seeded assets, got '${total:-0}'"

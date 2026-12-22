@@ -103,7 +103,7 @@ async function main() {
     const item: Record<string, unknown> = {
       slug, displayName: info.displayName, description: meta.subject, kind: "pdf",
       ...(category ? { category } : {}), brands: brandSlugs, vendors: vendorNames,
-      type: String(opt.type || "") || info.type, tags: [], startDate: null, endDate: null, archived: false,
+      type: String(opt.type || "") || info.type, regions: [], tags: [], startDate: null, endDate: null, archived: false,
       pdf: `pdfs/${slug}.pdf`, keywords,
       extracted: {
         source: name, pages: meta.pages, title: meta.title, author: meta.author, subject: meta.subject, created: meta.created, creator: meta.creator,

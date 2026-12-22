@@ -1,7 +1,7 @@
 {
   "kind": "collectionType",
   "collectionName": "brands",
-  "info": { "singularName": "brand", "pluralName": "brands", "displayName": "Brand", "description": "A business unit / site identity under a master category. Operates in at least one country, owns its tags, has theme options, and has its own page at /brand/<slug>." },
+  "info": { "singularName": "brand", "pluralName": "brands", "displayName": "Brand", "description": "A business unit / site identity under a master category. Operates in at least one country, has theme options, and has its own page at /brand/<slug>." },
   "options": { "draftAndPublish": false },
   "pluginOptions": {},
   "attributes": {
@@ -18,12 +18,10 @@
     "favicon": { "type": "media", "multiple": false, "allowedTypes": ["images"] },
     "countries": { "type": "relation", "relation": "manyToMany", "target": "api::country.country", "inversedBy": "brands" },
     "themePreset": { "type": "enumeration", "enum": ["marcone", "msupply"], "default": "marcone", "required": true },
-    "themeTokens": { "type": "json" },
-    "tags": { "type": "relation", "relation": "oneToMany", "target": "api::tag.tag", "mappedBy": "brand" },
+    "theme": { "type": "component", "repeatable": false, "component": "brand.theme" },
     "vendors": { "type": "relation", "relation": "oneToMany", "target": "api::vendor.vendor", "mappedBy": "brand" },
     "attributeItems": { "type": "component", "repeatable": true, "component": "brand.attribute" },
     "hostnames": { "type": "json" },
-    "showArchived": { "type": "boolean", "default": false },
     "noindex": { "type": "boolean", "default": true },
     "isActive": { "type": "boolean", "default": true },
     "sortOrder": { "type": "integer", "default": 0 },

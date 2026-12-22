@@ -1,73 +1,112 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { ThemeProvider } from "@msupply/ui";
 import { api } from "../api/client";
 import { useAsync } from "../hooks";
+import { useText, type Text } from "../text";
+
+/** What the cards list. Kept in the URL (?by=vertical, ?by=vendor) so Back and shared links keep it; brand is the default. */
+const VIEWS = ["vertical", "brand", "vendor"] as const;
+type View = (typeof VIEWS)[number];
+
+/** Site text keys for each view */
+const TEXT: Record<View, { tab: string; title: string; copy: string; empty: string }> = {
+  vertical: { tab: "home.vertical.tab", title: "home.vertical.title", copy: "home.vertical.copy", empty: "home.vertical.empty" },
+  brand: { tab: "home.brand.tab", title: "home.brand.title", copy: "home.brand.copy", empty: "home.brand.empty" },
+  vendor: { tab: "home.vendor.tab", title: "home.vendor.title", copy: "home.vendor.copy", empty: "home.vendor.empty" },
+};
+
+interface Card {
+  key: string;
+  to: string;
+  name: string;
+  /** the logo for light backgrounds; a card without one shows its name instead */
+  logo?: string | null;
+  /** the small line under the logo: the vertical, or how many brands a vertical has */
+  note?: string | null;
+  count?: number;
+}
 
 /**
- * "/" : the way in. A light header with the full-colour msupply logo, a hero image, then one card per brand (overlaid
- * on the bottom of the hero) showing only its logo
- * (the version drawn for light backgrounds), its name and its vertical. The whole card opens the brand.
- * Below the cards, one quiet line each for the verticals and the vendors, so those pages stay reachable.
+ * "/" : the way in. A light header, then a hero that fills the rest of the window and holds the cards. The toggle above
+ * the cards switches between verticals, brands and vendors. Brands and vendors are ordered by vertical, then by name.
  */
 export function BrandPicker() {
-  const brands = useAsync(() => api.listBrands(), []);
-  const cats = useAsync(() => api.listCategories(), []);
-  const vendors = useAsync(() => api.listVendors(), []);
+  const { t, tn, uiLink } = useText();
+  const [params, setParams] = useSearchParams();
+  const view: View = VIEWS.find((v) => v === params.get("by")) ?? "brand";
+  const { data, error } = useAsync(() => Promise.all([api.listCategories(), api.listBrands(), api.listVendors()]), []);
 
-  if (brands.loading && !brands.data) return <div className="page container"><div className="mu-skeleton" style={{ height: "10rem" }} /></div>;
-  if (brands.error) return <div className="page container"><div className="mu-alert mu-alert--error">Could not load the library. Please try again.</div></div>;
-
-  const all = brands.data ?? [];
-  const order = new Map((cats.data ?? []).map((c, i) => [c.slug, i]));
-  // vertical order first (Appliance, Plumbing ...), then the brand's own order as the API gives it
-  const sorted = [...all].sort((a, b) => (order.get(a.category?.slug ?? "") ?? 99) - (order.get(b.category?.slug ?? "") ?? 99));
-  const shownVendors = (vendors.data ?? []).filter((v) => v.count > 0);
+  const cards = data ? cardsFor(view, tn, ...data) : null;
+  const text = TEXT[view];
 
   return (
-    <ThemeProvider theme={{ preset: "msupply", siteTitle: "msupply.cms", noindex: true }}>
+    <ThemeProvider theme={{ preset: "msupply", siteTitle: t("site.name"), noindex: true }}>
       <header className="mu-header mu-header--light">
         <div className="mu-header__brand">
-          <img className="mu-header__logo" src="/msupply-logo.png" alt="msupply.cms" width={170} height={36} />
+          <img className="mu-header__logo" src="/msupply-logo.png" alt={t("site.name")} width={170} height={36} />
         </div>
+        {uiLink && <Link className="icon-btn ui-link" to="/brand/standards" aria-label={t("nav.standards")} title={t("nav.standards")}>{t("nav.ui")}</Link>}
       </header>
-      {/* the hero image (public/home-hero.svg, swap it for a photo any time) with the brand cards overlaid on its lower edge */}
-      <section className="home-hero" aria-labelledby="home-title">
+      {/* the hero image is public/home-hero.svg, swap it for a photo any time */}
+      <main className="home-hero">
         <div className="container home-hero__inner">
-          <h1 id="home-title" className="home-hero__title">Brands</h1>
-          <p className="home-hero__copy">Catalogs, flyers and emails for every brand.</p>
-        </div>
-      </section>
-      <main className="container page home-page">
-        <ul className="logo-cards" role="list">
-          {sorted.map((b) => (
-            <li key={b.slug}>
-              <Link className="logo-card" to={`/brand/${b.slug}`}>
-                <span className="logo-card__logo">
-                  {b.logo?.url ? <img src={b.logo.url} alt="" loading="lazy" /> : <span className="logo-card__initial" aria-hidden="true">{b.displayName.charAt(0)}</span>}
-                </span>
-                <span className="logo-card__name heading-sm">{b.displayName}</span>
-                {b.category && <span className="logo-card__vertical label-sm text-dim">{b.category.name}</span>}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        {!all.length && <p className="text-dim">No brands are active yet.</p>}
+          <div className="home-hero__head">
+            <div>
+              <h1 className="home-hero__title">{t(text.title)}</h1>
+              <p className="home-hero__copy">{t(text.copy)}</p>
+            </div>
+            <div className="mu-tabs" role="group" aria-label={t("home.browseBy")}>
+              {VIEWS.map((v) => (
+                <button key={v} type="button" className="mu-tab" aria-pressed={v === view}
+                  onClick={() => setParams(v === "brand" ? {} : { by: v })}>{t(TEXT[v].tab)}</button>
+              ))}
+            </div>
+          </div>
 
-        {((cats.data ?? []).length > 0 || shownVendors.length > 0) && (
-          <nav className="home-more paragraph-sm text-dim" aria-label="Other ways to browse">
-            {(cats.data ?? []).length > 0 && (
-              <p>Everything in a vertical: {(cats.data ?? []).map((c, i) => (
-                <span key={c.slug}>{i > 0 && " · "}<Link to={`/category/${c.slug}`}>{c.name}</Link></span>
-              ))}</p>
-            )}
-            {shownVendors.length > 0 && (
-              <p>Vendors: {shownVendors.map((v, i) => (
-                <span key={v.slug}>{i > 0 && " · "}<Link to={`/vendor/${v.slug}`}>{v.name}</Link></span>
-              ))}</p>
-            )}
-          </nav>
-        )}
+          {error && <div className="mu-alert mu-alert--error">{t("home.error")}</div>}
+          {!error && !cards && <div className="mu-skeleton" style={{ height: "11rem" }} />}
+          {cards && !cards.length && <p className="home-hero__copy">{t(text.empty)}</p>}
+          {cards && cards.length > 0 && (
+            <ul className="logo-cards" role="list">
+              {cards.map((c) => (
+                <li key={c.key}>
+                  <Link className="logo-card" to={c.to}>
+                    <span className="logo-card__logo">
+                      {c.logo ? <img src={c.logo} alt={c.name} /> : <span className="logo-card__name">{c.name}</span>}
+                    </span>
+                    {c.note && <span className="logo-card__note label-sm">{c.note}</span>}
+                    {c.count != null && <span className="logo-card__count label-sm text-dim">{tn("home.items", c.count)}</span>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </main>
     </ThemeProvider>
   );
+}
+
+type Lists = [
+  Awaited<ReturnType<typeof api.listCategories>>,
+  Awaited<ReturnType<typeof api.listBrands>>,
+  Awaited<ReturnType<typeof api.listVendors>>,
+];
+
+function cardsFor(view: View, tn: Text["tn"], ...[categories, brands, vendors]: Lists): Card[] {
+  if (view === "vertical") {
+    return categories.map((c) => ({ key: c.slug, to: `/category/${c.slug}`, name: c.name, note: tn("home.brands", c.brands.length), count: c.count }));
+  }
+  // the API gives verticals in their own order (Appliance, Plumbing ...); anything without a vertical goes last
+  const order = new Map(categories.map((c, i) => [c.slug, i]));
+  const rank = (x: { category?: { slug: string } | null }) => order.get(x.category?.slug ?? "") ?? categories.length;
+
+  if (view === "vendor") {
+    return vendors.filter((v) => v.count > 0)
+      .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))
+      .map((v) => ({ key: v.slug, to: `/vendor/${v.slug}`, name: v.name, note: v.category?.name, count: v.count }));
+  }
+  return [...brands]
+    .sort((a, b) => rank(a) - rank(b) || a.displayName.localeCompare(b.displayName))
+    .map((b) => ({ key: b.slug, to: `/brand/${b.slug}`, name: b.displayName, logo: b.logo?.url, note: b.category?.name, count: b.count }));
 }

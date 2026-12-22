@@ -2,6 +2,8 @@ import { forwardRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, u
 import HTMLFlipBook from "react-pageflip";
 import type { ApiPageManifest } from "@msupply/shared";
 import { useMediaQuery } from "../hooks";
+import { useText } from "../text";
+import { CloseIcon } from "./CloseIcon";
 
 // react-pageflip's typings demand every prop; the library itself has defaults, so it is used through a loose type.
 const Flip = HTMLFlipBook as unknown as ComponentType<Record<string, unknown> & { children?: ReactNode }>;
@@ -27,6 +29,7 @@ interface Props {
 const NEAR = 4; // render images this many pages either side of the current one
 
 export function Viewer({ manifest, startPage, onPage }: Props) {
+  const { t } = useText();
   const mobile = useMediaQuery("(max-width: 760px)");
   const total = manifest.pages.length;
   const first = manifest.pages[0];
@@ -72,10 +75,10 @@ export function Viewer({ manifest, startPage, onPage }: Props) {
       setFit({ h: Math.max(260, Math.floor(window.innerHeight - top - under)), top });
     };
     measure();
-    let t = 0;
-    const onResize = () => { window.clearTimeout(t); t = window.setTimeout(measure, 200); };
+    let timer = 0;
+    const onResize = () => { window.clearTimeout(timer); timer = window.setTimeout(measure, 200); };
     window.addEventListener("resize", onResize);
-    return () => { window.removeEventListener("resize", onResize); window.clearTimeout(t); };
+    return () => { window.removeEventListener("resize", onResize); window.clearTimeout(timer); };
   }, [mobile]);
 
   // keep the current page's thumbnail in view (only the thumbnail list scrolls, never the page)
@@ -93,9 +96,9 @@ export function Viewer({ manifest, startPage, onPage }: Props) {
 
   return (
     <div className="viewer-wrap">
-      <div className="viewer-thumbs" ref={thumbs} role="list" aria-label="Pages" style={!mobile && fit ? { maxHeight: `calc(100vh - ${fit.top}px - 1rem)` } : undefined}>
+      <div className="viewer-thumbs" ref={thumbs} role="list" aria-label={t("viewer.pages")} style={!mobile && fit ? { maxHeight: `calc(100vh - ${fit.top}px - 1rem)` } : undefined}>
         {manifest.pages.map((p, i) => (
-          <button key={p.page} role="listitem" type="button" className={"viewer-thumb" + (i === index || (!mobile && i === index + 1 && index > 0) ? " is-current" : "")} onClick={() => flipTo(p.page)} aria-label={`Page ${p.page}`}>
+          <button key={p.page} role="listitem" type="button" className={"viewer-thumb" + (i === index || (!mobile && i === index + 1 && index > 0) ? " is-current" : "")} onClick={() => flipTo(p.page)} aria-label={t("viewer.page", { page: p.page })}>
             <img src={p.thumb} alt="" loading="lazy" width={64} height={Math.round(64 * ratio)} />
             <span>{p.page}</span>
           </button>
@@ -120,28 +123,28 @@ export function Viewer({ manifest, startPage, onPage }: Props) {
         </Flip>}
       </div>
 
-      <div className="viewer-controls" ref={controls} role="group" aria-label="Page controls">
-        <button type="button" className="round-btn" onClick={() => book.current?.pageFlip().flipPrev()} aria-label="Previous page">
+      <div className="viewer-controls" ref={controls} role="group" aria-label={t("viewer.controls")}>
+        <button type="button" className="round-btn" onClick={() => book.current?.pageFlip().flipPrev()} aria-label={t("viewer.previous")}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
         </button>
         <form className="viewer-jump" onSubmit={(e) => { e.preventDefault(); const n = parseInt(jump, 10); if (n) flipTo(n); }}>
-          <label className="sr-only" htmlFor="jump">Go to page</label>
+          <label className="sr-only" htmlFor="jump">{t("viewer.goTo")}</label>
           <input id="jump" className="mu-input" inputMode="numeric" value={jump} onChange={(e) => setJump(e.target.value.replace(/[^0-9]/g, ""))} />
-          <span className="text-dim">of {total}</span>
+          <span className="text-dim">{t("viewer.of", { total })}</span>
         </form>
-        <button type="button" className="round-btn" onClick={() => book.current?.pageFlip().flipNext()} aria-label="Next page">
+        <button type="button" className="round-btn" onClick={() => book.current?.pageFlip().flipNext()} aria-label={t("viewer.next")}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
         </button>
-        <button type="button" className="round-btn" onClick={() => setZoom(true)} aria-label="Zoom" title="Zoom">
+        <button type="button" className="round-btn" onClick={() => setZoom(true)} aria-label={t("viewer.zoom")} title={t("viewer.zoom")}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3M11 8v6M8 11h6" /></svg>
         </button>
       </div>
       </div>
 
       {zoom && manifest.pages[index] && (
-        <div className="viewer-zoom" role="dialog" aria-modal="true" aria-label={`Page ${index + 1} zoomed`} onClick={() => setZoom(false)}>
-          <button type="button" className="round-btn viewer-zoom__close" onClick={() => setZoom(false)} aria-label="Close zoom">&times;</button>
-          <img src={manifest.pages[index].large} alt={`Page ${index + 1}`} onClick={(e) => e.stopPropagation()} />
+        <div className="viewer-zoom" role="dialog" aria-modal="true" aria-label={t("viewer.zoomed", { page: index + 1 })} onClick={() => setZoom(false)}>
+          <button type="button" className="round-btn viewer-zoom__close" onClick={() => setZoom(false)} aria-label={t("viewer.closeZoom")}><CloseIcon /></button>
+          <img src={manifest.pages[index].large} alt={t("viewer.page", { page: index + 1 })} onClick={(e) => e.stopPropagation()} />
         </div>
       )}
     </div>

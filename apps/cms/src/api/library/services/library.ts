@@ -1,7 +1,7 @@
 import {
-  liveStatus, looksLikeSku, normalizeSku, normalizeText, validateThemeTokens,
+  isListed, liveStatus, looksLikeSku, normalizeSku, normalizeText, validateThemeTokens,
   COUNTRIES, CONTENT_TYPES, contentTypeOf,
-  type ApiAssetCard, type ApiAssetDetail, type ApiBrand, type ApiCountryRef, type ApiFacet, type ApiFacets, type ApiMedia, type ApiPageManifest, type ApiContact, type ApiScope, type ApiSearchHit, type ApiVendor, type LiveStatus,
+  type ApiAssetCard, type ApiAssetDetail, type ApiBrand, type ApiCountryRef, type ApiFacet, type ApiFacets, type ApiMedia, type ApiPageManifest, type ApiContact, type ApiRegion, type ApiScope, type ApiSearchHit, type ApiVendor, type LiveStatus,
 } from "@msupply/shared";
 
 const A = "api::asset.asset";
@@ -9,11 +9,12 @@ const B = "api::brand.brand";
 const C = "api::category.category";
 const R = "api::user-request.user-request";
 const V = "api::vendor.vendor";
-/** Falls back to CONTACT_EMAIL (compose default) when a vertical has no contact set, so the form always has somewhere to go. */
+const TEXT = "api::site-text.site-text";
+/** Falls back to CONTACT_EMAIL (compose default) when a vertical has no contact set, so the form always has somewhere to go. With no name, the form shows the "contact.team" site text. */
 function toContact(c: any): ApiContact | null {
   if (!c?.email) {
     const fallback = String(process.env.CONTACT_EMAIL || "").trim();
-    return fallback ? { email: fallback, firstName: "the team", lastName: null, title: null, photo: null } : null;
+    return fallback ? { email: fallback, firstName: "", lastName: null, title: null, photo: null } : null;
   }
   return { email: c.email, firstName: c.firstName, lastName: c.lastName ?? null, title: c.title ?? null, photo: media(c.photo) };
 }
@@ -50,19 +51,24 @@ function toApiBrand(b: any): ApiBrand {
     countries: toCountries(b.countries),
     category: b.category ? { slug: b.category.slug, name: b.category.name, sortOrder: b.category.sortOrder ?? 0 } : null,
     contact: toContact(b.category?.contact), // requests go to the vertical's contact
-    themePreset: b.themePreset || "marcone", themeTokens: validateThemeTokens(b.themeTokens).tokens,
-    tags: (b.tags ?? []).map((t: any) => ({ name: t.name, slug: t.slug })), // the tags this brand owns
+    themePreset: b.themePreset || "marcone", theme: validateThemeTokens(b.theme).tokens,
     attributes: (b.attributeItems ?? []).map((a: any) => ({ key: a.key, label: a.label, value: a.value, kind: a.kind, sortOrder: a.sortOrder ?? 0 })),
-    noindex: b.noindex !== false, showArchived: !!b.showArchived,
+    noindex: b.noindex !== false,
   };
 }
 
 const CONTACT_POPULATE = { contact: { populate: { photo: true } } };
-const BRAND_POPULATE = { logo: true, logoOnDark: true, favicon: true, tags: true, attributeItems: true, countries: true, category: { populate: CONTACT_POPULATE } };
-// tags come with their owning brand so an asset only ever shows the tags of the brand it is viewed under
-const ASSET_POPULATE = { vendors: true, assetType: true, tags: { populate: { brand: { select: ["id"] } } }, links: true, coverImage: true, pdf: true, countries: true, brands: { select: ["id", "slug", "displayName"] } };
+const BRAND_POPULATE = { logo: true, logoOnDark: true, favicon: true, theme: true, attributeItems: true, countries: true, category: { populate: CONTACT_POPULATE } };
+const ASSET_POPULATE = { vendors: true, assetType: { populate: { icon: true } }, tags: true, links: true, coverImage: true, pdf: true, countries: true, regions: { populate: { country: true } }, brands: { select: ["id", "slug", "displayName"] } };
 
-const ownTags = (a: any, brand: any) => (a.tags ?? []).filter((t: any) => t.brand && t.brand.id === brand.id);
+/** The countries a file is for: its own, plus the countries of its regions. None means everywhere its brands are. */
+const countriesOf = (a: any): string[] => toCountries([...(a.countries ?? []), ...(a.regions ?? []).map((r: any) => r.country).filter(Boolean)]).map((c) => c.code);
+
+function toRegions(list: any): ApiRegion[] {
+  return [...(list ?? [])]
+    .sort((x: any, y: any) => (x.country?.sortOrder ?? 99) - (y.country?.sortOrder ?? 99) || (x.sortOrder ?? 0) - (y.sortOrder ?? 0) || x.name.localeCompare(y.name))
+    .map((r: any) => ({ slug: r.slug, name: r.name, country: { code: r.country?.code ?? "", name: r.country?.name ?? "" } }));
+}
 
 function toCard(a: any): ApiAssetCard {
   const cover = media(a.coverImage) ?? (a.coverUrl ? { url: a.coverUrl } : null);
@@ -72,8 +78,8 @@ function toCard(a: any): ApiAssetCard {
     brands: (a.brands ?? []).map((b: any) => ({ name: b.displayName || b.name || b.slug, slug: b.slug })),
     keywords: Array.isArray(a.keywords) ? a.keywords.map(String) : [],
     type: a.assetType?.name ?? null, tags: (a.tags ?? []).map((t: any) => t.name),
-    countries: toCountries(a.countries).map((c) => c.code),
-    cover, pageCount: a.pageCount ?? null, startDate: a.startDate ?? null, endDate: a.endDate ?? null,
+    countries: countriesOf(a), regions: toRegions(a.regions),
+    cover, typeIcon: media(a.assetType?.icon), pageCount: a.pageCount ?? null, startDate: a.startDate ?? null, endDate: a.endDate ?? null,
     liveStatus: a._status as LiveStatus,
     links: (a.links ?? []).map((l: any) => ({ label: l.label ?? null, url: l.url })),
   };
@@ -89,28 +95,38 @@ export default ({ strapi }: { strapi: any }) => {
     return db().query(B).findOne({ where: { slug, isActive: true }, populate: BRAND_POPULATE });
   }
 
-  /** every non-draft asset of the brand with its computed status and only this brand's tags; archived/expired/scheduled only when the brand allows */
-  async function brandAssets(brand: any): Promise<any[]> {
-    const rows = await db().query(A).findMany({ where: { publishStatus: "published", brands: { id: brand.id } }, populate: ASSET_POPULATE });
+  /**
+   * The published files the public may see, each with its computed status. Archived and ended files stay: they are worth
+   * finding. Only drafts and files that have not started yet are left out.
+   */
+  const visible = (rows: any[]) => {
     const now = new Date();
     return rows
-      .map((r: any) => ({ ...r, tags: ownTags(r, brand), _status: liveStatus({ status: r.publishStatus, startDate: r.startDate, endDate: r.endDate, archived: r.archived }, now) }))
-      .filter((r: any) => r._status === "live" || (brand.showArchived && r._status !== "draft"));
-  }
-
-  const withStatus = (rows: any[], tagsOf: (r: any) => any[]) => {
-    const now = new Date();
-    return rows.map((r: any) => ({ ...r, tags: tagsOf(r), _status: liveStatus({ status: r.publishStatus, startDate: r.startDate, endDate: r.endDate, archived: r.archived }, now) }));
+      .map((r: any) => ({ ...r, _status: liveStatus({ status: r.publishStatus, startDate: r.startDate, endDate: r.endDate, archived: r.archived }, now) }))
+      .filter((r: any) => isListed(r._status));
   };
 
-  /** Resolves a scope to its rows. Only a brand can show archived files; a vertical or vendor page lists what is live. */
-  async function scopeRows(scope: ScopeRef): Promise<{ rows: any[]; showArchived: boolean; showBrandFacet: boolean } | null> {
-    if (scope.kind === "brand") {
-      const brand = await brandRow(scope.slug);
-      return brand ? { rows: await brandAssets(brand), showArchived: !!brand.showArchived, showBrandFacet: false } : null;
+  /**
+   * Files per id, archived ones included, for the cards on the home page. `idsOf` names what a file counts towards; a file counts once for
+   * each. The rules match the lists behind the cards (see scopeRows), so a card and its page always agree.
+   */
+  async function fileCounts(populate: any, idsOf: (a: any) => (number | null | undefined)[]): Promise<Map<number, number>> {
+    const assets = await db().query(A).findMany({ where: { publishStatus: "published" }, populate });
+    const counts = new Map<number, number>();
+    for (const a of visible(assets)) {
+      for (const id of new Set(idsOf(a))) if (id != null) counts.set(id, (counts.get(id) ?? 0) + 1);
     }
+    return counts;
+  }
+
+  /** Resolves a scope (a brand, a vertical or a vendor) to its files. */
+  async function scopeRows(scope: ScopeRef): Promise<{ rows: any[]; showBrandFacet: boolean } | null> {
     let where: any;
-    if (scope.kind === "category") {
+    if (scope.kind === "brand") {
+      const b = await db().query(B).findOne({ where: { slug: scope.slug, isActive: true }, select: ["id"] });
+      if (!b) return null;
+      where = { publishStatus: "published", brands: { id: b.id } };
+    } else if (scope.kind === "category") {
       const c = await db().query(C).findOne({ where: { slug: scope.slug } });
       if (!c) return null;
       where = { publishStatus: "published", $or: [{ category: { id: c.id } }, { brands: { category: { id: c.id } } }, { vendors: { category: { id: c.id } } }] };
@@ -122,8 +138,7 @@ export default ({ strapi }: { strapi: any }) => {
     const found = await db().query(A).findMany({ where, populate: ASSET_POPULATE });
     const seen = new Set<number>();
     const unique = found.filter((r: any) => (seen.has(r.id) ? false : (seen.add(r.id), true)));
-    // on a vertical or vendor page a file is not seen "under" one brand, so it shows every tag it has
-    return { rows: withStatus(unique, (r: any) => r.tags ?? []).filter((r: any) => r._status === "live"), showArchived: false, showBrandFacet: true };
+    return { rows: visible(unique), showBrandFacet: scope.kind !== "brand" };
   }
 
   const isLive = (a: any) => a._status === "live";
@@ -143,16 +158,17 @@ export default ({ strapi }: { strapi: any }) => {
       countries: COUNTRIES
         .map((c) => ({ value: c.code, label: c.name, count: rows.filter((a) => countriesOf(a).length === 0 || countriesOf(a).includes(c.code)).length }))
         .filter((f) => f.count > 0),
+      // every region some file here has, by country and in the collection's own order
+      regions: toRegions([...new Map(rows.flatMap((a) => a.regions ?? []).map((r: any) => [r.id, r])).values()])
+        .map((r) => ({ value: r.slug, label: r.name, country: r.country, count: rows.filter((a) => (a.regions ?? []).some((x: any) => x.slug === r.slug)).length })),
       contentTypes: CONTENT_TYPES
         .map((c) => ({ value: c.value, label: c.label, count: rows.filter((a) => contentTypeOf(a.kind) === c.value).length }))
         .filter((f) => f.count > 0),
     };
   }
 
-  const countriesOf = (a: any): string[] => (a.countries ?? []).map((c: any) => String(c.code || "").toUpperCase()).filter(Boolean);
-
-  function applyFilters(rows: any[], q: Record<string, any>, skip?: "vendor" | "type" | "tag" | "brand" | "country" | "content") {
-    const vendor = csv(q.vendor), type = csv(q.type), tag = csv(q.tag), brand = csv(q.brand);
+  function applyFilters(rows: any[], q: Record<string, any>, skip?: "vendor" | "type" | "tag" | "region" | "brand" | "country" | "content") {
+    const vendor = csv(q.vendor), type = csv(q.type), tag = csv(q.tag), region = csv(q.region), brand = csv(q.brand);
     const content = csv(q.content).map((c) => c.toLowerCase());
     const country = csv(q.country).map((c) => c.toUpperCase());
     return rows.filter((a) =>
@@ -162,13 +178,21 @@ export default ({ strapi }: { strapi: any }) => {
       (skip === "content" || !content.length || content.includes(contentTypeOf(a.kind))) &&
       // no country on a file means it applies to every country
       (skip === "country" || !country.length || countriesOf(a).length === 0 || countriesOf(a).some((c) => country.includes(c))) &&
+      (skip === "region" || !region.length || (a.regions ?? []).some((r: any) => region.includes(r.slug))) &&
       (skip === "tag" || !tag.length || (a.tags ?? []).some((t: any) => tag.includes(t.name))));
   }
 
   return {
+    /** The wording of the public site as { key: text }. Admins edit it in the Site text collection. */
+    async siteText(): Promise<Record<string, string>> {
+      const rows = await db().query(TEXT).findMany({ select: ["key", "text"] });
+      return Object.fromEntries(rows.map((r: any) => [r.key, r.text ?? ""]));
+    },
+
     async listBrands(): Promise<ApiBrand[]> {
       const rows = await db().query(B).findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, populate: BRAND_POPULATE });
-      return rows.map(toApiBrand);
+      const counts = await fileCounts({ brands: { select: ["id"] } }, (a) => (a.brands ?? []).map((b: any) => b.id));
+      return rows.map((b: any) => ({ ...toApiBrand(b), count: counts.get(b.id) ?? 0 }));
     },
 
     async getBrand(slug: string): Promise<ApiBrand | null> {
@@ -179,18 +203,23 @@ export default ({ strapi }: { strapi: any }) => {
     /** Master categories (Appliance, Plumbing ...) with the brands under each. */
     async listCategories() {
       const rows = await db().query(C).findMany({ orderBy: { sortOrder: "asc" }, populate: { brands: { where: { isActive: true }, select: ["slug", "displayName"] }, ...CONTACT_POPULATE } });
-      return rows.map((c: any) => ({ slug: c.slug, name: c.name, description: c.description ?? null, sortOrder: c.sortOrder ?? 0, contact: toContact(c.contact), brands: (c.brands ?? []).map((b: any) => ({ slug: b.slug, displayName: b.displayName })) }));
+      const category = { select: ["id"] };
+      const counts = await fileCounts(
+        { category, brands: { select: ["id"], populate: { category } }, vendors: { select: ["id"], populate: { category } } },
+        (a) => [a.category, ...(a.brands ?? []).map((b: any) => b.category), ...(a.vendors ?? []).map((v: any) => v.category)].map((c: any) => c?.id),
+      );
+      return rows.map((c: any) => ({ slug: c.slug, name: c.name, count: counts.get(c.id) ?? 0, description: c.description ?? null, sortOrder: c.sortOrder ?? 0, contact: toContact(c.contact), brands: (c.brands ?? []).map((b: any) => ({ slug: b.slug, displayName: b.displayName })) }));
     },
 
     /** Plain list (search = false) or ranked search (search = true, needs ?q) of one brand, vertical or vendor. Returns null when it does not exist. */
     async listScope(scope: ScopeRef, q: Record<string, any>, search: boolean) {
       const resolved = await scopeRows(scope);
       if (!resolved) return null;
-      const { rows, showArchived, showBrandFacet } = resolved;
+      const { rows, showBrandFacet } = resolved;
 
-      // status filter: Active is the default; Archived only exists when the brand shows archived assets
-      const status = q.status ? csv(q.status) : ["active"];
-      const wantActive = status.includes("active"), wantArchived = showArchived && status.includes("archived");
+      // status filter: nothing picked means both
+      const status = q.status ? csv(q.status) : [];
+      const wantActive = !status.length || status.includes("active"), wantArchived = !status.length || status.includes("archived");
       const byStatus = (list: any[]) => list.filter((a) => (wantActive && isLive(a)) || (wantArchived && !isLive(a)));
 
       const filtered = applyFilters(rows, q);
@@ -198,6 +227,8 @@ export default ({ strapi }: { strapi: any }) => {
         vendors: facetsOf(byStatus(applyFilters(rows, q, "vendor"))).vendors,
         types: facetsOf(byStatus(applyFilters(rows, q, "type"))).types,
         tags: facetsOf(byStatus(applyFilters(rows, q, "tag"))).tags,
+        // with a country picked, only that country's regions
+        regions: facetsOf(byStatus(applyFilters(rows, q, "region"))).regions.filter((r) => !q.country || csv(q.country).some((c) => c.toUpperCase() === r.country.code)),
         brands: showBrandFacet ? facetsOf(byStatus(applyFilters(rows, q, "brand"))).brands : [],
         // the country bar is the top-level toggle: it reflects the page as it first loads, so ticking a region never hides it
         countries: facetsOf(byStatus(rows)).countries,
@@ -214,7 +245,8 @@ export default ({ strapi }: { strapi: any }) => {
         scoped = scoped.filter((a) => scores.has(a.id));
         scoped.sort((x, y) => (scores.get(y.id) ?? 0) - (scores.get(x.id) ?? 0) || x.displayName.localeCompare(y.displayName));
       } else {
-        scoped.sort((x, y) => (new Date(y.startDate ?? 0).getTime() - new Date(x.startDate ?? 0).getTime()) || x.displayName.localeCompare(y.displayName));
+        // what is current first, then the archive, each newest first
+        scoped.sort((x, y) => (Number(isLive(y)) - Number(isLive(x))) || (new Date(y.startDate ?? 0).getTime() - new Date(x.startDate ?? 0).getTime()) || x.displayName.localeCompare(y.displayName));
       }
 
       const pageSize = Math.min(PAGE_SIZE_MAX, Math.max(1, Number(q.pageSize) || 24));
@@ -243,9 +275,7 @@ export default ({ strapi }: { strapi: any }) => {
     /** Every vendor with the number of live files it has, for the vendor index. */
     async listVendors(): Promise<ApiVendor[]> {
       const vendors = await db().query(V).findMany({ orderBy: { name: "asc" }, populate: { category: true, brand: { select: ["slug", "displayName"] } } });
-      const assets = await db().query(A).findMany({ where: { publishStatus: "published" }, populate: { vendors: { select: ["id"] } } });
-      const counts = new Map<number, number>();
-      for (const a of withStatus(assets, () => []).filter((r: any) => r._status === "live")) for (const v of a.vendors ?? []) counts.set(v.id, (counts.get(v.id) ?? 0) + 1);
+      const counts = await fileCounts({ vendors: { select: ["id"] } }, (a) => (a.vendors ?? []).map((v: any) => v.id));
       return vendors.map((v: any) => ({
         slug: v.slug, name: v.name, count: counts.get(v.id) ?? 0,
         category: v.category ? { slug: v.category.slug, name: v.category.name } : null,
@@ -253,17 +283,15 @@ export default ({ strapi }: { strapi: any }) => {
       }));
     },
 
-    /** One asset. With a brand it must belong to that brand; with no brand (a vertical or vendor page, or a vendor-owned flyer) it just has to be live. */
+    /** One asset. With a brand it must belong to that brand; with no brand (a vertical or vendor page, or a vendor-owned flyer) it just has to be published and started. */
     async getAsset(brandSlug: string | null, slug: string): Promise<{ asset: ApiAssetDetail } | Unavailable> {
       const brand = brandSlug ? await brandRow(brandSlug) : null;
       if (brandSlug && !brand) return { unavailable: true, reason: "not_found" };
       const a = await db().query(A).findOne({ where: brand ? { slug, brands: { id: brand.id } } : { slug }, populate: ASSET_POPULATE });
       if (!a || a.publishStatus !== "published") return { unavailable: true, reason: "not_found" }; // also what a deleted asset's old link shows
       const s = liveStatus({ status: a.publishStatus, startDate: a.startDate, endDate: a.endDate, archived: a.archived });
-      if (s !== "live" && !(brand?.showArchived && (s === "expired" || s === "archived"))) {
-        return { unavailable: true, reason: s === "scheduled" ? "scheduled" : s === "expired" ? "expired" : "archived" };
-      }
-      const detail: ApiAssetDetail = { ...toCard({ ...a, tags: brand ? ownTags(a, brand) : [], _status: s }), pdfUrl: a.pdf?.url ?? null };
+      if (!isListed(s)) return { unavailable: true, reason: s === "scheduled" ? "scheduled" : "not_found" };
+      const detail: ApiAssetDetail = { ...toCard({ ...a, _status: s }), pdfUrl: a.pdf?.url ?? null };
       return { asset: detail };
     },
 
@@ -329,8 +357,9 @@ export default ({ strapi }: { strapi: any }) => {
       const spaUrl = `${process.env.PUBLIC_SITE_URL || origin}/brand/${encodeURIComponent(brandSlug)}/assets/${encodeURIComponent(slug)}`;
       const r = await (this as any).getAsset(brandSlug, slug);
       const brand = await brandRow(brandSlug);
-      const title = "unavailable" in r ? "No longer available" : `${r.asset.displayName} | ${brand?.siteTitle || brand?.displayName || "Library"}`;
-      const desc = "unavailable" in r ? "This file is no longer available." : (r.asset.description || `${r.asset.displayName} from ${brand?.displayName}`);
+      const text = "unavailable" in r ? await (this as any).siteText() : {};
+      const title = "unavailable" in r ? text["unavailable.title"] : `${r.asset.displayName} | ${brand?.siteTitle || brand?.displayName || "Library"}`;
+      const desc = "unavailable" in r ? text["unavailable.copy"] : (r.asset.description || `${r.asset.displayName} from ${brand?.displayName}`);
       const img = "unavailable" in r ? null : r.asset.cover?.url;
       return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <meta name="robots" content="noindex"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}">
@@ -369,7 +398,7 @@ async function runSearch(strapi: any, text: string, rows: any[]) {
   // Measurements are compared without their spaces, so "4 ft drain hose" finds "4ft drain hose".
   const words = normalizeText(text).split(" ").filter(Boolean);
   for (const a of rows) {
-    const own = normalizeText([a.displayName, a.description, ...(a.vendors ?? []).map((v: any) => v.name), ...(a.brands ?? []).map((b: any) => b.displayName), a.assetType?.name, ...(a.tags ?? []).map((t: any) => t.name), ...(a.links ?? []).flatMap((l: any) => [l.label, l.text])].filter(Boolean).join(" "));
+    const own = normalizeText([a.displayName, a.description, ...(a.vendors ?? []).map((v: any) => v.name), ...(a.brands ?? []).map((b: any) => b.displayName), a.assetType?.name, ...(a.tags ?? []).map((t: any) => t.name), ...(a.regions ?? []).map((r: any) => r.name), ...(a.links ?? []).flatMap((l: any) => [l.label, l.text])].filter(Boolean).join(" "));
     const kw = normalizeText((Array.isArray(a.keywords) ? a.keywords : []).join(" | "));
     if (words.every((w) => own.includes(w))) bump(a.id, normalizeText(String(a.displayName)).includes(words[0]) ? 200 : 100);
     else if (kw && words.every((w) => kw.includes(w))) bump(a.id, 150); // a product phrase pulled from the file ("4ft drain hose")

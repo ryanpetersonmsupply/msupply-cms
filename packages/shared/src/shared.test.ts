@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractSkus, isPublic, liveStatus, looksLikeSku, normalizeSku, slugify, uniqueSlug, validateThemeTokens, themeCssVars } from "./index";
+import { extractSkus, isListed, liveStatus, looksLikeSku, normalizeSku, slugify, uniqueSlug, validateThemeTokens, themeCssVars } from "./index";
 
 const NOW = new Date(2026, 11, 17, 12, 0, 0); // 17 Dec 2026, noon
 
@@ -11,7 +11,6 @@ describe("live status", () => {
   });
   it("published with no dates is live", () => {
     expect(liveStatus({ status: "published" }, NOW)).toBe("live");
-    expect(isPublic({ status: "published" }, NOW)).toBe(true);
   });
   it("scheduled before the start, expired after the end", () => {
     expect(liveStatus({ status: "published", startDate: "2026-12-18" }, NOW)).toBe("scheduled");
@@ -24,11 +23,9 @@ describe("live status", () => {
   it("start and end window is live inside it", () => {
     expect(liveStatus({ status: "published", startDate: "2026-12-01T00:00:00", endDate: "2027-01-07T23:59:59" }, NOW)).toBe("live");
   });
-  it("only live is public", () => {
-    for (const s of ["draft", "scheduled", "expired", "archived"] as const) {
-      const a = s === "draft" ? { status: "draft" as const } : s === "scheduled" ? { status: "published" as const, startDate: "2027-01-01" } : s === "expired" ? { status: "published" as const, endDate: "2026-01-01" } : { status: "published" as const, archived: true };
-      expect(isPublic(a, NOW)).toBe(false);
-    }
+  it("archived and ended files stay listed; drafts and scheduled ones do not", () => {
+    expect((["live", "expired", "archived"] as const).every(isListed)).toBe(true);
+    expect((["draft", "scheduled"] as const).some(isListed)).toBe(false);
   });
 });
 

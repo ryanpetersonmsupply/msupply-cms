@@ -4,8 +4,8 @@
 //     vertical. An admin user is assigned to verticals and/or to individual brands through a "Brand access" row (matched by
 //     the admin user's email). A user assigned to a vertical gets every brand under it.
 //   * Super admins see everything. Everyone else only sees: the verticals and brands assigned to them, the Assets that
-//     belong to one of their brands, the Tags and User requests owned by their brands, and the Vendors and Asset types of
-//     their verticals. So a Plumbing admin never sees Appliance anything.
+//     belong to one of their brands, the User requests of their brands, and the Vendors and Asset types of
+//     their verticals. Tags, Countries and Regions are shared lists.
 //   * This is done with RBAC *conditions* registered here and attached to a "Brand Admin" role in
 //     Settings > Administration panel > Roles (see docs/tenancy.md). The same restriction applies to the pickers shown when
 //     creating an asset (Vertical, Brands, Vendor, Type, Tags).

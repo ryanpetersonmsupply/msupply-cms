@@ -49,7 +49,7 @@ The PDFs are read in the background (page images, text, part numbers), so give t
 
 ## 1. The outline
 
-**What visitors get** (public, no login): a page per brand with its tagline, attribute rows and tag chips; asset cards with filters (type, vendor, tags, Active/Archived) kept in the URL so a filtered view is shareable; search by name, part number or any word (when the full stack runs); a page-flip viewer for PDFs (two-page spread on desktop, swipe on phones, thumbnails, page jump, zoom); download; copy-link to a page; link previews in Teams and email.
+**What visitors get** (public, no login): a page per brand with its tagline, description; asset cards with filters (type, vendor, tags, Active/Archived) kept in the URL so a filtered view is shareable; search by name, part number or any word (when the full stack runs); a page-flip viewer for PDFs (two-page spread on desktop, swipe on phones, thumbnails, page jump, zoom); download; copy-link to a page; link previews in Teams and email.
 
 **What admins get** (Strapi admin at `/admin`): upload a PDF, tag it, set start/end dates, archive, replace the file and keep the link, delete (the old link shows "no longer available"). Several admins, each managing only the brands they are assigned to.
 
@@ -76,7 +76,7 @@ docs/           architecture, browse, tenancy, seeding, ingest, laptop guide, pr
 legacy/         the original static campaign library (reference and fallback) and its Claude skill
 ```
 
-**Key ideas**: **Category** (a vertical: Appliance, Plumbing) holds **Brands** (business units); an **Asset** belongs to one or many brands and/or carries one or many **Vendors**. A vendor is a company whose files we carry (GE Plumbing, Whirlpool); it can own a flyer outright, in which case the file has no brand and shows on the vertical and vendor pages. A Brand carries theme options (`themePreset`, `themeTokens`), owns its tags and has attribute rows, all rendered on its page. An asset is public only when published, inside its date window and not archived; a brand with "Show archived" also lists ended assets under an Archived filter. See `docs/architecture.md` and `docs/browse.md`.
+**Key ideas**: **Category** (a vertical: Appliance, Plumbing) holds **Brands** (business units); an **Asset** belongs to one or many brands and/or carries one or many **Vendors**. A vendor is a company whose files we carry (GE Plumbing, Whirlpool); it can own a flyer outright, in which case the file has no brand and shows on the vertical and vendor pages. A Brand carries theme options (`themePreset`, `theme`) and has attribute rows, all rendered on its page. Tags sit on assets, from one shared list. A published asset is public once its start date has passed; ended and archived ones stay listed with an Archived badge. See `docs/architecture.md` and `docs/browse.md`.
 
 ---
 

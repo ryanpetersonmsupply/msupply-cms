@@ -46,4 +46,4 @@ The seed is safe to run again (existing assets are skipped). Note the worker mus
 For a frontend-only look with built-in sample data and no backend: `VITE_USE_MOCK=true pnpm --filter @msupply/web dev`.
 
 ## What the seed does
-See `docs/seeding.md`. In short: creates the two Brand rows (with theme, tags, attribute rows), then each item in `seed/marcone-appliance-parts/manifest.json` (uploads the PDF and cover, creates vendor/type/tags, links with their email text), then queues the PDFs for processing. Old campaign ids are the slugs.
+See `docs/seeding.md`. In short: creates the two Brand rows (with theme, attribute rows), then each item in `seed/marcone-appliance-parts/manifest.json` (uploads the PDF and cover, creates vendor/type/tags, links with their email text), then queues the PDFs for processing. Old campaign ids are the slugs.

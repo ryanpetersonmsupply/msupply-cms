@@ -6,10 +6,13 @@ import { AssetPage } from "./pages/AssetPage";
 import { ScopePage } from "./pages/ScopePage";
 import { ScopeAssetPage } from "./pages/ScopeAssetPage";
 import { Unavailable } from "./pages/Unavailable";
+import { StandardsPage } from "./pages/StandardsPage";
 import { NotFound } from "./pages/NotFound";
+import { TextProvider } from "./text";
 
 // Routes. A file can be browsed three ways: under its brand, under its vertical, or under a vendor it carries.
 //   /                                  the home page: verticals, their brands and the vendors
+//   /brand/standards                   every UI element and theme, for review (a fixed path, so no brand can use that slug)
 //   /brand/:brand                      one business unit (filters in the URL: ?q=&vendor=&type=&tag=&status=&page=)
 //   /brand/:brand/assets/:slug         the viewer (?page=12); link files list their links
 //   /category/:category                a whole vertical (Appliance, Plumbing): every brand and vendor in it
@@ -17,6 +20,7 @@ import { NotFound } from "./pages/NotFound";
 //   /brand/:brand/unavailable          shown for deleted / archived links
 const router = createBrowserRouter([
   { path: "/", element: <BrandPicker /> },
+  { path: "/brand/standards", element: <StandardsPage /> },
   {
     path: "/brand/:brand",
     element: <BrandLayout />,
@@ -34,5 +38,5 @@ const router = createBrowserRouter([
 ]);
 
 export function App() {
-  return <RouterProvider router={router} />;
+  return <TextProvider><RouterProvider router={router} /></TextProvider>;
 }

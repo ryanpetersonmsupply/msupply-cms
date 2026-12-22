@@ -12,6 +12,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# demo only: the UI icon on the home page that opens /brand/standards (exported, so it wins over .env)
+export SHOW_UI_LINK=true
+
 ACTION="${1:-${SSH_ORIGINAL_COMMAND:-deploy}}"
 ACTION="${ACTION%% *}"   # first word only; nothing else from the caller is used
 

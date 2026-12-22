@@ -4,10 +4,11 @@ Every file can be reached three ways. They are all the same library, filtered di
 
 | Page | URL | Shows |
 |---|---|---|
-| Home | `/` | a light header with the full-colour msupply logo, a hero image, and one card per brand (its light logo, name and vertical) overlaid on the hero; one line each links to the verticals and the vendors |
+| Home | `/` | a light header with the full-colour msupply logo, then a hero that fills the rest of the window and holds the cards. A toggle switches the cards between verticals (`?by=vertical`), brands (the default) and vendors (`?by=vendor`). A brand card shows its logo, its vertical and its number of live files. Brands and vendors are ordered by vertical, then name |
 | Vertical | `/category/appliance`, `/category/plumbing` | everything in that vertical: every brand under it plus the vendor-owned files |
-| Business unit | `/brand/marcone-plumbing`, `/brand/plumbmaster` | that brand's own files, its theme and logo, its countries, and its Archived view |
+| Business unit | `/brand/marcone-plumbing`, `/brand/plumbmaster` | that brand's own files, its theme and logo, and its countries |
 | Vendor | `/vendor/ge-plumbing` | every file that carries that vendor, whoever it belongs to |
+| Standards | `/brand/standards` | every UI element, in the mSupply theme or any brand's (`?theme=plumbmaster`), for review. No brand can use the slug `standards` |
 
 The hero image is `apps/web/public/home-hero.svg`, a placeholder in the mSupply colours. To use a photo, put it in
 `apps/web/public/` and change the `url(...)` in `.home-hero` in `apps/web/src/app.css`; keep it dark enough that the white
@@ -33,23 +34,19 @@ The country sits **above** the results as its own selector, not among the filter
 actually holds files for more than one country**. Marcone Plumbing sells in the United States alone, so its page has no
 country bar at all.
 
-Regions are two filter groups in the sidebar, **United States Regions** and **Canadian Regions**:
+**Regions** are a collection of their own in Strapi, each tied to one country: Northeast, Southeast, Midwest, Southwest and
+Northwest in the United States; West, Prairies, Ontario, Quebec and East in Canada. Files point at regions. The sidebar
+draws one group per country (**United States regions**, **Canada regions**), in the collection's own order, and only for
+regions that have files. Picking a country narrows the regions to that country, and switching country drops a region you had
+picked in the other one. The filter is `?region=southwest,ontario`.
 
-| Group | Regions |
-|---|---|
-| United States Regions | Northeast, Southeast, Midwest, Southwest, Northwest |
-| Canadian Regions | West, Prairies, Ontario, Quebec, East |
-
-Like every other group, a region group is drawn only when at least one file carries one of its regions, so a brand with
-no Canadian content never shows Canadian Regions. Picking a country narrows the region groups to that country's regions.
-The country bar itself is worked out from the page as it first loads, so ticking a region never makes it disappear.
-Switching country drops a region you had picked in the country you left. Any choice with no files behind it is not
-listed, and a group with no choices left is not drawn. A region is stored as a tag on the file, so the region groups and the Tags group are the same mechanism shown
-apart: Tags holds everything that is not a region or a country.
+There is no "National" tag: a file with a country and no region covers the whole country. A file with a region also counts
+for that region's country. The country bar is worked out from the page as it first loads, so ticking a region never makes it
+disappear.
 
 A file with no country applies to every country its brands operate in, which is how the old campaign library behaved.
 
-The selection travels in the URL (`?country=CA&tag=Quebec`), so a filtered view can be shared.
+The selection travels in the URL (`?country=CA&region=quebec`), so a filtered view can be shared.
 
 ## Opening a file
 Every file has a **content type**: **PDF** or **Email** (an email is stored as kind `link` and holds the web address of
@@ -85,5 +82,11 @@ Icon-only buttons (arrows, copy, ?, close, back) are circles; buttons with words
 **Content type** (PDF, Email) is the first group in the sidebar. It appears only when the page holds both kinds, and
 travels in the URL as `?content=pdf` or `?content=email`. A PDF that also carries emails counts as a PDF.
 
-A vertical or vendor page has one extra filter, **Brand**, since it lists files from several brands. The Archived view
-stays on the brand pages, because a brand decides whether it keeps old files visible.
+A vertical or vendor page has one extra filter, **Brand**, since it lists files from several brands.
+
+**Archived files are listed everywhere**, after the current ones and with an Archived badge. That covers files ticked
+Archived and files whose end date has passed. The **Status** filter narrows the list to Active or Archived
+(`?status=active`); it appears when the page has something archived. Drafts and files that have not started yet are never
+public, so to take a file off the site, set it back to draft.
+
+A file with no cover shows the icon of its **Asset type**.

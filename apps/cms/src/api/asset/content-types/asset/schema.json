@@ -4,6 +4,7 @@
   "info": { "singularName": "asset", "pluralName": "assets", "displayName": "Asset", "description": "Content type: a PDF (catalog, flyer) or an Email (kind 'link': the web address of one or more sent emails, such as a Mailchimp page, e.g. English and French). Belongs to one or many brands and/or is owned by one or more vendors (a vendor flyer needs no brand)." },
   "options": { "draftAndPublish": false },
   "pluginOptions": {},
+  "config": { "attributes": { "coverUrl": { "hidden": true }, "storagePrefix": { "hidden": true }, "pdfKey": { "hidden": true } } },
   "attributes": {
     "category": { "type": "relation", "relation": "manyToOne", "target": "api::category.category" },
     "brands": { "type": "relation", "relation": "manyToMany", "target": "api::brand.brand", "inversedBy": "assets" },
@@ -16,6 +17,7 @@
     "assetType": { "type": "relation", "relation": "manyToOne", "target": "api::asset-type.asset-type", "inversedBy": "assets" },
     "tags": { "type": "relation", "relation": "manyToMany", "target": "api::tag.tag", "inversedBy": "assets" },
     "countries": { "type": "relation", "relation": "manyToMany", "target": "api::country.country", "inversedBy": "assets" },
+    "regions": { "type": "relation", "relation": "manyToMany", "target": "api::region.region", "inversedBy": "assets" },
     "links": { "type": "component", "repeatable": true, "component": "asset.link" },
     "publishStatus": { "type": "enumeration", "enum": ["draft", "published"], "default": "draft", "required": true },
     "startDate": { "type": "datetime" },

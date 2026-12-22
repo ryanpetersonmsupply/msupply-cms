@@ -1,5 +1,5 @@
 {
-  "note": "Admin users created by the seed, and the Contact rows that mirror them. A contact is who the 'Cannot find what you need' form emails; each vertical points at one. The password is demo only: set SEED_ADMIN_PASSWORD, or change it in the admin after the first login.",
+  "note": "Admin users created by the seed, and the Contact rows that mirror them. A contact is who the \"Can't find what you need?\" form emails; each vertical points at one. The password is demo only: set SEED_ADMIN_PASSWORD, or change it in the admin after the first login.",
   "admins": [
     {
       "email": "ryan.peterson@marcone.com",

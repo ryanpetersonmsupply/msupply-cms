@@ -37,6 +37,7 @@ services:
       SEED_DEMO: "false"
       SEED_ADMIN_EMAIL: ""
       SEED_ADMIN_PASSWORD: ""
+      SHOW_UI_LINK: "false"     # fixed off here, whatever .env says
     logging: *logging
   seed:
     environment:

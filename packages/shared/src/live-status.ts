@@ -1,5 +1,5 @@
-// The single rule for "is this asset public right now?". Used by the API (cms) and the admin status badge.
-//   public  <=>  published AND (no start or start has passed) AND (no end or end has not passed) AND not archived
+// The single rule for the state of an asset. Used by the API (cms) and the admin status badge.
+//   live  <=>  published AND (no start or start has passed) AND (no end or end has not passed) AND not archived
 
 export type LiveStatus = "draft" | "scheduled" | "live" | "expired" | "archived";
 
@@ -36,13 +36,8 @@ export function liveStatus(a: LiveStatusInput, now: Date = new Date()): LiveStat
   return "live";
 }
 
-/** True when the asset may be served by the public API. */
-export function isPublic(a: LiveStatusInput, now: Date = new Date()): boolean {
-  return liveStatus(a, now) === "live";
-}
-
-/** Archived view = everything that is not live (the library's "Archived" tab: ended, switched off or not started). */
-export function isArchivedView(a: LiveStatusInput, now: Date = new Date()): boolean {
-  const s = liveStatus(a, now);
-  return s === "expired" || s === "archived" || s === "scheduled";
-}
+/**
+ * Files the public site lists and opens: what is live, plus what ended or was archived (shown with an Archived badge).
+ * Drafts and files that have not started yet are never public.
+ */
+export const isListed = (s: LiveStatus): boolean => s === "live" || s === "expired" || s === "archived";

@@ -1,0 +1,20 @@
+{
+  "collectionName": "components_brand_themes",
+  "info": { "displayName": "Theme", "description": "Colors of the brand's pages, on top of its theme preset. Pick a color or type its hex value (#1C7CC1). An empty field keeps the preset's own value. See the result at /brand/standards." },
+  "options": {},
+  "attributes": {
+    "primary": { "type": "customField", "customField": "plugin::color-picker.color", "regex": "^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$" },
+    "primaryHover": { "type": "customField", "customField": "plugin::color-picker.color", "regex": "^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$" },
+    "primaryText": { "type": "customField", "customField": "plugin::color-picker.color", "regex": "^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$" },
+    "link": { "type": "customField", "customField": "plugin::color-picker.color", "regex": "^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$" },
+    "accent": { "type": "customField", "customField": "plugin::color-picker.color", "regex": "^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$" },
+    "text": { "type": "customField", "customField": "plugin::color-picker.color", "regex": "^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$" },
+    "headerBg": { "type": "customField", "customField": "plugin::color-picker.color", "regex": "^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$" },
+    "headerText": { "type": "customField", "customField": "plugin::color-picker.color", "regex": "^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$" },
+    "surface": { "type": "customField", "customField": "plugin::color-picker.color", "regex": "^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$" },
+    "surfaceDim": { "type": "customField", "customField": "plugin::color-picker.color", "regex": "^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$" },
+    "radius": { "type": "string", "regex": "^(\\d+(\\.\\d+)?|\\.\\d+)(px|rem|em|%)$" },
+    "radiusLarge": { "type": "string", "regex": "^(\\d+(\\.\\d+)?|\\.\\d+)(px|rem|em|%)$" },
+    "fontFamily": { "type": "string" }
+  }
+}

@@ -17,7 +17,7 @@ export function BrandLayout() {
   const all = useAsync(() => api.listBrands(), []);
 
   const theme = useMemo(() => b.data ? ({
-    preset: b.data.themePreset, tokens: b.data.themeTokens, siteTitle: b.data.siteTitle || b.data.displayName,
+    preset: b.data.themePreset, tokens: b.data.theme, siteTitle: b.data.siteTitle || b.data.displayName,
     faviconUrl: b.data.favicon?.url ?? null, noindex: b.data.noindex,
   }) : null, [b.data]);
 

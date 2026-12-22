@@ -1,5 +1,5 @@
-// Brand theme options. Each Brand in Strapi has a `themePreset` (today only "marcone") and optional `themeTokens`, a small
-// whitelist of overrides applied as CSS variables on top of the preset. Whitelisting keeps a typo or a hostile value from
+// Brand theme options. Each Brand in Strapi has a `themePreset` (today only "marcone") and an optional `theme` group (one color
+// field each, see apps/cms/src/components/brand/theme.json), a small whitelist of overrides applied as CSS variables on top of the preset. Whitelisting keeps a typo or a hostile value from
 // breaking the page, and it is the list that maps onto design tokens / Figma variables.
 
 // "msupply" is the root theme (home, vertical and vendor pages); brands pick their own, today "marcone".
@@ -48,7 +48,7 @@ export function validateThemeTokens(input: unknown): ThemeValidation {
   const tokens: BrandThemeTokens = {};
   const errors: string[] = [];
   if (input == null || input === "") return { tokens, errors };
-  if (typeof input !== "object" || Array.isArray(input)) return { tokens, errors: ["themeTokens must be an object"] };
+  if (typeof input !== "object" || Array.isArray(input)) return { tokens, errors: ["theme must be an object"] };
   for (const [k, v] of Object.entries(input as Record<string, unknown>)) {
     if (!(k in THEME_TOKEN_VARS)) { errors.push(`Unknown theme token "${k}"`); continue; }
     if (typeof v !== "string" || !VALIDATORS[k as ThemeTokenKey].test(v.trim())) { errors.push(`Invalid value for "${k}"`); continue; }

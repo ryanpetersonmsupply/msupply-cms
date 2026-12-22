@@ -1,11 +1,10 @@
 {
   "kind": "collectionType", "collectionName": "tags",
-  "info": { "singularName": "tag", "pluralName": "tags", "displayName": "Tag", "description": "A label owned by one brand. The same word can exist under several brands as separate tags." },
+  "info": { "singularName": "tag", "pluralName": "tags", "displayName": "Tag", "description": "A label on files. One shared list: brands have no tags of their own, their pages show the tags of their files." },
   "options": { "draftAndPublish": false }, "pluginOptions": {},
   "attributes": {
     "name": { "type": "string", "required": true },
     "slug": { "type": "uid", "targetField": "name", "required": true },
-    "brand": { "type": "relation", "relation": "manyToOne", "target": "api::brand.brand", "inversedBy": "tags" },
     "assets": { "type": "relation", "relation": "manyToMany", "target": "api::asset.asset", "mappedBy": "tags" }
   }
 }

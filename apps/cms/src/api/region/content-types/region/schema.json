@@ -1,0 +1,13 @@
+{
+  "kind": "collectionType", "collectionName": "regions",
+  "info": { "singularName": "region", "pluralName": "regions", "displayName": "Region", "description": "A part of one country (Ontario in Canada, Southwest in the United States). Files point at regions, and the public filters list them under their country." },
+  "options": { "draftAndPublish": false }, "pluginOptions": {},
+  "attributes": {
+    "name": { "type": "string", "required": true },
+    "country": { "type": "relation", "relation": "manyToOne", "target": "api::country.country", "inversedBy": "regions" },
+    "slug": { "type": "uid", "targetField": "name", "required": true },
+    "sortOrder": { "type": "integer", "default": 0 },
+    "adminLabel": { "type": "string" },
+    "assets": { "type": "relation", "relation": "manyToMany", "target": "api::asset.asset", "mappedBy": "regions" }
+  }
+}

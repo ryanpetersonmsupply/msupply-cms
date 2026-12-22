@@ -1,0 +1,29 @@
+{
+  "note": "The default image of each asset type, shown on a file that has no cover. Matched by name, in every vertical. The seed only fills in a type that has no icon yet.",
+  "types": [
+    {
+      "name": "Flyer",
+      "icon": "shared/type-icons/flyer.svg"
+    },
+    {
+      "name": "Brochure",
+      "icon": "shared/type-icons/brochure.svg"
+    },
+    {
+      "name": "Product Guide",
+      "icon": "shared/type-icons/product-guide.svg"
+    },
+    {
+      "name": "Branch",
+      "icon": "shared/type-icons/branch.svg"
+    },
+    {
+      "name": "Industry",
+      "icon": "shared/type-icons/industry.svg"
+    },
+    {
+      "name": "Operations",
+      "icon": "shared/type-icons/operations.svg"
+    }
+  ]
+}

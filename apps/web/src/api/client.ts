@@ -1,5 +1,5 @@
 import type {
-  ApiAssetCard, ApiAssetDetail, ApiBrand, ApiCategory, ApiList, ApiPageManifest, ApiScope, ApiUnavailable, ApiUserRequestInput, ApiVendor,
+  ApiAssetCard, ApiAssetDetail, ApiBrand, ApiCategory, ApiList, ApiPageManifest, ApiScope, ApiSiteText, ApiUnavailable, ApiUserRequestInput, ApiVendor,
 } from "@msupply/shared";
 import { mockApi } from "./mock";
 
@@ -17,9 +17,11 @@ export interface ListParams {
   vendor?: string[];
   type?: string[];
   tag?: string[];
+  /** region slugs */
+  region?: string[];
   /** brand display names, on a vertical or vendor page where files from several brands are listed */
   brand?: string[];
-  /** "active" and/or "archived" (archived only when the brand allows it) */
+  /** "active" and/or "archived" ; none means both */
   status?: string[];
   page?: number;
   pageSize?: number;
@@ -53,6 +55,13 @@ const assetPath = (brand: string | null, slug: string) =>
 const scopePath = (s: Scope) => (s.kind === "brand" ? `/brands/${encodeURIComponent(s.slug)}` : s.kind === "category" ? `/categories/${encodeURIComponent(s.slug)}` : `/vendors/${encodeURIComponent(s.slug)}`);
 
 export const api = {
+  /** the wording of the site, by key (the Site text collection) */
+  getSiteText: (): Promise<ApiSiteText> =>
+    USE_MOCK ? mockApi.getSiteText() : getJson<ApiSiteText>("/site-text").then((r) => {
+      if (!r.data) throw new Error("site text is missing");
+      return r;
+    }),
+
   listBrands: (): Promise<ApiBrand[]> =>
     USE_MOCK ? mockApi.listBrands() : getJson<{ data: ApiBrand[] }>("/brands").then((r) => r.data),
 
@@ -81,7 +90,7 @@ export const api = {
     const path = p.q?.trim() ? "search" : "assets";
     return getJson<ApiList<ApiAssetCard>>(
       `${scopePath(scope)}/${path}${qs({
-        q: p.q?.trim(), country: p.country || undefined, content: p.content, vendor: p.vendor, type: p.type, tag: p.tag, brand: p.brand, status: p.status, page: p.page, pageSize: p.pageSize,
+        q: p.q?.trim(), country: p.country || undefined, content: p.content, vendor: p.vendor, type: p.type, tag: p.tag, region: p.region, brand: p.brand, status: p.status, page: p.page, pageSize: p.pageSize,
       })}`,
     );
   },

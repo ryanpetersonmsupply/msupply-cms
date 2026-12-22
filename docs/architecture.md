@@ -16,14 +16,14 @@
 ```
 
 ## Collections (Strapi)
-**The hierarchy**: **Category** (a vertical such as Appliance or Plumbing) has many **Brands** (business units); a Brand sits under exactly one Category and **owns its tags**; **Assets** belong to one or many brands.
+**The hierarchy**: **Category** (a vertical such as Appliance or Plumbing) has many **Brands** (business units); a Brand sits under exactly one Category; **Assets** belong to one or many brands.
 
 | Collection | What it is |
 |---|---|
 | **Category** | Master category / vertical: Appliance, Plumbing. Groups brands. |
-| **Brand** | A business unit and its site identity (`/brand/<slug>`): theme options, the tags it owns, attribute rows, logo, switches (Show archived, Noindex, Active). Sits under one Category. |
+| **Brand** | A business unit and its site identity (`/brand/<slug>`): theme colors, attribute rows, logo, switches (Noindex, Active). Sits under one Category. |
 | **Asset** | One library item (a `pdf` or `link`). Belongs to one or many brands; has a vertical (Category), vendor, asset type, tags, schedule, archive flag, publish status, the PDF, cover, links, counters, and its own PDF processing state (queued, processing, done, failed, pages done, where the page images are). |
-| **Tag** | A label **owned by one brand**. The same word under two brands is two separate tags. An asset only ever shows the tags of the brand it is viewed under. |
+| **Tag** | A label on files, from one shared list. Brands have none of their own: a brand page offers the tags its files carry. |
 | **Vendor** | A company whose files the library carries (GE Plumbing, Whirlpool, Delta). It can **own** a file: a vendor flyer needs no brand at all. Optionally tied to a vertical and to a brand. An asset can carry several vendors, so searching one vendor finds every file it is on. A vendor is never a brand. |
 | **Asset type** | Kind of document (Flyer, Brochure, Product Guide ...), per vertical. |
 | **User request** | Every request a visitor sends (a copy of an asset, a quote, a new asset, anything else): brand, optional asset, type, name, email, company, phone, message, status (new, in progress, done, spam), admin note. Submitted through `POST /api/brands/:brand/requests` from the request forms. |
@@ -35,7 +35,7 @@ Reusable rows: **Attribute** (a brand page info row) and **Link** (an external l
 `lib_page_text` and `lib_sku` are plain tables (not Strapi types) holding per-page text and part numbers. The worker writes them; the public API reads them. They are not Strapi types because Strapi's schema sync would remove the generated `tsvector` column.
 
 ## Public rule
-An asset is public when `published AND (no start or start passed) AND (no end or end not passed) AND not archived` (`packages/shared/src/live-status.ts`). A brand with `showArchived = true` also lists and opens ended/archived assets under an Archived filter (the Appliance Parts demo uses this); drafts and scheduled assets are never public. A deleted asset's old link shows the "no longer available" page (it simply is not found).
+An asset is live when `published AND (no start or start passed) AND (no end or end not passed) AND not archived` (`packages/shared/src/live-status.ts`). Ended and archived assets are public too, on every page, with an Archived badge; drafts and scheduled assets are never public. A deleted asset's old link shows the "no longer available" page (it simply is not found).
 
 ## Flow of a PDF
 1. An admin uploads a PDF into the Asset's `pdf` field (or replaces it).

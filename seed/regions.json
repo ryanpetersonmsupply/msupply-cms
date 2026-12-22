@@ -1,0 +1,7 @@
+{
+  "note": "The regions of each country, in the order the filters show them. Loaded into the Region collection the first time it is empty; after that, admins add, rename and remove regions in Strapi.",
+  "countries": [
+    { "country": "US", "regions": ["Northeast", "Southeast", "Midwest", "Southwest", "Northwest"] },
+    { "country": "CA", "regions": ["West", "Prairies", "Ontario", "Quebec", "East"] }
+  ]
+}

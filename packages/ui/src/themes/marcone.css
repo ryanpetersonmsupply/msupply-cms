@@ -1,5 +1,5 @@
 /* msupply-cms | theme: marcone (the default and, for now, only theme).
-   Brands pick a theme with data-theme on <html>; a Brand's themeTokens override individual variables at runtime (see @msupply/shared theme.ts). */
+   Brands pick a theme with data-theme on <html>; a Brand's theme fields override individual variables at runtime (see @msupply/shared theme.ts). */
 /* ==========================================================================
    Marcone UI  |  tokens.css
    Design tokens extracted from the myMarcone home and product page CSS.

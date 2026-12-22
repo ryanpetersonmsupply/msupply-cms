@@ -1,4 +1,5 @@
 import type { ApiFacet } from "@msupply/shared";
+import { useText } from "../text";
 
 /**
  * The high-level country selector, above the results. It only appears when this page actually holds files for more than
@@ -12,11 +13,12 @@ export function CountryBar({ options, value, onChange }: {
   value: string;
   onChange: (code: string) => void;
 }) {
+  const { t } = useText();
   if (options.length < 2) return null;
 
-  const all = [{ value: "", label: "All countries", count: 0 }, ...options];
+  const all = [{ value: "", label: t("country.all"), count: 0 }, ...options];
   return (
-    <div className="country-bar" role="group" aria-label="Country">
+    <div className="country-bar" role="group" aria-label={t("country.label")}>
       {all.map((c) => (
         <button key={c.value || "all"} type="button" className="country-bar__btn" aria-pressed={value === c.value} onClick={() => onChange(c.value)}>
           {c.label}

@@ -14,7 +14,7 @@
 	}
 
 	# ---- the public API ----
-	@publicapi path /api/categories /api/categories/* /api/vendors /api/vendors/* /api/assets/* /api/brands /api/brands/* /api/og/*
+	@publicapi path /api/site-text /api/categories /api/categories/* /api/vendors /api/vendors/* /api/assets/* /api/brands /api/brands/* /api/og/*
 	handle @publicapi {
 		reverse_proxy cms:1337
 	}

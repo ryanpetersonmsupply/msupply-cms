@@ -70,9 +70,11 @@
                                  ],
                       "type":  "Branch",
                       "vendor":  "",
+                      "regions":  [
+                                   "Southwest"
+                               ],
                       "tags":  [
                                    "US",
-                                   "Southwest",
                                    "Operations"
                                ],
                       "startDate":  "2026-11-30T00:00:00",
@@ -208,9 +210,11 @@
                                  ],
                       "type":  "Branch",
                       "vendor":  "",
+                      "regions":  [
+                                   "Southwest"
+                               ],
                       "tags":  [
                                    "US",
-                                   "Southwest",
                                    "Operations"
                                ],
                       "startDate":  "2026-10-05T00:00:00",
@@ -237,9 +241,11 @@
                                  ],
                       "type":  "Branch",
                       "vendor":  "",
+                      "regions":  [
+                                   "Northwest"
+                               ],
                       "tags":  [
                                    "US",
-                                   "Northwest",
                                    "Operations"
                                ],
                       "startDate":  "2026-10-26T00:00:00",

@@ -1,6 +1,6 @@
 // Built-in sample data for running the frontend with no backend (VITE_USE_MOCK=true). It mirrors the shapes of the real
 // API and a few of the seeded items, including a vendor-owned flyer (GE Plumbing) that belongs to no brand.
-import { CONTENT_TYPES, contentTypeOf, liveStatus, normalizeText, type ApiAssetCard, type ApiAssetDetail, type ApiBrand, type ApiCategory, type ApiFacet, type ApiList, type ApiPageManifest, type ApiScope, type ApiUnavailable, type ApiVendor } from "@msupply/shared";
+import { CONTENT_TYPES, contentTypeOf, isListed, liveStatus, normalizeText, type ApiAssetCard, type ApiAssetDetail, type ApiBrand, type ApiCategory, type ApiFacet, type ApiList, type ApiPageManifest, type ApiScope, type ApiSiteText, type ApiUnavailable, type ApiVendor } from "@msupply/shared";
 import type { ListParams, Scope } from "./client";
 
 const logo = { url: "/marcone-logo-light.svg" };          // for light backgrounds (the page hero)
@@ -15,31 +15,30 @@ const brands: ApiBrand[] = [
   {
     slug: "marcone-appliance-parts", name: "Marcone Appliance Parts", displayName: "Marcone Appliance Parts", category: { slug: "appliance", name: "Appliance", sortOrder: 1 },
     tagline: "Literature, flyers and campaigns for appliance parts", description: "Flyers, price lists and customer emails for Marcone Appliance Parts.",
-    siteTitle: "Marcone Appliance Parts Library", logo, logoOnDark, favicon: { url: "/favicon.ico" }, themePreset: "marcone", themeTokens: { headerBg: "#1C1917" }, countries: [US, CA],
-    tags: ["Southwest", "Northwest", "Quebec", "Ontario", "Digital", "Sales", "Operations"].map((n) => ({ name: n, slug: n.toLowerCase() })),
+    siteTitle: "Marcone Appliance Parts Library", logo, logoOnDark, favicon: { url: "/favicon.ico" }, themePreset: "marcone", theme: { headerBg: "#1C1917" }, countries: [US, CA],
     attributes: [],
-    noindex: true, showArchived: true, contact,
+    noindex: true, contact,
   },
   {
     slug: "marcone-plumbing", name: "Marcone Plumbing", displayName: "Marcone Plumbing", category: { slug: "plumbing", name: "Plumbing", sortOrder: 2 },
     tagline: "Plumbing catalogs and flyers", description: "Catalogs and flyers for Marcone Plumbing.",
-    siteTitle: "Marcone Plumbing Library", logo, logoOnDark, favicon: { url: "/favicon.ico" }, themePreset: "marcone", themeTokens: { headerBg: "#1C1917" }, countries: [US],
-    tags: [], attributes: [],
-    noindex: true, showArchived: false, contact,
+    siteTitle: "Marcone Plumbing Library", logo, logoOnDark, favicon: { url: "/favicon.ico" }, themePreset: "marcone", theme: { headerBg: "#1C1917" }, countries: [US],
+    attributes: [],
+    noindex: true, contact,
   },
   {
     slug: "plumbmaster", name: "Plumbmaster", displayName: "Plumbmaster", category: { slug: "plumbing", name: "Plumbing", sortOrder: 2 },
     tagline: "Plumbmaster brochures and flyers", description: "National brochures and flyers for Plumbmaster.",
     siteTitle: "Plumbmaster Library", logo: { url: "/plumbmaster-logo.png" }, logoOnDark: { url: "/plumbmaster-logo-on-dark.png" }, favicon: { url: "/favicon.ico" }, themePreset: "marcone", countries: [US],
-    themeTokens: { primary: "#15639B", primaryHover: "#0F4E7B", accent: "#3FA9E0", headerBg: "#0B2538", headerText: "#FFFFFF", text: "#28313A" },
-    tags: ["National"].map((n) => ({ name: n, slug: n.toLowerCase() })), attributes: [], noindex: true, showArchived: false, contact,
+    theme: { primary: "#15639B", primaryHover: "#0F4E7B", accent: "#3FA9E0", headerBg: "#0B2538", headerText: "#FFFFFF", text: "#28313A" },
+    attributes: [], noindex: true, contact,
   },
   {
     slug: "wolverine-brass", name: "Wolverine Brass", displayName: "Wolverine Brass", category: { slug: "plumbing", name: "Plumbing", sortOrder: 2 },
     tagline: "Wolverine Brass brochures and flyers", description: "National brochures and flyers for Wolverine Brass.",
     siteTitle: "Wolverine Brass Library", logo: { url: "/wolverine-brass-logo.png" }, logoOnDark: { url: "/wolverine-brass-logo-white.png" }, favicon: { url: "/favicon.ico" }, themePreset: "marcone", countries: [US],
-    themeTokens: { primary: "#F26522", primaryHover: "#E0571A", primaryText: "#1C1917", link: "#C2410C", accent: "#F26522", headerBg: "#3F3F3F", headerText: "#FFFFFF", text: "#3F3F3F" },
-    tags: ["National"].map((n) => ({ name: n, slug: n.toLowerCase() })), attributes: [], noindex: true, showArchived: false, contact,
+    theme: { primary: "#F26522", primaryHover: "#E0571A", primaryText: "#1C1917", link: "#C2410C", accent: "#F26522", headerBg: "#3F3F3F", headerText: "#FFFFFF", text: "#3F3F3F" },
+    attributes: [], noindex: true, contact,
   },
 ];
 
@@ -63,7 +62,7 @@ const allCountries = (slugs: string[]) => {
 
 interface MockAsset extends ApiAssetDetail { _pages: number; _archived: boolean; _category: string }
 const mk = (slug: string, name: string, over: Partial<MockAsset>): MockAsset => ({
-  slug, displayName: name, description: "", kind: "pdf", vendors: [], brands: [ref("marcone-appliance-parts")], keywords: [], type: "Flyer", tags: [], countries: ["US"],
+  slug, displayName: name, description: "", kind: "pdf", vendors: [], brands: [ref("marcone-appliance-parts")], keywords: [], type: "Flyer", tags: [], countries: ["US"], regions: [],
   cover: { url: pageSvg(name, 1) }, pageCount: 6, startDate: null, endDate: null, liveStatus: "live", links: [], pdfUrl: "#",
   _pages: 6, _archived: false, _category: "appliance", ...over,
 });
@@ -72,18 +71,18 @@ const assets: MockAsset[] = [
   mk("2026-install-flyer", "2026 Install Flyer", { description: "Install parts price list, good through December 31, 2026.", tags: ["Sales"], startDate: "2026-06-01", endDate: "2026-12-31", _pages: 4 }),
   mk("r600a-in-stock", "R600a In Stock", { description: "ChemPenn R-600a refrigerant is in stock and ready to ship.", tags: ["Sales"], startDate: "2026-08-13", _pages: 1 }),
   mk("holiday-shipping-update", "Holiday Shipping Update", { description: "Holiday shipping schedule and cutoff reminders.", type: "Operations", startDate: "2026-11-01", endDate: "2027-01-07", _pages: 1 }),
-  mk("houston-ship-out-branch", "Houston Ship Out Branch", { description: "Marcone Houston-Vantage is now a full ship-out location.", type: "Branch", tags: ["Southwest", "Operations"], startDate: "2026-11-30", endDate: "2026-12-14", links: [{ url: "https://example.com/email", label: "Email" }] }),
+  mk("houston-ship-out-branch", "Houston Ship Out Branch", { description: "Marcone Houston-Vantage is now a full ship-out location.", type: "Branch", tags: ["Operations"], regions: [{ slug: "southwest", name: "Southwest", country: US }], startDate: "2026-11-30", endDate: "2026-12-14", links: [{ url: "https://example.com/email", label: "Email" }] }),
   mk("mymarcone-next-customer-beta-launch", "myMarcone NEXT Customer Beta Launch", { description: "Customers are invited to join the myMarcone NEXT beta.", kind: "link", type: "Industry", tags: ["Digital"], startDate: "2026-11-06", links: [{ url: "https://example.com/beta", label: "Email" }], pageCount: null, _pages: 0 }),
-  mk("plumbmaster-facility-brochure", "Plumbmaster Facility Brochure", { description: "National brochure for the Plumbmaster brand.", type: "Brochure", tags: ["National"], brands: [ref("plumbmaster")], _category: "plumbing", keywords: ["facility brochure"], _pages: 16 }),
-  mk("wb-press-fittings-brochure", "WB Press Fittings Brochure", { description: "National brochure for Wolverine Brass press fittings.", type: "Brochure", tags: ["National"], brands: [ref("wolverine-brass")], _category: "plumbing", keywords: ["press fittings", "4ft drain hose"], _pages: 12 }),
+  mk("plumbmaster-facility-brochure", "Plumbmaster Facility Brochure", { description: "National brochure for the Plumbmaster brand.", type: "Brochure", tags: [], brands: [ref("plumbmaster")], _category: "plumbing", keywords: ["facility brochure"], _pages: 16 }),
+  mk("wb-press-fittings-brochure", "WB Press Fittings Brochure", { description: "National brochure for Wolverine Brass press fittings.", type: "Brochure", tags: [], brands: [ref("wolverine-brass")], _category: "plumbing", keywords: ["press fittings", "4ft drain hose"], _pages: 12 }),
   // vendor-owned: no brand at all, shown on the Plumbing vertical page and the GE Plumbing vendor page
   mk("2026-ge-electric-water-heater-product-guide", "2026 GE Electric Water Heater Product Guide", { description: "GE 2026 electric water heater product guide.", type: "Product Guide", tags: [], brands: [], vendors: [{ name: "GE Plumbing", slug: "ge-plumbing" }], _category: "plumbing", keywords: ["electric water heater", "50gal electric water heater"], _pages: 11 }),
   // Canada: shows the country selector and the Canadian regions at work
   mk("canada-holiday-shipping-update", "Canada Holiday Shipping Update", { description: "Holiday shipping schedule for Canadian branches.", type: "Operations", tags: [], countries: ["CA"], startDate: "2026-11-01", endDate: "2027-01-07", _pages: 1 }),
-  mk("reliable-outage-email", "Reliable Outage Email", { description: "Sent in English and French; the French version is for Quebec.", kind: "link", type: "Industry", tags: ["Quebec"], countries: ["CA"], startDate: "2026-10-30", links: [{ url: "https://example.com/fr", label: "French" }], pageCount: null, _pages: 0 }),
+  mk("reliable-outage-email", "Reliable Outage Email", { description: "Sent in English and French; the French version is for Quebec.", kind: "link", type: "Industry", tags: [], regions: [{ slug: "quebec", name: "Quebec", country: CA }], countries: ["CA"], startDate: "2026-10-30", links: [{ url: "https://example.com/fr", label: "French" }], pageCount: null, _pages: 0 }),
 ].map((a) => ({ ...a, liveStatus: liveStatus({ status: "published", startDate: a.startDate, endDate: a.endDate, archived: a._archived }) }));
 
-const categories: ApiCategory[] = [
+const categories: Omit<ApiCategory, "count">[] = [
   { slug: "appliance", name: "Appliance", description: "Appliance parts and related businesses", sortOrder: 1, contact, brands: brands.filter((b) => b.category?.slug === "appliance").map((b) => ({ slug: b.slug, displayName: b.displayName })), vendors: vendors.filter((v) => v.category?.slug === "appliance").map((v) => ({ slug: v.slug, name: v.name })) },
   { slug: "plumbing", name: "Plumbing", description: "Plumbing products and related businesses", sortOrder: 2, contact, brands: brands.filter((b) => b.category?.slug === "plumbing").map((b) => ({ slug: b.slug, displayName: b.displayName })), vendors: vendors.filter((v) => v.category?.slug === "plumbing").map((v) => ({ slug: v.slug, name: v.name })) },
 ];
@@ -101,10 +100,20 @@ const inScope = (a: MockAsset, s: Scope) =>
   : s.kind === "category" ? a._category === s.slug
   : a.vendors.some((v) => v.slug === s.slug);
 
+const filesIn = (s: Scope) => assets.filter((a) => isListed(a.liveStatus) && inScope(a, s)).length;
+
+interface SiteTextFile { sections: { texts: { key: string; text: string }[] }[] }
+
 export const mockApi = {
-  listBrands: () => delay(brands),
+  /** Straight from the seed bundle. A glob, so a build without the seed/ folder (the web image) still works. */
+  async getSiteText(): Promise<ApiSiteText> {
+    const [load] = Object.values(import.meta.glob<SiteTextFile>("../../../../seed/site-text.json", { import: "default" }));
+    const file = await load?.();
+    return { data: Object.fromEntries((file?.sections ?? []).flatMap((s) => s.texts.map((t) => [t.key, t.text]))), meta: { uiLink: true } };
+  },
+  listBrands: () => delay(brands.map((b) => ({ ...b, count: filesIn({ kind: "brand", slug: b.slug }) }))),
   getBrand: (slug: string) => delay(brands.find((b) => b.slug === slug) ?? null),
-  listCategories: () => delay(categories),
+  listCategories: () => delay(categories.map((c) => ({ ...c, count: filesIn({ kind: "category", slug: c.slug }) }))),
   listVendors: () => delay(vendors),
 
   getScope(scope: Scope): Promise<ApiScope | null> {
@@ -121,20 +130,20 @@ export const mockApi = {
   },
 
   listScope(scope: Scope, p: ListParams): Promise<ApiList<ApiAssetCard>> {
-    const b = scope.kind === "brand" ? brands.find((x) => x.slug === scope.slug) : null;
-    const mine = assets.filter((a) => inScope(a, scope));
+    const mine = assets.filter((a) => inScope(a, scope) && isListed(a.liveStatus));
     const wantActive = !p.status?.length || p.status.includes("active");
-    const wantArchived = !!b?.showArchived && !!p.status?.includes("archived");
+    const wantArchived = !p.status?.length || p.status.includes("archived");
     const q = p.q?.trim() ? normalizeText(p.q) : "";
     const country = (p.country ?? "").toUpperCase();
-    const pass = (a: MockAsset, skip?: "vendor" | "type" | "tag" | "brand" | "country" | "content") =>
+    const pass = (a: MockAsset, skip?: "vendor" | "type" | "tag" | "region" | "brand" | "country" | "content") =>
       (skip === "content" || !p.content?.length || p.content.includes(contentTypeOf(a.kind))) &&
-      (!q || normalizeText([a.displayName, a.description, a.type, ...a.tags, ...a.keywords, ...a.vendors.map((v) => v.name), ...a.brands.map((x) => x.name)].join(" ")).includes(q)) &&
+      (!q || normalizeText([a.displayName, a.description, a.type, ...a.tags, ...a.regions.map((r) => r.name), ...a.keywords, ...a.vendors.map((v) => v.name), ...a.brands.map((x) => x.name)].join(" ")).includes(q)) &&
       (skip === "vendor" || !p.vendor?.length || a.vendors.some((v) => p.vendor!.includes(v.name))) &&
       (skip === "brand" || !p.brand?.length || a.brands.some((x) => p.brand!.includes(x.name))) &&
       (skip === "type" || !p.type?.length || (a.type != null && p.type.includes(a.type))) &&
       // a file with no country applies everywhere
       (skip === "country" || !country || !a.countries.length || a.countries.includes(country)) &&
+      (skip === "region" || !p.region?.length || a.regions.some((r) => p.region!.includes(r.slug))) &&
       (skip === "tag" || !p.tag?.length || a.tags.some((t) => p.tag!.includes(t)));
     const live = (a: MockAsset) => a.liveStatus === "live";
     const rows = mine.filter((a) => pass(a) && ((wantActive && live(a)) || (wantArchived && !live(a))));
@@ -149,6 +158,8 @@ export const mockApi = {
           vendors: facet(mine.filter((a) => pass(a, "vendor")), (a) => a.vendors.map((v) => v.name)),
           types: facet(mine.filter((a) => pass(a, "type")), (a) => [a.type]),
           tags: facet(mine.filter((a) => pass(a, "tag")), (a) => a.tags),
+          regions: [...new Map(mine.flatMap((a) => a.regions).map((r) => [r.slug, r])).values()].filter((r) => !country || r.country.code === country)
+            .map((r) => ({ value: r.slug, label: r.name, country: r.country, count: mine.filter((a) => pass(a, "region") && a.regions.some((x) => x.slug === r.slug)).length })).filter((f) => f.count > 0),
           brands: scope.kind === "brand" ? [] : facet(mine.filter((a) => pass(a, "brand")), (a) => a.brands.map((x) => x.name)),
           contentTypes: CONTENT_TYPES.map((c) => ({ value: c.value, label: c.label, count: mine.filter((a) => pass(a, "content") && contentTypeOf(a.kind) === c.value).length })).filter((f) => f.count > 0),
           // the country bar reflects the page as it first loads
@@ -163,9 +174,8 @@ export const mockApi = {
 
   async getAsset(brand: string | null, slug: string): Promise<ApiAssetDetail | ApiUnavailable> {
     const a = assets.find((x) => x.slug === slug && (!brand || x.brands.some((y) => y.slug === brand)));
-    const b = brand ? brands.find((x) => x.slug === brand) : null;
     if (!a) return delay({ unavailable: true, reason: "not_found" } as ApiUnavailable);
-    if (a.liveStatus !== "live" && !b?.showArchived) return delay({ unavailable: true, reason: a.liveStatus === "expired" ? "expired" : "archived" } as ApiUnavailable);
+    if (!isListed(a.liveStatus)) return delay({ unavailable: true, reason: "scheduled" } as ApiUnavailable);
     return delay(a);
   },
 

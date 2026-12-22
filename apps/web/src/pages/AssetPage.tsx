@@ -6,6 +6,7 @@ import { Viewer } from "../components/Viewer";
 import { ContactModal } from "../components/ContactModal";
 import { Unavailable } from "./Unavailable";
 import type { BrandContext } from "./BrandLayout";
+import { useText } from "../text";
 
 /**
  * One file. Reached from a brand page (/brand/:brand/assets/:slug), a vertical page (/category/:category/assets/:slug)
@@ -14,6 +15,7 @@ import type { BrandContext } from "./BrandLayout";
  * (or the vertical or vendor itself when the page was not reached through a brand).
  */
 export function AssetPage() {
+  const { t } = useText();
   const ctx = useOutletContext<BrandContext | null>();
   const brand = ctx?.brand ?? null;
   const { slug = "", category, vendor } = useParams();
@@ -25,7 +27,7 @@ export function AssetPage() {
   // opened from a card, the list hands over where it was (filters, page, the open file), so Back returns to that view
   const from = (useLocation().state as { from?: string } | null)?.from;
   const backTo = from ?? (brand ? `/brand/${brand.slug}` : category ? `/category/${category}` : vendor ? `/vendor/${vendor}` : "/");
-  const backLabel = from ? "Back to the list" : brand ? brand.displayName : category ? "Back to the vertical" : vendor ? "Back to the vendor" : "All brands";
+  const backLabel = from ? t("file.backToList") : brand ? brand.displayName : category ? t("file.backToVertical") : vendor ? t("file.backToVendor") : t("nav.allBrands");
 
   // who to write to: the brand carries its vertical's contact; off a brand page we ask the vertical or vendor itself
   const scopeAside = useAsync(
@@ -50,7 +52,7 @@ export function AssetPage() {
   const copyLink = async () => {
     const p = Number(new URLSearchParams(window.location.search).get("page")) || 1;
     const url = `${window.location.origin}${window.location.pathname}${p > 1 ? `?page=${p}` : ""}`;
-    try { await navigator.clipboard.writeText(url); alert("Link copied."); } catch { window.prompt("Copy this link:", url); }
+    try { await navigator.clipboard.writeText(url); alert(t("file.linkCopied")); } catch { window.prompt(t("file.copyPrompt"), url); }
   };
 
   if (asset.loading) return <div className="mu-skeleton" style={{ height: "24rem" }} />;
@@ -62,18 +64,19 @@ export function AssetPage() {
       <p><Link to={backTo}>&larr; {backLabel}</Link></p>
       <h1 className="heading-lg">{detail.displayName}</h1>
       <div className="cluster">
-        <span className="mu-badge mu-badge--primary">{detail.kind === "pdf" ? "PDF" : "Email"}</span>
+        <span className="mu-badge mu-badge--primary">{detail.kind === "pdf" ? t("kind.pdf") : t("kind.email")}</span>
         {detail.type && <span className="mu-badge">{detail.type}</span>}
         {detail.vendors.map((v) => <Link className="mu-badge mu-badge--outline" key={v.slug} to={`/vendor/${v.slug}`}>{v.name}</Link>)}
         {detail.brands.map((b) => <Link className="mu-badge" key={b.slug} to={`/brand/${b.slug}`}>{b.name}</Link>)}
-        {detail.tags.map((t) => <span className="mu-badge" key={t}>{t}</span>)}
-        {detail.liveStatus !== "live" && <span className="mu-badge mu-badge--warning">Archived</span>}
+        {detail.regions.map((r) => <span className="mu-badge" key={r.slug}>{r.name}</span>)}
+        {detail.tags.map((tag) => <span className="mu-badge" key={tag}>{tag}</span>)}
+        {detail.liveStatus !== "live" && <span className="mu-badge mu-badge--warning">{t("status.archived")}</span>}
       </div>
 
       <div className="asset-actions cluster">
-        {detail.kind === "pdf" && <a className="mu-btn" href={api.downloadUrl(brandSlug, slug)}>Download PDF</a>}
-        <button type="button" className="mu-btn mu-btn--outline" onClick={copyLink}>Copy link</button>
-        <button type="button" className="mu-btn mu-btn--outline" onClick={() => setAskOpen(true)}>Ask about this file</button>
+        {detail.kind === "pdf" && <a className="mu-btn" href={api.downloadUrl(brandSlug, slug)}>{t("file.download")}</a>}
+        <button type="button" className="mu-btn mu-btn--outline" onClick={copyLink}>{t("file.copyLink")}</button>
+        <button type="button" className="mu-btn mu-btn--outline" onClick={() => setAskOpen(true)}>{t("file.ask")}</button>
       </div>
       {askOpen && (
         <ContactModal contact={contact} about={brand?.displayName ?? detail.displayName} assetName={detail.displayName} onClose={() => setAskOpen(false)} />
@@ -83,19 +86,19 @@ export function AssetPage() {
       {detail.kind === "pdf" && (
         pages.loading ? <div className="mu-skeleton" style={{ height: "30rem" }} />
         : pages.data && pages.data.pages.length > 0 ? <Viewer manifest={pages.data} startPage={startPage} onPage={onPage} />
-        : <div className="mu-alert mu-alert--warning">The pages for this file are still being prepared. Check back in a moment, or use the download button.</div>
+        : <div className="mu-alert mu-alert--warning">{t("file.preparing")}</div>
       )}
 
       {detail.description && <p className="paragraph text-dim">{detail.description}</p>}
 
       {detail.links.length > 0 && (
         <section className="asset-links">
-          <h2 className="heading-sm">{detail.kind === "pdf" ? "Related emails" : detail.links.length > 1 ? "Emails" : "Email"}</h2>
+          <h2 className="heading-sm">{detail.kind === "pdf" ? t("file.relatedEmails") : detail.links.length > 1 ? t("file.emails") : t("kind.email")}</h2>
           <ul className="stack" style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {detail.links.map((l) => (
               <li key={l.url}>
                 <a className="mu-btn mu-btn--outline" href={l.url} target="_blank" rel="noopener noreferrer">
-                  {l.label ? `Open ${l.label} in new tab` : "Open email in new tab"}
+                  {l.label ? t("file.openLabel", { label: l.label }) : t("file.openEmail")}
                 </a>
               </li>
             ))}

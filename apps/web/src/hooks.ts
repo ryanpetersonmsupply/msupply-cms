@@ -19,7 +19,7 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]): AsyncState<T
   return state;
 }
 
-/** Filters live in the URL so a filtered view can be shared:  ?country=US&q=&vendor=a,b&type=&tag=&status=active,archived&page= */
+/** Filters live in the URL so a filtered view can be shared:  ?country=US&q=&vendor=a,b&type=&region=&tag=&status=active,archived&page= */
 export interface Filters {
   q: string;
   /** the high-level country selector: "US", "CA", or "" for every country. Regions sit under it. */
@@ -29,6 +29,8 @@ export interface Filters {
   vendor: string[];
   type: string[];
   tag: string[];
+  /** region slugs (?region=ontario,quebec) */
+  region: string[];
   brand: string[];
   status: string[];
   page: number;
@@ -45,8 +47,9 @@ export function useFilters() {
     vendor: csv(params.get("vendor")),
     type: csv(params.get("type")),
     tag: csv(params.get("tag")),
+    region: csv(params.get("region")),
     brand: csv(params.get("brand")), // only used on a vertical or vendor page, where files of several brands are listed
-    status: params.has("status") ? csv(params.get("status")) : ["active"],
+    status: csv(params.get("status")), // none means both active and archived
     page: Math.max(1, Number(params.get("page")) || 1),
   }), [params]);
 
@@ -59,10 +62,10 @@ export function useFilters() {
     if (next.content.length) p.set("content", next.content.join(","));
     if (next.vendor.length) p.set("vendor", next.vendor.join(","));
     if (next.type.length) p.set("type", next.type.join(","));
+    if (next.region.length) p.set("region", next.region.join(","));
     if (next.tag.length) p.set("tag", next.tag.join(","));
     if (next.brand.length) p.set("brand", next.brand.join(","));
-    // "active" alone is the default, so it is left out of the URL
-    if (!(next.status.length === 1 && next.status[0] === "active")) p.set("status", next.status.join(","));
+    if (next.status.length) p.set("status", next.status.join(","));
     if (next.page > 1) p.set("page", String(next.page));
     setParams(p, { replace: false });
   }, [filters, setParams]);

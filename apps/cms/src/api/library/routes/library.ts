@@ -4,6 +4,8 @@ const open = { auth: false, policies: [], middlewares: [] };
 
 export default {
   routes: [
+    // the wording of the public site, by key
+    { method: "GET", path: "/site-text", handler: "library.siteText", config: open },
     { method: "GET", path: "/categories", handler: "library.categories", config: open },
     // browse by vertical (Appliance, Plumbing ...) and by vendor (GE Plumbing, Whirlpool ...), across brands
     { method: "GET", path: "/categories/:category", handler: "library.category", config: open },

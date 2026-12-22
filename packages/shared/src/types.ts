@@ -2,14 +2,18 @@
 import type { BrandAttribute, BrandThemeTokens, ThemePreset } from "./theme";
 import type { LiveStatus } from "./live-status";
 
+/** GET /api/site-text: the wording of the public site by key, and whether the home page shows the UI icon (demo only) */
+export interface ApiSiteText {
+  data: Record<string, string>;
+  meta: { uiLink: boolean };
+}
+
 export interface ApiMedia {
   url: string;
   width?: number | null;
   height?: number | null;
   alt?: string | null;
 }
-
-export interface ApiTag { name: string; slug: string }
 
 export interface ApiBrand {
   slug: string;
@@ -24,8 +28,8 @@ export interface ApiBrand {
   logoOnDark?: ApiMedia | null;
   favicon?: ApiMedia | null;
   themePreset: ThemePreset;
-  themeTokens: BrandThemeTokens;
-  tags: ApiTag[];
+  /** the brand's own colors, on top of the preset */
+  theme: BrandThemeTokens;
   /** countries the brand operates in, at least one. Drives the high-level country selector. */
   countries: ApiCountryRef[];
   /** the master category the brand sits under (Appliance, Plumbing ...) */
@@ -34,8 +38,8 @@ export interface ApiBrand {
   contact?: ApiContact | null;
   attributes: BrandAttribute[];
   noindex: boolean;
-  /** when true the brand page offers an Archived view (expired / archived assets stay listed and openable) */
-  showArchived: boolean;
+  /** files under the brand, archived ones included; only in the list of brands */
+  count?: number;
 }
 
 /** Who a vertical's requests go to. Mirrors an admin user in Strapi. */
@@ -51,8 +55,12 @@ export interface ApiContact {
 /** A country as it travels through the API ("US" / "United States"). */
 export interface ApiCountryRef { code: string; name: string }
 
+/** A part of one country: Ontario in Canada, Southwest in the United States. */
+export interface ApiRegion { slug: string; name: string; country: ApiCountryRef }
+
 export interface ApiFacet { value: string; label: string; count: number }
-export interface ApiFacets { vendors: ApiFacet[]; types: ApiFacet[]; tags: ApiFacet[]; brands: ApiFacet[]; countries: ApiFacet[]; contentTypes: ApiFacet[] }
+export interface ApiRegionFacet extends ApiFacet { country: ApiCountryRef }
+export interface ApiFacets { vendors: ApiFacet[]; types: ApiFacet[]; tags: ApiFacet[]; regions: ApiRegionFacet[]; brands: ApiFacet[]; countries: ApiFacet[]; contentTypes: ApiFacet[] }
 
 /**
  * Content type as people see it: "pdf" or "email". An email is stored as kind "link" (no data migration), so this is the
@@ -71,7 +79,7 @@ export interface ApiVendor {
   name: string;
   category?: { slug: string; name: string } | null;
   brand?: { slug: string; displayName: string } | null;
-  /** live assets that carry this vendor */
+  /** files that carry this vendor, archived ones included */
   count: number;
 }
 
@@ -104,9 +112,12 @@ export interface ApiAssetCard {
   keywords: string[];
   type?: string | null;
   tags: string[];
-  /** countries the file applies to. Empty means every country the brand operates in. */
+  /** countries the file applies to, those of its regions included. Empty means every country the brand operates in. */
   countries: string[];
+  regions: ApiRegion[];
   cover?: ApiMedia | null;
+  /** the default image of its asset type, shown when there is no cover */
+  typeIcon?: ApiMedia | null;
   pageCount?: number | null;
   startDate?: string | null;
   endDate?: string | null;
@@ -176,4 +187,6 @@ export interface ApiCategory {
   brands: { slug: string; displayName: string }[];
   vendors?: { slug: string; name: string }[];
   contact?: ApiContact | null;
+  /** files in the vertical, archived ones included: its own, its brands' and its vendors' */
+  count: number;
 }

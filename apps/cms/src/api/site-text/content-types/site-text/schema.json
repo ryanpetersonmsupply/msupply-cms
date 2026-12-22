@@ -1,0 +1,11 @@
+{
+  "kind": "collectionType", "collectionName": "site_texts",
+  "info": { "singularName": "site-text", "pluralName": "site-texts", "displayName": "Site text", "description": "The standard wording of the public site: headings, buttons, messages and labels. Edit Text and save; the site shows it on the next page load. Leave Key alone, the site looks the text up by it. Words in {curly braces} are filled in by the site." },
+  "options": { "draftAndPublish": false }, "pluginOptions": {},
+  "attributes": {
+    "text": { "type": "text" },
+    "section": { "type": "string" },
+    "note": { "type": "string" },
+    "key": { "type": "string", "required": true, "unique": true }
+  }
+}
