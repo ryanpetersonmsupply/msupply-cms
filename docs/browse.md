@@ -52,6 +52,7 @@ The selection travels in the URL (`?country=CA&region=quebec`), so a filtered vi
 - **Status** (`?status=upcoming`): **Active**; **Upcoming**, a published file whose start date is still ahead; **Archived**,
   ended or archived. With nothing picked the list shows all three in that order. An upcoming file can be opened and
   downloaded: keep a file in draft until people may see it.
+- Dates are days in Eastern time (`LIBRARY_TIME_ZONE` in `packages/shared/src/dates.ts`) and read the same for every visitor.
 - **Department** (`?department=Sales`): the tags with **Department** turned on in the admin. HR, Marketing, Sales, Operations,
   Customer Service and Branch are set up from `seed/tags.json`.
 - **Tags** (`?tag=Flyer`): every other tag. The old asset types (Flyer, Brochure, Industry ...) are tags now.

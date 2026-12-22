@@ -9,7 +9,7 @@
 // library empty and the log says exactly which part failed.
 import fs from "node:fs";
 import path from "node:path";
-import { COUNTRIES, countryCode } from "@msupply/shared";
+import { COUNTRIES, countryCode, libraryDate } from "@msupply/shared";
 import { ensureDepartments } from "./departments";
 import { ensureRegions } from "./regions";
 import { ensureSiteText } from "./site-text";
@@ -359,13 +359,21 @@ export async function runSeed(strapi: any): Promise<void> {
           asset = await strapi.documents(A).create({
             data: {
               displayName: item.displayName, slug: item.slug, kind: item.pdf ? "pdf" : "link", description: item.description ?? null,
-              publishStatus: "published", startDate: item.startDate || null, endDate: item.endDate || null, archived: !!item.archived, skus: [],
+              publishStatus: "published", startDate: libraryDate(item.startDate), endDate: libraryDate(item.endDate, true), archived: !!item.archived, skus: [],
             },
           });
           created++;
         }
         asset = await strapi.db.query(A).findOne({ where: { id: asset.id }, populate: ASSET_POP });
         let touched = false;
+
+        // the seed used to store its dates as UTC, so they showed a day early: put right the ones nobody has changed since
+        const dates: Record<string, Date> = {};
+        for (const field of ["startDate", "endDate"] as const) {
+          const right = libraryDate(item[field], field === "endDate");
+          if (right && asset[field] && new Date(asset[field]).getTime() === Date.parse(`${item[field]}Z`)) dates[field] = right;
+        }
+        if (Object.keys(dates).length) { touched = true; await step(strapi, `${item.slug}: dates`, () => setRelations(strapi, A, asset.id, dates)); }
 
         // 2. brands, vendor, tags (only what is missing)
         const haveBrands = new Set((asset.brands ?? []).map((b: any) => b.id));

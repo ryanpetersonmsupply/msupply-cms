@@ -1,12 +1,10 @@
 import { Link } from "react-router-dom";
-import { statusGroup, type ApiAssetCard } from "@msupply/shared";
+import { formatLibraryDate, statusGroup, type ApiAssetCard } from "@msupply/shared";
 import { STATUS_TEXT, useText, type Text } from "../text";
-
-const fmt = (d?: string | null) => (d ? new Date(d.length === 10 ? `${d}T00:00:00` : d).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "");
 
 /** When a file runs, in words. */
 export function runText(t: Text["t"], a: Pick<ApiAssetCard, "startDate" | "endDate" | "kind" | "liveStatus">): string {
-  const start = fmt(a.startDate), end = fmt(a.endDate);
+  const start = formatLibraryDate(a.startDate), end = formatLibraryDate(a.endDate);
   if (start && end) return t("dates.range", { start, end });
   if (start) return a.kind === "link" && a.liveStatus !== "scheduled" ? t("dates.sent", { start }) : t("dates.from", { start });
   if (end) return t("dates.until", { end });
