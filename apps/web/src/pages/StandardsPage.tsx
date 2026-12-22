@@ -44,9 +44,9 @@ const SAMPLES: ApiAssetCard[] = [
 ];
 
 /**
- * /brand/standards : every UI element in one place, for review. The picker puts the whole page in the mSupply theme or a
+ * /ui : every UI element in one place, for review. The picker puts the whole page in the mSupply theme or a
  * brand's (?theme=plumbmaster). It is an internal reference, so its section names and samples are written here and not in
- * Site text; the components on it still use the real wording. "standards" is therefore not a usable brand slug.
+ * Site text; the components on it still use the real wording.
  */
 export function StandardsPage() {
   const { t } = useText();
@@ -172,7 +172,7 @@ export function StandardsPage() {
         </Section>
 
         <Section title="File cards">
-          <div className="grid">{SAMPLES.map((a) => <AssetCard key={a.slug} asset={a} basePath="/brand/standards" onOpen={() => undefined} />)}</div>
+          <div className="grid">{SAMPLES.map((a) => <AssetCard key={a.slug} asset={a} basePath="/ui" onOpen={() => undefined} />)}</div>
         </Section>
 
         <Section title="Logo cards">

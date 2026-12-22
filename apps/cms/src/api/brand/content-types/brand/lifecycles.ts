@@ -2,7 +2,7 @@
 //  1. Brand.adminLabel = "<vertical> / <business unit>" (for example "Appliance / Marcone Appliance Parts"), which the
 //     admin shows in every brand picker, so you always see which vertical a business unit sits under.
 //  2. Every brand must operate in at least one country. Strapi cannot mark a relation required, so it is checked here.
-//  3. A brand cannot take a web address the site uses itself (/brand/standards, the UI review page).
+//  3. A brand cannot take a web address the site uses itself (/brand/standards, the earlier address of /ui).
 import { refuse, relationCount } from "../../../../utils/relations";
 
 const BRAND = "api::brand.brand";

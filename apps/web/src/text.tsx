@@ -9,7 +9,7 @@ export interface Text {
   t: (key: string, vars?: Vars) => string;
   /** counted text: tn("list.files", 3) reads list.files.one or list.files.other and fills in {count} */
   tn: (key: string, count: number) => string;
-  /** show the UI icon on the home page (SHOW_UI_LINK on the cms, demo only) */
+  /** show the UI icon on the home page and open /ui (SHOW_UI_LINK=true on the cms, demo only) */
   uiLink: boolean;
 }
 

@@ -13,7 +13,7 @@
 | Shared with | other apps on the same box (brayink, marcone-service-essentials, uptime-kuma). Do not touch their containers or nginx sites |
 | Checkout | `~/msupply-cms`, on `main`. No local edits: everything comes from GitHub |
 | Config | `~/msupply-cms/.env` (not in git, readable by `jimbo` only): random secrets, `PUBLIC_SITE_URL=https://msupply.ryanjpeterson.dev`, `HTTP_PORT=127.0.0.1:4600`, `SITE_ADDRESS=:80` |
-| UI icon | `infra/deploy-demo.sh` sets `SHOW_UI_LINK=true`, which puts a UI icon in the home page header that opens `/brand/standards`. It is off by default and fixed off in `compose.prod.yml` |
+| UI icon | `infra/deploy-demo.sh` sets `SHOW_UI_LINK=true`, which opens `/ui` (the UI review page) and puts a UI icon for it in the home page header. Without it `/ui` is not found. It is off by default and fixed off in `compose.prod.yml` |
 | Stack | `compose.yaml` only (not `compose.prod.yml`, which turns the demo seed off). Data in the Docker volumes `msupply-cms_pgdata` and `msupply-cms_miniodata` |
 | Front door | the host's **nginx**, site `/etc/nginx/sites-available/msupply.ryanjpeterson.dev`, proxies to the stack's Caddy on `127.0.0.1:4600`. Uploads up to 1 GB |
 | HTTPS | Let's Encrypt certificate from certbot (`certbot --nginx`), renewed by the host's certbot timer |

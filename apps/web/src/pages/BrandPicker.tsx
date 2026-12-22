@@ -50,7 +50,7 @@ export function BrandPicker() {
         <div className="mu-header__brand">
           <img className="mu-header__logo" src="/msupply-logo.png" alt={t("site.name")} width={170} height={36} />
         </div>
-        {uiLink && <Link className="icon-btn ui-link" to="/brand/standards" aria-label={t("nav.standards")} title={t("nav.standards")}>{t("nav.ui")}</Link>}
+        {uiLink && <Link className="icon-btn ui-link" to="/ui" aria-label={t("nav.standards")} title={t("nav.standards")}>{t("nav.ui")}</Link>}
       </header>
       {/* the hero image is public/home-hero.webp; the navy tint over it is in app.css */}
       <main className="home-hero">

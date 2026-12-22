@@ -15,5 +15,5 @@ Multi-brand asset library. Monorepo (pnpm workspaces): `apps/web` (React), `apps
 - Page text and SKUs are plain tables (`lib_page_text`, `lib_sku`), not Strapi types.
 - The machine this was first written on has no Node, Docker or Git: code may not have been run. When asked to fix something, ask for the error text or CI log.
 - Site wording is never hardcoded in `apps/web`: add the key to `seed/site-text.json` and use `t("key")`. Admins edit it in **Site text**.
-- `/brand/standards` shows every UI element and theme; add new elements to it.
+- `/ui` shows every UI element and theme (only when `SHOW_UI_LINK=true`); add new elements to it.
 - Keep copy plain; no em dashes.

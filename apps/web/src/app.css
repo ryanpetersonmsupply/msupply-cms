@@ -293,7 +293,7 @@ aside.filters-open .filters-chevron { transform: rotate(180deg); }
 .contact-card { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; padding: .75rem; background: var(--bg-surface-dim); border-radius: var(--radius-md, .5rem); }
 .contact-card__photo { width: 3.5rem; height: 3.5rem; border-radius: 50%; object-fit: cover; }
 .contact-card__name { margin: 0; }
-/* ---- /brand/standards: the UI review page ------------------------------------------------------------------------ */
+/* ---- /ui: the UI review page ------------------------------------------------------------------------ */
 .std-section { display: grid; gap: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--border-default); }
 .std-row { align-items: center; }
 .std-themes { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }

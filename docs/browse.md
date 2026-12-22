@@ -8,7 +8,7 @@ Every file can be reached three ways. They are all the same library, filtered di
 | Vertical | `/vertical/appliance`, `/vertical/plumbing` | everything in that vertical: every brand under it plus the vendor-owned files |
 | Business unit | `/brand/marcone-plumbing`, `/brand/plumbmaster` | that brand's own files, its theme and logo, and its countries |
 | Vendor | `/vendor/ge-plumbing` | every file that carries that vendor, whoever it belongs to |
-| Standards | `/brand/standards` | every UI element, in the mSupply theme or any brand's (`?theme=plumbmaster`), for review. No brand can use the slug `standards` |
+| Standards | `/ui` | every UI element, in the mSupply theme or any brand's (`?theme=plumbmaster`), for review. Only with `SHOW_UI_LINK=true`, otherwise not found. The earlier address, `/brand/standards`, goes on to it, so no brand can use the slug `standards` |
 
 The hero image is `apps/web/public/home-hero.webp`, a warehouse photo. To change it, replace that file. The navy tint that
 keeps the white text readable and the cards clear is the gradient in `.home-hero::before` in `apps/web/src/app.css`. The

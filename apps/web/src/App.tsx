@@ -8,11 +8,12 @@ import { ScopeAssetPage } from "./pages/ScopeAssetPage";
 import { Unavailable } from "./pages/Unavailable";
 import { StandardsPage } from "./pages/StandardsPage";
 import { NotFound } from "./pages/NotFound";
-import { TextProvider } from "./text";
+import { TextProvider, useText } from "./text";
 
 // Routes. A file can be browsed three ways: under its brand, under its vertical, or under a vendor it carries.
 //   /                                  the home page: verticals, their brands and the vendors
-//   /brand/standards                   every UI element and theme, for review (a fixed path, so no brand can use that slug)
+//   /ui                                every UI element and theme, for review; only with SHOW_UI_LINK=true
+//   /brand/standards                   the earlier address of that page: goes on to /ui
 //   /brand/:brand                      one business unit (filters in the URL: ?q=&vendor=&type=&tag=&status=&page=)
 //   /brand/:brand/assets/:slug         the viewer (?page=12); link files list their links
 //   /vertical/:vertical                a whole vertical (Appliance, Plumbing): every brand and vendor in it
@@ -25,9 +26,19 @@ function OldVerticalLink() {
   return <Navigate to={{ pathname: pathname.replace(/^\/category/, "/vertical"), search, hash }} replace />;
 }
 
+/** The review page exists only where the cms has SHOW_UI_LINK=true; anywhere else its address is not found. */
+function DemoOnlyStandards() {
+  return useText().uiLink ? <StandardsPage /> : <NotFound />;
+}
+function OldStandardsLink() {
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname: "/ui", search, hash }} replace />;
+}
+
 const router = createBrowserRouter([
   { path: "/", element: <BrandPicker /> },
-  { path: "/brand/standards", element: <StandardsPage /> },
+  { path: "/ui", element: <DemoOnlyStandards /> },
+  { path: "/brand/standards", element: <OldStandardsLink /> },
   {
     path: "/brand/:brand",
     element: <BrandLayout />,

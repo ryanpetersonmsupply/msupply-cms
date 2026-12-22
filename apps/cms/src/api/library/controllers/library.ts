@@ -24,7 +24,7 @@ const brandOf = (ctx: any): string | null => ctx.params.brand ?? null;
 export default {
   /** The wording, plus the one setting the site needs before its first page: whether to show the UI icon (demo only). */
   async siteText(ctx) {
-    ctx.body = { data: await svc().siteText(), meta: { uiLink: String(process.env.SHOW_UI_LINK || "").toLowerCase() === "true" } };
+    ctx.body = { data: await svc().siteText(), meta: { uiLink: process.env.SHOW_UI_LINK === "true" } };
   },
 
   async brands(ctx) { ctx.body = { data: await svc().listBrands() }; },
