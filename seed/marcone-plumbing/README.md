@@ -1,6 +1,6 @@
 # Marcone Plumbing seed folder (drop-in)
 
-This brand has no files of its own yet; it shows the Plumbmaster facility brochure, which it shares (`seed/plumbmaster`). When Marcone Plumbing PDFs and links are ready:
+This brand has no files of its own yet; it shows two shared files, the Plumbmaster facility brochure (`seed/plumbmaster`) and the GE guide (`seed/ge-plumbing`). When Marcone Plumbing PDFs and links are ready:
 
 1. Put each PDF in `pdfs/` and, optionally, a cover image in `covers/` (otherwise the worker makes the cover from page 1).
 2. Add an item to `manifest.json`, for example:

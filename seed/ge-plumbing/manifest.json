@@ -1,5 +1,5 @@
 {
-  "note": "Vendor-owned: these files belong to the vendor, not to one of our brands. They show on the Plumbing vertical page and on the vendor page.",
+  "note": "GE Plumbing files that Marcone Plumbing promotes: they show under that brand, on the Plumbing vertical page and on the vendor page.",
   "items": [
     {
       "slug": "2026-ge-electric-water-heater-product-guide",
@@ -7,7 +7,9 @@
       "description": "GE Appliances residential electric water heaters for 2026: RealMAX tank models, point-of-use and tankless units, with sizes and model numbers. Promoted by Marcone Plumbing.",
       "kind": "pdf",
       "category": "plumbing",
-      "brands": [],
+      "brands": [
+        "marcone-plumbing"
+      ],
       "vendors": [
         "GE Plumbing"
       ],

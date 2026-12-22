@@ -45,7 +45,7 @@ t=$(curl -fsS "$BASE/api/brands/$BRAND/search?q=install" | json 'j.meta.total')
 h=$(curl -fsS "$BASE/api/brands/$BRAND/search?q=111032" | json 'j.data.length + " result(s), first hit page " + (j.data[0] && j.data[0].hits ? j.data[0].hits[0].page : "n/a")')
 echo "  info  part number 111032 (R600a flyer): $h"
 
-echo "== verticals, vendors and a vendor-owned file"
+echo "== verticals, vendors and a file with a vendor and a brand"
 c=$(curl -fsS "$BASE/api/categories" | json 'j.data.length')
 [ "${c:-0}" -ge 2 ] && ok "verticals: $c" || bad "expected 2 verticals, got '${c:-0}'"
 v=$(curl -fsS "$BASE/api/vendors" | json 'j.data.map(x=>x.slug).join(",")')
@@ -57,8 +57,8 @@ done
 [ "${pt:-0}" -ge 3 ] && ok "plumbing vertical lists $pt files across its brands and vendors" || bad "plumbing vertical: expected >= 3 files, got '${pt:-0}'"
 gt=$(curl -fsS "$BASE/api/vendors/ge-plumbing/assets" | json 'j.meta.total')
 [ "${gt:-0}" -ge 1 ] && ok "vendor page (GE Plumbing): $gt file(s)" || bad "vendor GE Plumbing has no files"
-ga=$(curl -fsS "$BASE/api/assets/2026-ge-electric-water-heater-product-guide" | json 'j.data.vendors.map(x=>x.name).join(",") + " brands=" + j.data.brands.length')
-[[ "$ga" == "GE Plumbing brands=0" ]] && ok "the GE guide is vendor-owned (no brand)" || bad "vendor-owned file looks wrong: '$ga'"
+ga=$(curl -fsS "$BASE/api/assets/2026-ge-electric-water-heater-product-guide" | json 'j.data.vendors.map(x=>x.name).join(",") + " brands=" + j.data.brands.map(x=>x.slug).join(",")')
+[[ "$ga" == "GE Plumbing brands=marcone-plumbing" ]] && ok "the GE guide shows under its vendor and Marcone Plumbing" || bad "the GE guide looks wrong: '$ga'"
 
 sb=$(curl -fsS "$BASE/api/assets/plumbmaster-facility-brochure" | json 'j.data.brands.map(x=>x.slug).sort().join(",")')
 [[ "$sb" == "marcone-plumbing,plumbmaster,wolverine-brass" ]] && ok "the Plumbmaster brochure shows under all three brands" || bad "Plumbmaster brochure brands: '$sb'"

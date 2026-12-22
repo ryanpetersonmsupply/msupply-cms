@@ -70,7 +70,7 @@ apps/worker     PDF worker (poppler + sharp)
 packages/shared pure TypeScript: public rule, slugs, part-number extraction, theme tokens, API types (unit-tested)
 packages/ui     the styles (tokens, components), the mSupply root theme, brand themes and the ThemeProvider
 infra/          Docker compose files, Caddyfile, MinIO setup, env examples, run-demo.sh, smoke test, backup
-seed/           demo content: the Appliance Parts bundle, Plumbmaster, Wolverine Brass and the vendor-owned GE guide
+seed/           demo content: the Appliance Parts bundle, Plumbmaster, Wolverine Brass and the GE guide
 inbox/          drop PDFs here for the ingest script (docs/ingest.md)
 docs/           architecture, browse, tenancy, seeding, ingest, laptop guide, production, admin guide, add-a-brand, SKU rules
 legacy/         the original static campaign library (reference and fallback) and its Claude skill

@@ -42,7 +42,7 @@ cat <<EOF
 
 Ready.
   Marcone Appliance Parts  ${PUBLIC_SITE_URL}/brand/marcone-appliance-parts   (${n:-0} assets seeded)
-  Marcone Plumbing         ${PUBLIC_SITE_URL}/brand/marcone-plumbing           (the Plumbmaster facility brochure; its own PDFs go in seed/marcone-plumbing)
+  Marcone Plumbing         ${PUBLIC_SITE_URL}/brand/marcone-plumbing           (the Plumbmaster facility brochure and the GE guide; its own PDFs go in seed/marcone-plumbing)
   Admin (Strapi)           ${PUBLIC_SITE_URL}/admin    login: ${SEED_ADMIN_EMAIL:-create the first admin on the page}  password: ${SEED_ADMIN_PASSWORD:-}
   File storage console     not exposed in the demo (files are served at ${PUBLIC_SITE_URL}/media/...)
 

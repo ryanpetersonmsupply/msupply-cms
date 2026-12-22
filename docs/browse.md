@@ -21,7 +21,7 @@ its files.
 
 ## Who owns a file
 - **A brand owns it**: the usual case. It lists under that brand, and under the brand's vertical.
-- **A vendor owns it**: a flyer for a product that is not ours (a GE water heater guide). Give it the vendor and no
+- **A vendor owns it**: a flyer for a product that is not ours (a manufacturer's own catalog). Give it the vendor and no
   brand. It lists on the vendor page and on the vertical page, not under any of our brands.
 - **Both**: a brand promoting a vendor's product. Give it the brand and the vendor; it lists in all three places.
 

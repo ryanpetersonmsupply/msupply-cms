@@ -9,7 +9,7 @@ A **multi-brand asset library**: PDF catalogs, flyers and links, browsable by th
 
 **Brands** (business units) are the unit of identity and data. Launch brands, both on the Marcone look (the only theme for now):
 - **Marcone Appliance Parts**: `/brand/marcone-appliance-parts`, seeded with the existing campaigns (10 items, with PDFs, covers, email links).
-- **Marcone Plumbing**: `/brand/marcone-plumbing`, shares the Plumbmaster facility brochure; its own files come when its PDFs and links are dropped in `seed/marcone-plumbing/`.
+- **Marcone Plumbing**: `/brand/marcone-plumbing`, shares the Plumbmaster facility brochure and the GE water heater guide; its own files come when its PDFs and links are dropped in `seed/marcone-plumbing/`.
 
 An **asset** belongs to one or many brands. A **vendor** (Wolverine Brass, Delta, Novo) is only a label on assets, never a brand or masthead.
 
@@ -89,7 +89,7 @@ After any meaningful change, update: section 5 (state), 6/7 (roadmap and open it
 
 - The platform is now called **msupply.cms**. The repository and folder are now `msupply-cms`. Old text said: the repo folder stays `msupply-cms`. The root theme (home page, vertical pages, vendor pages) is the new `msupply` preset: navy `#1B355E`, red `#D9272F`, with the mSupply logo. Brand pages keep their own theme: Marcone red, Plumbmaster blue `#1C7CC1`, Wolverine Brass orange `#F26522`. Buttons and links in the root theme are mSupply red; navy is the chrome. Two mSupply logos: `msupply-logo-white.png` on the navy header, `msupply-logo.png` on light backgrounds. Logos live in `seed/shared/` and `apps/web/public/`.
 - **Three ways to browse** (`docs/browse.md`): `/vertical/:vertical`, `/brand/:brand`, `/vendor/:vendor`. Vertical and vendor pages list files across brands and have an extra Brand filter.
-- **Vendors** are first class: a vendor can own a file (no brand at all, like the GE water heater guide), a file can carry several vendors, and a vendor is optionally tied to a vertical and/or a brand. That tie decides which admins see it (`vendor-is-mine` condition).
+- **Vendors** are first class: a vendor can own a file (no brand at all; the seed has no example since the GE guide moved under Marcone Plumbing), a file can carry several vendors, and a vendor is optionally tied to a vertical and/or a brand. That tie decides which admins see it (`vendor-is-mine` condition).
 - **Brands added**: Plumbmaster and Wolverine Brass, both under Plumbing, each with a national brochure in `seed/`.
 - **Keyword extraction** (`packages/shared/src/extract.ts`): the worker pulls product phrases ("4ft drain hose", "50gal electric water heater") and repeated phrases out of every PDF into the asset''s `keywords`, which search treats like its name. Measurements are normalised, so "4 ft", "4-ft" and "4ft" all match.
 - **Ingest script** (`apps/worker/src/ingest.ts`, `docs/ingest.md`): reads a folder of PDFs, takes the file name, the PDF metadata and the text, guesses brands and vendors from `seed/brands.json`, and writes entries into `seed/<folder>/manifest.json`. Drop PDFs in `inbox/`.

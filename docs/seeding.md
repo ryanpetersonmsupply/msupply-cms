@@ -13,10 +13,10 @@ seed/
   marcone-appliance-parts/           10 campaigns from the old static library
     manifest.json                    one item per file: slug, name, description, tags, dates, links, pdf, cover, keywords
     pdfs/  covers/
-  marcone-plumbing/                  drop-in: no files of its own yet; it shares the Plumbmaster brochure
+  marcone-plumbing/                  drop-in: no files of its own yet; it shares the Plumbmaster brochure and the GE guide
   plumbmaster/                       the Plumbmaster facility brochure
   wolverine-brass/                   the WB press fittings brochure
-  ge-plumbing/                       vendor-owned: the GE water heater guide (no brand)
+  ge-plumbing/                       the GE water heater guide, also under Marcone Plumbing
 ```
 
 A brand in `brands.json` carries:
