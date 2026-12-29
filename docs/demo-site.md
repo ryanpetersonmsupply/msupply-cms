@@ -18,7 +18,7 @@
 | Front door | the host's **nginx**, site `/etc/nginx/sites-available/msupply.ryanjpeterson.dev`, proxies to the stack's Caddy on `127.0.0.1:4600`. Uploads up to 1 GB |
 | HTTPS | Let's Encrypt certificate from certbot (`certbot --nginx`), renewed by the host's certbot timer |
 | DNS | Cloudflare, `A msupply 148.113.174.158`, DNS only (grey cloud) |
-| Admin | https://msupply.ryanjpeterson.dev/admin. The users from `seed/admins.json` and `test@msupply.com` share the password in `SEED_ADMIN_PASSWORD` in the VPS `.env` (ask Ryan) |
+| Admin | https://msupply.ryanjpeterson.dev/admin. `test@msupply.com` is the admin, who sees everything and gives others access; `ryan.peterson@marcone.com` sees only Appliance. Both start with the password in `SEED_ADMIN_PASSWORD` in the VPS `.env` (ask Ryan) |
 
 ## Deploying
 

@@ -7,7 +7,7 @@ seed/
   brands.json                        verticals, brands (theme, logo, attribute rows) and vendors
   tags.json                          the department tags, and the default icon of a tag, for files with no cover
   regions.json                       the regions of each country (loaded once, while there are none)
-  admins.json                        admin users, and the contact row each one becomes
+  admins.json                        admin users, what each can see, and who the contacts are
   site-text.json                     the standard wording of the public site (headings, buttons, messages)
   shared/                            logos (a light and a dark version per brand, plus mSupply) and contact photos
   marcone-appliance-parts/           10 campaigns from the old static library
@@ -40,26 +40,27 @@ Every item may carry:
 
 `seed/admins.json` is the list of people who run the library:
 
+| Login | Sees |
+|---|---|
+| `test@msupply.com` | everything. This is the admin: they decide what everyone else can see |
+| `ryan.peterson@marcone.com` | only Appliance: its brands, vendors, files and requests |
+
 ```json
-[
-  {
-    "email": "ryan.peterson@marcone.com",
-    "firstName": "Ryan",
-    "lastName": "Peterson",
-    "title": "Senior Marketing Coordinator",
-    "photo": "shared/ryan-peterson.png",
-    "superAdmin": true,
-    "allAccess": true,
-    "contactFor": ["appliance", "plumbing"]
-  }
-]
+{
+  "email": "ryan.peterson@marcone.com",
+  "firstName": "Ryan",
+  "lastName": "Peterson",
+  "title": "Senior Marketing Coordinator",
+  "photo": "shared/ryan-peterson.png",
+  "access": { "verticals": ["appliance"], "brands": [] },
+  "contactFor": ["appliance", "plumbing", "hvac"]
+}
 ```
 
-Each entry becomes two things:
-- a **Strapi admin user** (password from `SEED_ADMIN_PASSWORD`, `Password123` by default; a user that already exists keeps the password it has), and
-- a **Contact** row with the same details, which is who "Can't find what you need?" writes to.
-
-`contactFor` lists the verticals whose contact this person is. `allAccess` writes a brand access row covering every vertical and brand, so they can see all of it in the admin. `photo` is optional.
+- Each entry becomes a **Strapi admin user** (password from `SEED_ADMIN_PASSWORD`, `Password123` by default; a user that already exists keeps the password it has).
+- `"superAdmin": true` sees everything and gives others access. Anyone else gets the **Brand Admin** role and a **Brand access** row with the verticals and brands in `access` (`docs/tenancy.md`).
+- `access` is only the start. After that the admin decides: seeding again never changes the role or access of someone who has them. A reset does start over from this file.
+- `contactFor` lists the verticals whose contact this person is, and makes a **Contact** row with the same details, which is who "Can't find what you need?" writes to. It gives no access. `title` and `photo` are for that form.
 
 Set `CONTACT_EMAIL` to catch verticals that have no contact yet; without both, the modal says no contact is set.
 
@@ -88,7 +89,7 @@ It was generated from `legacy/campaign-library/data/assets.js` and its `assets/`
 ```
 ./reset.sh          # or: docker compose run --rm reset
 ```
-Deletes every asset, user request, tag, vendor, brand access row, brand, vertical, contact, country, region and site text (admin edits to the wording included), clears the search tables, then seeds again from `seed/`. The database, the admin user and the uploaded files stay. It only runs with `SEED_RESET=true`, which that service sets, so it cannot fire in production.
+Deletes every asset, user request, tag, vendor, brand access row, brand, vertical, contact, country, region and site text (admin edits to the wording included), clears the search tables, then seeds again from `seed/`. The database, the admin users and the uploaded files stay, but what each person can see goes back to `seed/admins.json`. It only runs with `SEED_RESET=true`, which that service sets, so it cannot fire in production.
 
 Use `docker compose down -v` instead when the database schema itself changed (new fields or collections): that removes the volumes, and the next `up` builds and seeds from scratch.
 

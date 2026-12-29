@@ -33,7 +33,7 @@ With `make` installed, the same thing reads as `make up`, `make seed`.
 | A vertical | http://localhost:8080/vertical/plumbing |
 | A brand | http://localhost:8080/brand/marcone-appliance-parts |
 | A vendor | http://localhost:8080/vendor/ge-plumbing |
-| Admin (Strapi) | http://localhost:8080/admin, **test@msupply.com** / **Password123** (demo only) |
+| Admin (Strapi) | http://localhost:8080/admin, **test@msupply.com** / **Password123** (demo only). `ryan.peterson@marcone.com`, same password, sees only Appliance |
 
 The PDFs are read in the background (page images, text, part numbers), so give them a minute or two after seeding.
 

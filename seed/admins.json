@@ -1,14 +1,19 @@
 {
-  "note": "Admin users created by the seed, and the Contact rows that mirror them. A contact is who the \"Can't find what you need?\" form emails; each vertical points at one. The password is demo only: set SEED_ADMIN_PASSWORD, or change it in the admin after the first login.",
+  "note": "Admin users created by the seed. superAdmin sees everything and is the one who gives others access (Content Manager > Brand access). Anyone else gets the Brand Admin role and starts with the verticals and brands in access; after that the seed leaves their role and access alone, so what the admin changes stays. contactFor also makes a Contact row: who the \"Can't find what you need?\" form of those verticals emails. The password is demo only: set SEED_ADMIN_PASSWORD, or change it in the admin after the first login.",
   "admins": [
+    {
+      "email": "test@msupply.com",
+      "firstName": "Demo",
+      "lastName": "Admin",
+      "superAdmin": true
+    },
     {
       "email": "ryan.peterson@marcone.com",
       "firstName": "Ryan",
       "lastName": "Peterson",
       "title": "Senior Marketing Coordinator",
       "photo": "shared/ryan-peterson.png",
-      "superAdmin": true,
-      "allAccess": true,
+      "access": { "verticals": ["appliance"], "brands": [] },
       "contactFor": ["appliance", "plumbing", "hvac"]
     }
   ]

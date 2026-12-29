@@ -71,6 +71,23 @@ echo "== product phrases from the PDFs (keywords)"
 kw=$(curl -fsS "$BASE/api/vendors/ge-plumbing/search?q=water%20heater" | json 'j.meta.total')
 [ "${kw:-0}" -ge 1 ] && ok "search 'water heater' on the vendor page: $kw result(s)" || bad "keyword search found nothing"
 
+echo "== admin access (test@ sees everything, Ryan only Appliance)"
+login() { curl -s -X POST "$BASE/admin/login" -H 'content-type: application/json' -d "{\"email\":\"$1\",\"password\":\"${SEED_ADMIN_PASSWORD:-Password123}\"}" | json 'j.data.token ?? j.data.accessToken'; }
+admin() { curl -s -H "authorization: Bearer $1" "$BASE/content-manager/collection-types/$2"; }
+TA=$(login test@msupply.com); TR=$(login ryan.peterson@marcone.com)
+br=$(admin "$TR" "api::brand.brand?pageSize=100" | json 'j.results.map(x=>x.slug).join(",")')
+[ "$br" = "$BRAND" ] && ok "Ryan sees one brand: $br" || bad "Ryan should see only $BRAND, got '${br:-nothing}'"
+own=$(admin "$TR" "api::asset.asset?pageSize=100" | json 'j.results.map(x=>x.slug+"="+x.documentId).join(" ")')
+[[ "$own" == *"$SLUG="* && "$own" != *plumbmaster* && "$own" != *water-heater* ]] && ok "Ryan sees only Appliance files" || bad "Ryan's files look wrong: '$own'"
+doc() { tr ' ' '\n' | sed -n "s/^$1=//p"; }
+o=$(admin "$TR" "api::asset.asset/$(echo "$own" | doc "$SLUG")" | json 'j.data.slug')
+[ "$o" = "$SLUG" ] && ok "Ryan can open an Appliance file" || bad "Ryan cannot open $SLUG"
+all=$(admin "$TA" "api::asset.asset?pageSize=100" | json 'j.results.map(x=>x.slug+"="+x.documentId).join(" ")')
+p=$(admin "$TR" "api::asset.asset/$(echo "$all" | doc plumbmaster-facility-brochure)" | json 'j.error.status')
+[ "$p" = 403 ] && ok "Ryan cannot open a Plumbing file" || bad "a Plumbing file should be refused for Ryan, got '${p:-opened}'"
+ga="$(admin "$TA" "api::brand-access.brand-access" | json 'j.pagination.total')/$(admin "$TR" "api::brand-access.brand-access" | json 'j.error.status')"
+[[ "$ga" == [1-9]*/403 ]] && ok "only the admin can open Brand access" || bad "Brand access (admin/Ryan): '$ga'"
+
 echo "== not-found and brand isolation"
 code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/api/brands/marcone-plumbing/assets/$SLUG")
 [ "$code" = "404" ] && ok "an Appliance Parts asset is not served under Plumbing (404)" || bad "expected 404 under plumbing, got $code"

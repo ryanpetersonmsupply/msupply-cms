@@ -70,7 +70,7 @@ export default {
     const d = event.params.data;
     if (d.displayName && !d.slug) d.slug = slugify(d.displayName);
     if (d.slug && !isValidSlug(d.slug)) d.slug = slugify(d.slug);
-    await assertBrandWrite(S(), d.brands, [], hasVendors(d.vendors));
+    await assertBrandWrite(S(), d.brands ?? [], [], hasVendors(d.vendors)); // no brands sent is no brands
   },
 
   async beforeUpdate(event: any) {

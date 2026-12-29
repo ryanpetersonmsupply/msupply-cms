@@ -22,41 +22,40 @@ A **Brand access** row (Content Manager > Brand access, super admin only) links 
 
 Super admins ignore this and see everything.
 
+To give someone access, as the admin (on the demo, `test@msupply.com`):
+1. Settings > Users: invite them with the **Brand Admin** role.
+2. Content Manager > Brand access: create a row with their email, and pick the verticals and/or brands. It works from their next click; no new login needed.
+
+To change it later, edit that row. Someone with the role and no row sees no files. Seeding again leaves these rows alone.
+
 ## How it is enforced (apps/cms/src/utils/tenancy.ts)
-Five RBAC *conditions* are registered at start-up:
+RBAC *conditions* are registered at start-up:
 - `asset-in-my-brands`: the asset belongs to one of my brands, or to a vendor of mine (so vendor-owned flyers with no brand are covered)
-- `owned-by-my-brands`: the row's brand is one of mine (User request)
+- `request-is-mine`: the request's brand is one of mine
 - `brand-is-mine`: the brand is one of mine
 - `category-is-mine`: the vertical is one of mine
 - `vendor-is-mine`: the vendor is tied to one of my brands or one of my verticals
-- `owned-by-my-category`: the row's vertical is one of mine (not used by default)
+- `owned-by-my-brands`, `owned-by-my-category`: older ones, not used by default
 
-A write guard in the Asset lifecycle also stops a restricted user from saving an asset with none of their brands (unless it is vendor-owned, with a vendor and no brand), and from removing brands they do not manage.
+Strapi checks an opened or saved row without its relations. A condition that looks through a relation therefore filters lists but refuses the row itself, so these work by row id.
 
-## One-time setup in the admin
-1. Settings > Administration panel > Roles: create **Brand Admin**.
-2. Grant the permissions below, adding the named condition to each:
+A write guard in the Asset lifecycle also stops a restricted user from saving an asset with none of their brands (unless it is vendor-owned, with a vendor and no brand), and from adding or removing brands they do not manage.
+
+## The Brand Admin role
+The seed creates it (`apps/cms/src/seed/brand-admin-role.ts`) when there is none, and never changes it after that. Where the seed is not used (production), make it once by hand under Settings > Administration panel > Roles:
 
 | Content type | Permissions | Condition |
 |---|---|---|
 | Asset | create, read, update, delete | Asset belongs to one of my brands |
 | Brand | read, update | Brand is one of mine |
 | Category | read | Vertical (category) is one of mine |
-| Tag | create, read (renaming or deleting one touches every brand, so leave that to super admins) | none |
-| User request | read, update | Owned by one of my brands |
-| Vendor | create, read, update | Vendor is one of mine |
+| Tag, without the field Assets | create, read (renaming or deleting one touches every brand, so leave that to super admins) | none |
+| User request | read, update | User request for one of my brands |
+| Vendor, without the field Assets | create, read, update | Vendor is one of mine |
 | Country, Region | read | none |
-| Media Library | read, create, update | none |
+| Media Library | upload; read and update | none for upload; Is creator for the others |
 
-3. Do not grant Brand access, Product or system settings.
-4. Create each person as an admin user with the Brand Admin role, then add their **Brand access** row (email, plus verticals and/or brands).
+Media Library files belong to no brand, so people see only the ones they uploaded. Do not grant Brand access, Contact, Product, Site text or system settings.
 
-## Spike: verify first (about 20 minutes)
-This is the least standard part of Strapi, so prove it before relying on it.
-1. As a Plumbing-only user: the Asset, Brand, Category, Vendor and User request lists show nothing from Appliance; opening an Appliance row by URL is refused.
-2. As that user, create an asset: the pickers offer only Plumbing items; saving with only an Appliance brand fails.
-3. As a user assigned to both verticals: both appear; an asset shared by two brands is editable by either user but neither can remove the other's brand.
-4. As super admin: everything is visible.
-5. Check the relation pickers on the Asset form, not only the list views.
-
-If the conditions do not apply to list views or relation pickers in your Strapi version, the fallback is a small admin plugin that filters and enforces by vertical and brand. The data model does not change.
+## Checks
+`infra/smoke-test.sh` logs in as both seeded users and checks that Ryan sees and opens only Appliance, and that only the admin can open Brand access.

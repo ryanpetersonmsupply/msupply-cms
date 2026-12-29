@@ -9,11 +9,10 @@
 //   * This is done with RBAC *conditions* registered here and attached to a "Brand Admin" role in
 //     Settings > Administration panel > Roles (see docs/tenancy.md). The same restriction applies to the pickers shown when
 //     creating an asset (Vertical, Brands, Vendor, Tags).
-//   * A write guard (assertBrandWrite) stops a user from saving an asset with none of their brands, and from removing
-//     brands they do not manage.
+//   * A write guard (assertBrandWrite) stops a user from saving an asset with none of their brands, and from adding
+//     or removing brands they do not manage.
 //
-// SPIKE: this is the least standard part of the stack. docs/tenancy.md lists the manual checks to run first. If list
-// views or relation pickers do not honour the conditions, fall back to a small admin plugin that filters by brand.
+// The smoke test checks this with the two seeded admins.
 
 const BRAND = "api::brand.brand";
 const ACCESS = "api::brand-access.brand-access";
@@ -63,24 +62,38 @@ export async function registerBrandConditions(strapi: any): Promise<void> {
   });
   await provider.registerMany([
     // an asset is mine when it is in one of my brands, or a vendor of mine owns it (a vendor tied to my brand, or to a vertical assigned to me)
-    make("Asset belongs to one of my brands", "asset-in-my-brands", (a) => ({
-      $or: [
-        { brands: { id: { $in: none(a.brandIds) } } },
-        { vendors: { brand: { id: { $in: none(a.brandIds) } } } },
-        { vendors: { category: { id: { $in: none(a.ownCategoryIds) } } } },
-      ],
-    })),
-    make("Vendor is one of mine", "vendor-is-mine", (a) => ({
-      $or: [{ brand: { id: { $in: none(a.brandIds) } } }, { category: { id: { $in: none(a.categoryIds) } } }],
-    })),
-    make("Owned by one of my brands", "owned-by-my-brands", (a) => ({ brand: { id: { $in: none(a.brandIds) } } })),
+    make("Asset belongs to one of my brands", "asset-in-my-brands", (a) => allBut(strapi, "api::asset.asset", [
+      { brands: { id: { $in: none(a.brandIds) } } },
+      { vendors: { brand: { id: { $in: none(a.brandIds) } } } },
+      { vendors: { category: { id: { $in: none(a.ownCategoryIds) } } } },
+    ])),
+    make("Vendor is one of mine", "vendor-is-mine", (a) => allBut(strapi, "api::vendor.vendor", [
+      { brand: { id: { $in: none(a.brandIds) } } }, { category: { id: { $in: none(a.categoryIds) } } },
+    ])),
+    make("User request for one of my brands", "request-is-mine", (a) => allBut(strapi, "api::user-request.user-request", [{ brand: { id: { $in: none(a.brandIds) } } }])),
     make("Brand is one of mine", "brand-is-mine", (a) => ({ id: { $in: none(a.brandIds) } })),
     make("Vertical (category) is one of mine", "category-is-mine", (a) => ({ id: { $in: none(a.categoryIds) } })),
-    // nothing uses this one by default any more; it stays because Strapi would drop an unknown rule and open up the role that has it
+    // nothing uses these two by default any more; they stay because Strapi would drop an unknown rule and open up the role that has it
+    make("Owned by one of my brands", "owned-by-my-brands", (a) => ({ brand: { id: { $in: none(a.brandIds) } } })),
     make("Belongs to one of my verticals", "owned-by-my-category", (a) => ({ category: { id: { $in: none(a.categoryIds) } } })),
   ]);
-  strapi.log.info("admin scoping conditions registered (asset-in-my-brands, vendor-is-mine, owned-by-my-brands, brand-is-mine, category-is-mine, owned-by-my-category)");
+  strapi.log.info("admin scoping conditions registered (asset-in-my-brands, vendor-is-mine, request-is-mine, brand-is-mine, category-is-mine, owned-by-my-brands, owned-by-my-category)");
 }
+
+/**
+ * Every row of a type except the ones that match none of `mine`. By id, because Strapi checks an opened or saved row
+ * without its relations, so a rule that looks through a relation filters lists but refuses the row itself. And by what is
+ * not mine, so that a row made in this same request can be shown to the person who just made it.
+ */
+async function allBut(strapi: any, uid: string, mine: object[]): Promise<unknown> {
+  const [rows, own] = await Promise.all([
+    strapi.db.query(uid).findMany({ select: ["id"] }),
+    strapi.db.query(uid).findMany({ select: ["id"], where: { $or: mine } }),
+  ]);
+  const ids = new Set(own.map((r: any) => r.id));
+  return { id: { $nin: [-1, ...rows.map((r: any) => r.id).filter((id: number) => !ids.has(id))] } };
+}
+
 // ---- write guard ----------------------------------------------------------------------------------------------
 
 async function toBrandId(strapi: any, item: any): Promise<number | null> {
@@ -134,4 +147,5 @@ export async function assertBrandWrite(strapi: any, incoming: any, currentIds: n
   if (!(hasVendors && finalIds.length === 0) && !finalIds.some((id) => mine.includes(id))) throw new Forbidden("An asset must belong to at least one of your brands (or be owned by a vendor).");
   const lost = [...removed, ...currentIds.filter((id) => !finalIds!.includes(id))].filter((id) => !mine.includes(id));
   if (lost.length) throw new Forbidden("You cannot remove brands you do not manage from this asset.");
+  if (finalIds.some((id) => !mine.includes(id) && !currentIds.includes(id))) throw new Forbidden("You cannot add brands you do not manage to this asset.");
 }

@@ -41,7 +41,7 @@ Under **Brand** you can edit a brand's tagline, and **Theme**: one field per col
 ## Can't find what you need: contacts
 Every page has a "Can't find what you need?" button at the bottom of the filters, and every file page has "Ask about this file". Both open a full-screen form, and the Open email button hands the visitor's own mail app a message that is already filled in. Nothing is stored: the reply thread lives in the contact's inbox.
 
-Who it is addressed to comes from **Contact**, under each **Category** (vertical). A contact has an email, a name, an optional title and an optional photo, which the form shows so the visitor knows who they are writing to. Contacts mirror the admin users who run the library, and the seed creates both from `seed/admins.json`. To change who a vertical writes to, open the vertical and pick another contact. If a vertical has none, the `CONTACT_EMAIL` setting is used, and if that is empty too the form says no contact is set.
+Who it is addressed to comes from **Contact**, under each **Category** (vertical). A contact has an email, a name, an optional title and an optional photo, which the form shows so the visitor knows who they are writing to. The seed creates the first one from `seed/admins.json`. Being a contact gives no access. To change who a vertical writes to, open the vertical and pick another contact. If a vertical has none, the `CONTACT_EMAIL` setting is used, and if that is empty too the form says no contact is set.
 
 ## Wording of the site
 **Site text** holds the standard wording: headings, buttons, messages, filter names. Search for the words you see on the site, change **Text** and Save; it shows on the next page load. **Section** and **Note** say where it appears. Leave **Key** alone, the site finds the text by it. Words in curly braces, like `{count}`, are filled in by the site. Only super admins see this collection unless a role is given access to it.
@@ -52,7 +52,7 @@ A brand's own copy (tagline, description) is on the **Brand**, not here.
 **User request** holds anything stored through the API (the route is still there for later). The contact form above does not write to it. Open an entry, set the status (new, in progress, done, spam) and add an admin note. You only see requests for your own brands.
 
 ## Verticals and business units
-Each brand sits under a vertical (Appliance or Plumbing). When you create an asset, pick the **Category** (vertical) and **Brands**; the brand list shows the vertical first, for example `Appliance / Marcone Appliance Parts`. You only see the verticals and brands you were assigned.
+Each brand sits under a vertical (Appliance or Plumbing). When you create an asset, pick the **Category** (vertical) and **Brands**; the brand list shows the vertical first, for example `Appliance / Marcone Appliance Parts`. You only see the verticals and brands you were assigned. The admin assigns them under **Brand access** (`docs/tenancy.md`).
 
 On an asset, **Countries** says where that file applies. Leave it empty and it applies everywhere its brands operate, which is usually what you want for a national flyer.
 

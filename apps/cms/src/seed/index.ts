@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { COUNTRIES, countryCode, libraryDate } from "@msupply/shared";
+import { ensureBrandAdminRole } from "./brand-admin-role";
 import { ensureDepartments } from "./departments";
 import { ensureRegions } from "./regions";
 import { ensureSiteText } from "./site-text";
@@ -131,10 +132,18 @@ export async function resetContent(strapi: any): Promise<void> {
   });
   strapi.log.info("seed: reset done, reseeding from the bundle");
 }
+const resetting = () => String(process.env.SEED_RESET || "").toLowerCase() === "true";
+
+/** What the seed wrote for everyone while all seeded admins saw everything. Rows that still say so get the access in admins.json. */
+const OLD_FULL_ACCESS = "Seeded: every vertical and brand";
+
 /**
- * The named admin users from seed/admins.json, and the **Contact** row that mirrors each one. A contact is who the
- * "Can't find what you need" form emails; a vertical points at one. An admin marked `allAccess` gets the super admin
- * role and a Brand access row covering every vertical and brand, so they see the whole library.
+ * The named admin users from seed/admins.json, and a **Contact** row for those with `contactFor`: who the "Can't find what
+ * you need" form emails; a vertical points at one.
+ *
+ * `superAdmin` sees everything and gives others access. Everyone else gets the Brand Admin role and a Brand access row
+ * from `access`. That is only their start: once the row is there, their role and access are the super admin's to change,
+ * and seeding again leaves both alone (a reset deletes the rows, so it starts over).
  *
  * The password is the demo one (SEED_ADMIN_PASSWORD, default Password123). Change it in the admin after the first
  * login, and never set these variables in production.
@@ -153,17 +162,42 @@ async function seedAdminsAndContacts(strapi: any, dir: string, categoryIds: Reco
 
     // the admin user itself
     await step(strapi, `admin user ${email}`, async () => {
-      const hash = await strapi.service("admin::auth").hashPassword(password); // hashed once, written directly
-      const role = a.superAdmin === false ? null : await strapi.service("admin::role").getSuperAdmin();
-      const existing = await users.findOne({ where: { email } });
-      if (existing) {
-        await users.update({ where: { id: existing.id }, data: { firstname: a.firstName, lastname: a.lastName ?? null, isActive: true, blocked: false, ...(role ? { roles: [role.id] } : {}) } });
-        strapi.log.info(`seed: admin user ${email} kept (password unchanged)`);
-        return;
+      const existing = await users.findOne({ where: { email }, populate: { roles: true } });
+      const superRole = await strapi.service("admin::role").getSuperAdmin();
+      const row = a.superAdmin ? null : await strapi.db.query(ACCESS).findOne({ where: { adminEmail: email } });
+      // new here, a reset, or still on the access everyone used to get: start from admins.json. Otherwise hands off.
+      const start = !existing || resetting() || row?.note === OLD_FULL_ACCESS;
+      if (!a.superAdmin && start) {
+        // never take the last super admin away: then nobody could give access any more
+        if (existing?.roles?.some((r: any) => r.id === superRole.id)) {
+          const others = await users.count({ where: { id: { $ne: existing.id }, isActive: true, blocked: false, roles: { id: superRole.id } } });
+          if (!others) throw new Error(`${email} is the only super admin, so their access is not limited`);
+        }
+        const idsOf = async (uid: string, slugs: string[] = []): Promise<number[]> => {
+          const rows = slugs.length ? await strapi.db.query(uid).findMany({ where: { slug: { $in: slugs } }, select: ["id", "slug"] }) : [];
+          for (const s of slugs) if (!rows.some((r: any) => r.slug === s)) strapi.log.warn(`seed: access of ${email}: "${s}" not found`);
+          return rows.map((r: any) => r.id);
+        };
+        const data = { adminEmail: email, categories: await idsOf(CATEGORY, a.access?.verticals), brands: await idsOf(B, a.access?.brands), note: "Seeded. Change what this person can see here." };
+        const role = await ensureBrandAdminRole(strapi);
+        // the role before the row: if this stops halfway, the old note is still there and the next run finishes it
+        if (existing) await users.update({ where: { id: existing.id }, data: { roles: [role.id] } });
+        if (row) await strapi.db.query(ACCESS).update({ where: { id: row.id }, data });
+        else await strapi.db.query(ACCESS).create({ data });
+        if (!existing) await createUser(role.id);
+        strapi.log.info(`seed: ${email} is a Brand Admin for ${[...(a.access?.verticals ?? []), ...(a.access?.brands ?? [])].join(", ") || "nothing yet"}`);
+      } else if (a.superAdmin && !existing) await createUser(superRole.id);
+      else if (a.superAdmin && !existing.roles?.some((r: any) => r.id === superRole.id)) await users.update({ where: { id: existing.id }, data: { roles: [superRole.id] } });
+      if (existing) strapi.log.info(`seed: admin user ${email} kept (password unchanged)`);
+
+      async function createUser(roleId: number) {
+        const hash = await strapi.service("admin::auth").hashPassword(password); // hashed once, written directly
+        await users.create({ data: { email, firstname: a.firstName, lastname: a.lastName ?? null, password: hash, isActive: true, blocked: false, roles: [roleId] } });
+        strapi.log.info(`seed: admin user ${email} created`);
       }
-      await users.create({ data: { email, firstname: a.firstName, lastname: a.lastName ?? null, password: hash, isActive: true, blocked: false, ...(role ? { roles: [role.id] } : {}) } });
-      strapi.log.info(`seed: admin user ${email} created`);
     });
+
+    if (!a.contactFor?.length) continue;
 
     // the contact row that mirrors it (title and photo are optional)
     let contactId: number | undefined;
@@ -185,18 +219,6 @@ async function seedAdminsAndContacts(strapi: any, dir: string, categoryIds: Reco
         if (!id) continue;
         await step(strapi, `vertical ${slug}: contact`, () => setRelations(strapi, CATEGORY, id, { contact: contactId }));
       }
-    }
-
-    // access: everything, or nothing extra (a restricted user gets their own Brand access row in the admin)
-    if (a.allAccess) {
-      await step(strapi, `brand access ${email}`, async () => {
-        const brands = await strapi.db.query(B).findMany({ select: ["id"] });
-        const cats = Object.values(categoryIds);
-        const existing = await strapi.db.query(ACCESS).findOne({ where: { adminEmail: email } });
-        const data = { adminEmail: email, categories: cats, brands: brands.map((b: any) => b.id), note: "Seeded: every vertical and brand" };
-        if (existing) await strapi.db.query(ACCESS).update({ where: { id: existing.id }, data });
-        else await strapi.db.query(ACCESS).create({ data });
-      });
     }
   }
 }
